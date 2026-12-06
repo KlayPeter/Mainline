@@ -59,10 +59,20 @@ export function StatsPanel() {
 
   return (
     <section aria-labelledby="stats-heading" className="stats-section">
-      <div className="section-heading">
-        <h2 id="stats-heading">状态</h2>
-        <span>先看得见，再慢慢长</span>
-      </div>
+      {stats ? (
+        <div className="stats-hero">
+          <div className="stats-hero__copy">
+            <p className="section-kicker">成长存档</p>
+            <h2 id="stats-heading">把日子过成经验。</h2>
+            <p>只展示，不评判。你做过的事，会慢慢留在这里。</p>
+          </div>
+          <div className="stats-hero__xp">
+            <Sparkle aria-hidden="true" size={18} weight="fill" />
+            <strong>{stats.experience}</strong>
+            <span>经验</span>
+          </div>
+        </div>
+      ) : null}
 
       {loading ? <p className="task-state">正在读取你的属性…</p> : null}
       {error ? (
@@ -77,7 +87,9 @@ export function StatsPanel() {
           <div className="stats-grid">
             <article className={`stat-card stat-card--mood stat-card--${tone}`}>
               <div className="stat-card__head">
-                <Smiley size={18} aria-hidden="true" />
+                <span className="stat-card__icon stat-card__icon--mood">
+                  <Smiley aria-hidden="true" size={18} />
+                </span>
                 <span>心情</span>
               </div>
               <strong className="stat-card__value">{stats.mood}</strong>
@@ -87,36 +99,33 @@ export function StatsPanel() {
               </div>
             </article>
 
-            <article className="stat-card">
+            <article className="stat-card stat-card--health">
               <div className="stat-card__head">
-                <Heart size={18} aria-hidden="true" />
+                <span className="stat-card__icon stat-card__icon--health">
+                  <Heart aria-hidden="true" size={18} />
+                </span>
                 <span>健康</span>
               </div>
               <strong className="stat-card__value">{stats.health}</strong>
               <span className="stat-card__caption">运动一点点加上来</span>
             </article>
 
-            <article className="stat-card">
+            <article className="stat-card stat-card--knowledge">
               <div className="stat-card__head">
-                <BookOpen size={18} aria-hidden="true" />
+                <span className="stat-card__icon stat-card__icon--knowledge">
+                  <BookOpen aria-hidden="true" size={18} />
+                </span>
                 <span>知识</span>
               </div>
               <strong className="stat-card__value">{stats.knowledge}</strong>
               <span className="stat-card__caption">学到的都算数</span>
             </article>
 
-            <article className="stat-card">
+            <article className="stat-card stat-card--points">
               <div className="stat-card__head">
-                <Sparkle size={18} aria-hidden="true" />
-                <span>经验</span>
-              </div>
-              <strong className="stat-card__value">{stats.experience}</strong>
-              <span className="stat-card__caption">完成过的事</span>
-            </article>
-
-            <article className="stat-card">
-              <div className="stat-card__head">
-                <Coins size={18} aria-hidden="true" />
+                <span className="stat-card__icon stat-card__icon--points">
+                  <Coins aria-hidden="true" size={18} />
+                </span>
                 <span>积分</span>
               </div>
               <strong className="stat-card__value">{stats.points}</strong>
@@ -126,7 +135,9 @@ export function StatsPanel() {
 
           <article className="stat-card stat-card--technique">
             <div className="stat-card__head">
-              <Lightning size={18} aria-hidden="true" />
+              <span className="stat-card__icon stat-card__icon--technique">
+                <Lightning aria-hidden="true" size={18} />
+              </span>
               <span>技术</span>
               <strong className="stat-card__total">{stats.technique.total}</strong>
             </div>

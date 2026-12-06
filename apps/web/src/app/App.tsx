@@ -20,12 +20,11 @@ import { ProgressScreen } from "../features/tasks/ProgressScreen";
 import { TodayScreen } from "../features/tasks/TodayScreen";
 
 type NavigationKey = "today" | "goals" | "me";
-type NavigationAction = NavigationKey | "record";
 type ConnectionState = "checking" | "ready" | "offline";
 type Theme = "dark" | "light";
 
 interface NavigationItem {
-  key: NavigationAction;
+  key: NavigationKey;
   label: string;
   icon: ComponentType<{ size?: number; weight?: "regular" | "fill" }>;
 }
@@ -33,7 +32,6 @@ interface NavigationItem {
 const navigationItems: NavigationItem[] = [
   { key: "today", label: "今天", icon: House },
   { key: "goals", label: "目标", icon: Compass },
-  { key: "record", label: "记录", icon: Plus },
   { key: "me", label: "我的", icon: UserCircle },
 ];
 
@@ -92,15 +90,31 @@ function MainlineApp() {
           <p className="wordmark">MAINLINE</p>
           <p className="chapter-label">{profile?.lifeStateTitle || "当前阶段"}</p>
         </div>
-        <button
-          aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
-          className="icon-button"
-          onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
-          title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
-          type="button"
-        >
-          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
+        <div className="topbar-actions">
+          <button
+            aria-label="记录"
+            className="record-button"
+            onClick={() => {
+              setActivePage("today");
+              setIsProfileEditorOpen(false);
+              setIsComposerOpen(true);
+            }}
+            title="记录"
+            type="button"
+          >
+            <Plus aria-hidden="true" size={16} weight="bold" />
+            记录
+          </button>
+          <button
+            aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
+            className="icon-button"
+            onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+            title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
+            type="button"
+          >
+            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+        </div>
       </header>
 
       <main className="content" id="main-content">
@@ -132,12 +146,6 @@ function MainlineApp() {
               className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
               key={item.key}
               onClick={() => {
-                if (item.key === "record") {
-                  setActivePage("today");
-                  setIsComposerOpen(true);
-                  return;
-                }
-
                 setActivePage(item.key);
                 setIsComposerOpen(false);
               }}

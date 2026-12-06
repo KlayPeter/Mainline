@@ -1,5 +1,5 @@
-import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Plus, Trash, Warning } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { DayState, Task, TaskLane } from "@mainline/contracts";
 
@@ -331,6 +331,12 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
   const dailyTasks = tasks.filter((task) => task.kind === "daily");
   const mainTask = tasks.find((task) => task.lane === "main" && task.kind !== "daily");
   const otherTasks = tasks.filter((task) => task.kind !== "daily" && task.lane !== "main");
+  const dailyCompleted = dailyTasks.filter((task) => task.status === "completed").length;
+  const dailyTotal = dailyTasks.length;
+  const dailyPercent = dailyTotal === 0 ? 0 : Math.round((dailyCompleted / dailyTotal) * 100);
+  const requiredPending = dailyTasks.filter(
+    (task) => task.dailyRequired && task.status !== "completed",
+  ).length;
 
   async function refreshDay() {
     const scrollY = window.scrollY;
@@ -426,27 +432,45 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
 
   return (
     <section aria-labelledby="today-heading" className="today-view">
-      <div className="today-heading-row">
-        <div>
+      <div className="today-hero">
+        <div className="today-hero__copy">
           <p className="section-kicker">今天</p>
           <h1 id="today-heading">今天，只留一条主线。</h1>
+          <p className="today-hero__status">
+            {dailyTotal === 0
+              ? "还没有日常，先加一条每天要做的小事"
+              : requiredPending > 0
+                ? `日常 ${dailyCompleted}/${dailyTotal} · 还差 ${requiredPending} 项必做`
+                : `日常 ${dailyCompleted}/${dailyTotal} · 必做都完成了`}
+          </p>
         </div>
-        <button className="primary-button primary-button--compact" onClick={() => openComposer()} type="button">
-          <Plus size={18} weight="bold" /> 安排
-        </button>
+        <div
+          aria-label={`日常完成 ${dailyCompleted} / ${dailyTotal}`}
+          className="today-ring"
+          role="img"
+          style={{ "--ring-progress": `${dailyPercent}%` } as CSSProperties}
+        >
+          <div className="today-ring__inner">
+            <strong>{dailyCompleted}</strong>
+            <span>/{dailyTotal}</span>
+            <small>日常</small>
+          </div>
+        </div>
       </div>
 
-      <div className="date-switcher">
-        <button aria-label="查看前一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, -1))} type="button">
-          <CaretLeft size={18} />
-        </button>
-        <label>
-          <span>{formatTaskDate(selectedDate)}</span>
-          <input aria-label="查看日期" onChange={(event) => setSelectedDate(event.target.value)} type="date" value={selectedDate} />
-        </label>
-        <button aria-label="查看后一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, 1))} type="button">
-          <CaretRight size={18} />
-        </button>
+      <div className="today-toolbar">
+        <div className="date-switcher">
+          <button aria-label="查看前一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, -1))} type="button">
+            <CaretLeft size={18} />
+          </button>
+          <label>
+            <span>{formatTaskDate(selectedDate)}</span>
+            <input aria-label="查看日期" onChange={(event) => setSelectedDate(event.target.value)} type="date" value={selectedDate} />
+          </label>
+          <button aria-label="查看后一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, 1))} type="button">
+            <CaretRight size={18} />
+          </button>
+        </div>
       </div>
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CheckCircle,
   GearSix,
+  Gift,
   Moon,
 } from "@phosphor-icons/react";
 
@@ -101,18 +102,24 @@ export function DailySection({
                   <p className="daily-row__title">{task.title}</p>
                   {meta.length ? <p className="daily-row__meta">{meta.join(" · ")}</p> : null}
                   {task.instantReward ? (
-                    <p className="daily-row__reward">完成后：{task.instantReward}</p>
+                    <p className="daily-row__reward">
+                      <Gift aria-hidden="true" size={13} />
+                      完成后：{task.instantReward}
+                    </p>
                   ) : null}
                 </div>
-                <span className="daily-row__state">
-                  {completed ? "+2 积分" : missed ? "漏做" : null}
-                </span>
+                {completed || missed ? (
+                  <span className="daily-row__state">
+                    {completed ? "+2 积分" : "漏做"}
+                  </span>
+                ) : null}
               </li>
             );
           })}
         </ul>
       ) : (
         <div className="daily-empty">
+          <span className="daily-empty__icon"><Moon aria-hidden="true" size={20} /></span>
           <p>{isActiveDay ? "还没有日常。先把每天必须做的那几件小事放进来。" : "这一天没有日常记录。"}</p>
           {isActiveDay ? (
             <button className="text-button" onClick={onOpenTemplates} type="button">
