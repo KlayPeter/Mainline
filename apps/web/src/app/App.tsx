@@ -84,10 +84,6 @@ function MainlineApp() {
     );
   }
 
-  if (profile && !profile.completed) {
-    return <OnboardingScreen mode="initial" />;
-  }
-
   const isToday = activePage === "today";
   return (
     <div className="app-shell" data-theme={theme}>
