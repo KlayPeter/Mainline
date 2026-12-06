@@ -58,13 +58,12 @@ export function StatsPanel() {
   const tone = stats ? getMoodTone(stats.mood) : "steady";
 
   return (
-    <section aria-labelledby="stats-heading" className="stats-section">
+    <section aria-label="成长属性" className="stats-section">
       {stats ? (
         <div className="stats-hero">
           <div className="stats-hero__copy">
             <p className="section-kicker">成长存档</p>
-            <h2 id="stats-heading">把日子过成经验。</h2>
-            <p>只展示，不评判。你做过的事，会慢慢留在这里。</p>
+            <p className="stats-hero__hint">只展示，不评判。你做过的事，会慢慢留在这里。</p>
           </div>
           <div className="stats-hero__xp">
             <Sparkle aria-hidden="true" size={18} weight="fill" />

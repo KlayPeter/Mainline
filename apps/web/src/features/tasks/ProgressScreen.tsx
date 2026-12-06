@@ -66,7 +66,7 @@ export function ProgressScreen({ onProfileEdit }: { onProfileEdit?: () => void }
   return (
     <section aria-labelledby="progress-heading" className="progress-view">
       <p className="section-kicker">我的</p>
-      <h1 id="progress-heading">你的存档，在慢慢变厚。</h1>
+      <h1 id="progress-heading">你的成长</h1>
       <p className="lede">经验来自已经确认完成的事；奖励和承诺由你自己领取与兑现。</p>
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}

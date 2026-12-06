@@ -1,5 +1,5 @@
 import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { DayState, Task, TaskLane } from "@mainline/contracts";
 
@@ -443,18 +443,18 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
                 ? `日常 ${dailyCompleted}/${dailyTotal} · 还差 ${requiredPending} 项必做`
                 : `日常 ${dailyCompleted}/${dailyTotal} · 必做都完成了`}
           </p>
+          <div aria-hidden="true" className="today-hero__bar">
+            <span style={{ width: `${dailyPercent}%` }} />
+          </div>
         </div>
         <div
           aria-label={`日常完成 ${dailyCompleted} / ${dailyTotal}`}
-          className="today-ring"
+          className="today-score"
           role="img"
-          style={{ "--ring-progress": `${dailyPercent}%` } as CSSProperties}
         >
-          <div className="today-ring__inner">
-            <strong>{dailyCompleted}</strong>
-            <span>/{dailyTotal}</span>
-            <small>日常</small>
-          </div>
+          <strong>{dailyCompleted}</strong>
+          <span>/{dailyTotal}</span>
+          <small>日常</small>
         </div>
       </div>
 
