@@ -6,6 +6,7 @@ import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/
 import { claimTaskReward, fetchProgress, fetchTaskEvidence, fulfillTaskPenalty, TaskApiError } from "./api";
 import { PenaltyEvidenceComposer } from "./PenaltyEvidenceComposer";
 import { formatTaskDateTime } from "./task-presentation";
+import { StatsPanel } from "../stats/StatsPanel";
 import { ReminderPanel } from "../reminders/ReminderPanel";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
@@ -74,10 +75,7 @@ export function ProgressScreen({ onProfileEdit }: { onProfileEdit?: () => void }
 
       {loadingState === "ready" && progress ? (
         <>
-          <section aria-label="经验" className="experience-block">
-            <span>已获得经验</span>
-            <strong>{progress.experience}</strong>
-          </section>
+          <StatsPanel />
           {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
           <ReviewPanel />
           <ReminderPanel />

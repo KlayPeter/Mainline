@@ -1,0 +1,158 @@
+import { BookOpen, Coins, Heart, Lightning, Smiley, Sparkle } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+
+import type { StatsSnapshot } from "@mainline/contracts";
+
+import { fetchStats, StatsApiError } from "./api";
+import { getMoodLabel, getMoodTone } from "./presentation";
+
+interface TechniqueSegment {
+  key: "knowledge" | "sport" | "other";
+  label: string;
+}
+
+const techniqueSegments: TechniqueSegment[] = [
+  { key: "knowledge", label: "知识型" },
+  { key: "sport", label: "运动型" },
+  { key: "other", label: "其他" },
+];
+
+export function StatsPanel() {
+  const [stats, setStats] = useState<StatsSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+
+    try {
+      setStats(await fetchStats());
+    } catch (caught) {
+      setError(caught instanceof StatsApiError ? caught.message : "你的属性存档暂时无法读取。");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void fetchStats(controller.signal)
+      .then((next) => {
+        setStats(next);
+        setLoading(false);
+      })
+      .catch((caught: unknown) => {
+        if (caught instanceof DOMException && caught.name === "AbortError") {
+          return;
+        }
+
+        setError(caught instanceof StatsApiError ? caught.message : "你的属性存档暂时无法读取。");
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const tone = stats ? getMoodTone(stats.mood) : "steady";
+
+  return (
+    <section aria-labelledby="stats-heading" className="stats-section">
+      <div className="section-heading">
+        <h2 id="stats-heading">状态</h2>
+        <span>先看得见，再慢慢长</span>
+      </div>
+
+      {loading ? <p className="task-state">正在读取你的属性…</p> : null}
+      {error ? (
+        <div className="stats-error">
+          <p className="form-error">{error}</p>
+          <button className="text-button" onClick={() => void load()} type="button">重新读取</button>
+        </div>
+      ) : null}
+
+      {stats ? (
+        <>
+          <div className="stats-grid">
+            <article className={`stat-card stat-card--mood stat-card--${tone}`}>
+              <div className="stat-card__head">
+                <Smiley size={18} aria-hidden="true" />
+                <span>心情</span>
+              </div>
+              <strong className="stat-card__value">{stats.mood}</strong>
+              <span className="stat-card__caption">{getMoodLabel(stats.mood)} · 会随结算回落</span>
+              <div aria-hidden="true" className="stat-meter">
+                <span style={{ width: `${stats.mood}%` }} />
+              </div>
+            </article>
+
+            <article className="stat-card">
+              <div className="stat-card__head">
+                <Heart size={18} aria-hidden="true" />
+                <span>健康</span>
+              </div>
+              <strong className="stat-card__value">{stats.health}</strong>
+              <span className="stat-card__caption">运动一点点加上来</span>
+            </article>
+
+            <article className="stat-card">
+              <div className="stat-card__head">
+                <BookOpen size={18} aria-hidden="true" />
+                <span>知识</span>
+              </div>
+              <strong className="stat-card__value">{stats.knowledge}</strong>
+              <span className="stat-card__caption">学到的都算数</span>
+            </article>
+
+            <article className="stat-card">
+              <div className="stat-card__head">
+                <Sparkle size={18} aria-hidden="true" />
+                <span>经验</span>
+              </div>
+              <strong className="stat-card__value">{stats.experience}</strong>
+              <span className="stat-card__caption">完成过的事</span>
+            </article>
+
+            <article className="stat-card">
+              <div className="stat-card__head">
+                <Coins size={18} aria-hidden="true" />
+                <span>积分</span>
+              </div>
+              <strong className="stat-card__value">{stats.points}</strong>
+              <span className="stat-card__caption">攒着换想要的东西</span>
+            </article>
+          </div>
+
+          <article className="stat-card stat-card--technique">
+            <div className="stat-card__head">
+              <Lightning size={18} aria-hidden="true" />
+              <span>技术</span>
+              <strong className="stat-card__total">{stats.technique.total}</strong>
+            </div>
+            {stats.technique.total > 0 ? (
+              <div className="technique-list">
+                {techniqueSegments.map((segment) => {
+                  const value = stats.technique[segment.key];
+                  const percent = Math.round((value / stats.technique.total) * 100);
+
+                  return (
+                    <div className="technique-row" key={segment.key}>
+                      <span>{segment.label}</span>
+                      <div aria-hidden="true" className="technique-bar">
+                        <span style={{ width: `${percent}%` }} />
+                      </div>
+                      <strong>{value}</strong>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="stat-card__caption">还没有技术记录。运动、练习、动手做过的事会慢慢进来。</p>
+            )}
+          </article>
+        </>
+      ) : null}
+    </section>
+  );
+}

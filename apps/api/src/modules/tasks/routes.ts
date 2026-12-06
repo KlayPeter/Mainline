@@ -31,6 +31,7 @@ import type { TaskService } from "./service.js";
 interface TaskRoutesOptions {
   service: TaskService;
   evidenceService: TaskEvidenceService;
+  ensureDay?: () => void;
 }
 
 function sendTaskError(error: unknown, reply: FastifyReply) {
@@ -98,6 +99,7 @@ export async function registerTaskRoutes(
     },
     async (request, reply) => {
       try {
+        options.ensureDay?.();
         return options.service.list(request.query as TaskDateQuery);
       } catch (error) {
         return sendTaskError(error, reply);

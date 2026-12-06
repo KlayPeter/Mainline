@@ -1,7 +1,7 @@
 import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Plus, Trash, Warning } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { Task, TaskLane } from "@mainline/contracts";
+import type { DayState, Task, TaskLane } from "@mainline/contracts";
 
 import {
   claimTaskReward,
@@ -15,6 +15,10 @@ import {
   startTask,
   TaskApiError,
 } from "./api";
+import { completeDailyTask, DailyApiError, fetchDayState, undoDayClose } from "../daily/api";
+import { DailySection } from "../daily/DailySection";
+import { DailyTemplateManager } from "../daily/DailyTemplateManager";
+import { SleepPanel } from "../daily/SleepPanel";
 import { InterruptionComposer } from "../ai-proposals/InterruptionComposer";
 import { IncompleteComposer } from "./IncompleteComposer";
 import { ResultComposer } from "./ResultComposer";
@@ -218,6 +222,10 @@ function TaskCard({
 export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScreenProps) {
   const [selectedDate, setSelectedDate] = useState(getTodayDate);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [dayState, setDayState] = useState<DayState | null>(null);
+  const [isDayReady, setIsDayReady] = useState(false);
+  const [isSleepOpen, setIsSleepOpen] = useState(false);
+  const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [actionTaskId, setActionTaskId] = useState<string | null>(null);
@@ -227,9 +235,16 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
   const [resultTask, setResultTask] = useState<Task | undefined>();
   const [incompleteTask, setIncompleteTask] = useState<Task | undefined>();
   const [interruptionTask, setInterruptionTask] = useState<Task | undefined>();
+  const didInitDate = useRef(false);
 
-  const loadTasks = useCallback(async (date: string, signal?: AbortSignal) => {
-    setLoadingState("loading");
+  const loadTasks = useCallback(async (
+    date: string,
+    signal?: AbortSignal,
+    options?: { silent?: boolean },
+  ) => {
+    if (!options?.silent) {
+      setLoadingState("loading");
+    }
 
     try {
       const response = await fetchTasks(date, signal);
@@ -240,26 +255,138 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
         return;
       }
 
-      setLoadingState("error");
+      if (!options?.silent) {
+        setLoadingState("error");
+      }
+
       setMessage(error instanceof TaskApiError ? error.message : "今天的安排暂时无法读取。");
     }
   }, []);
 
+  const loadDayState = useCallback(async () => {
+    try {
+      const next = await fetchDayState();
+      setDayState(next);
+
+      if (!didInitDate.current) {
+        didInitDate.current = true;
+        setSelectedDate(next.date);
+      }
+
+      return next;
+    } catch (error) {
+      if (error instanceof DailyApiError) {
+        setMessage(error.message);
+      }
+
+      return null;
+    } finally {
+      setIsDayReady(true);
+    }
+  }, []);
+
   useEffect(() => {
+    void loadDayState();
+  }, [loadDayState]);
+
+  useEffect(() => {
+    if (!isDayReady) {
+      return;
+    }
+
     const controller = new AbortController();
     void loadTasks(selectedDate, controller.signal);
 
     return () => controller.abort();
-  }, [loadTasks, selectedDate]);
+  }, [isDayReady, loadTasks, selectedDate]);
 
-  const mainTask = tasks.find((task) => task.lane === "main");
-  const otherTasks = tasks.filter((task) => task.lane !== "main");
+  useEffect(() => {
+    if (!isDayReady) {
+      return;
+    }
+
+    const due = dayState ? Date.parse(dayState.closeDueAt) : Date.now() + 60_000;
+    const delay = Math.max(1_000, due - Date.now() + 1_000);
+    const wasActiveDate = selectedDate === dayState?.date;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const next = await fetchDayState();
+          setDayState(next);
+
+          if (wasActiveDate && next.date !== selectedDate) {
+            setSelectedDate(next.date);
+          } else if (next.date === selectedDate) {
+            await loadTasks(next.date, undefined, { silent: true });
+          }
+        } catch {
+          // The next user action will retry the day state.
+        }
+      })();
+    }, Math.min(delay, 2_147_000_000));
+
+    return () => window.clearTimeout(timer);
+  }, [dayState, isDayReady, loadTasks, selectedDate]);
+
+  const dailyTasks = tasks.filter((task) => task.kind === "daily");
+  const mainTask = tasks.find((task) => task.lane === "main" && task.kind !== "daily");
+  const otherTasks = tasks.filter((task) => task.kind !== "daily" && task.lane !== "main");
+
+  async function refreshDay() {
+    const scrollY = window.scrollY;
+
+    try {
+      const next = await fetchDayState();
+      const sameDate = next.date === selectedDate;
+      setDayState(next);
+
+      if (!sameDate) {
+        setSelectedDate(next.date);
+      } else {
+        await loadTasks(next.date, undefined, { silent: true });
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => window.scrollTo(0, scrollY));
+        });
+      }
+    } catch (error) {
+      setMessage(error instanceof DailyApiError ? error.message : "日常状态暂时无法更新。");
+    }
+  }
 
   async function refreshWithMessage(nextMessage?: string) {
-    await loadTasks(selectedDate);
+    await loadTasks(selectedDate, undefined, { silent: true });
 
     if (nextMessage) {
       setMessage(nextMessage);
+    }
+  }
+
+  async function handleCompleteDaily(task: Task) {
+    setActionTaskId(task.id);
+    setMessage(null);
+
+    try {
+      await completeDailyTask(task.id);
+      await refreshDay();
+      setMessage(`已完成：${task.title}，+2 积分。`);
+    } catch (error) {
+      setMessage(error instanceof DailyApiError ? error.message : "这条日常没有勾上，请稍后再试。");
+    } finally {
+      setActionTaskId(null);
+    }
+  }
+
+  async function handleUndoDay() {
+    if (!dayState) {
+      return;
+    }
+
+    try {
+      await undoDayClose(dayState.date);
+      await refreshDay();
+      setMessage("已撤销今天的结算。");
+    } catch (error) {
+      setMessage(error instanceof DailyApiError ? error.message : "撤销没有完成，请稍后再试。");
     }
   }
 
@@ -371,6 +498,17 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
             )}
           </section>
 
+          <DailySection
+            dayState={dayState}
+            isActiveDay={dayState?.date === selectedDate}
+            isBusy={actionTaskId !== null}
+            onComplete={(task) => void handleCompleteDaily(task)}
+            onOpenSleep={() => setIsSleepOpen(true)}
+            onOpenTemplates={() => setIsTemplatesOpen(true)}
+            onUndo={() => void handleUndoDay()}
+            tasks={dailyTasks}
+          />
+
           <section aria-labelledby="other-tasks-heading" className="task-section">
             <div className="section-heading">
               <h2 id="other-tasks-heading">其他安排</h2>
@@ -456,6 +594,23 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
             void refreshWithMessage(`已记录中断：${task.title}。可以稍后再继续。`);
           }}
           task={interruptionTask}
+        />
+      ) : null}
+
+      {isSleepOpen && dayState && !dayState.closed && dayState.date === selectedDate ? (
+        <SleepPanel
+          onChanged={refreshDay}
+          onClose={() => setIsSleepOpen(false)}
+          onMessage={setMessage}
+          state={dayState}
+          tasks={dailyTasks}
+        />
+      ) : null}
+
+      {isTemplatesOpen ? (
+        <DailyTemplateManager
+          onChanged={refreshDay}
+          onClose={() => setIsTemplatesOpen(false)}
         />
       ) : null}
     </section>

@@ -190,6 +190,10 @@ export class TaskService {
   complete(id: string): Task {
     const existing = this.getRequiredTask(id);
 
+    if (existing.kind === "daily") {
+      throw new TaskDomainError("TASK_CONFLICT", "日常任务请在今天的日常清单里勾选完成。", 409);
+    }
+
     if (existing.status === "completed") {
       return existing;
     }
@@ -248,6 +252,10 @@ export class TaskService {
 
   markIncomplete(id: string, input: TaskIncompleteInput): Task {
     const existing = this.getRequiredTask(id);
+
+    if (existing.kind === "daily") {
+      throw new TaskDomainError("TASK_CONFLICT", "日常任务会在睡前结算时统一处理。", 409);
+    }
 
     if (!["planned", "in_progress", "paused", "interrupted", "pending_resolution"].includes(existing.status)) {
       throw new TaskDomainError("TASK_CONFLICT", "当前任务不需要再按未完成结算。", 409);

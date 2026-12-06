@@ -10,9 +10,15 @@ const plannedTask = {
   goalId: null,
   lane: "main",
   form: "one_off",
+  kind: "main",
+  templateId: null,
   scheduledDate: "2026-08-14",
   timeBlock: "morning",
   completionMode: "direct",
+  dailyRequired: false,
+  attribute: "none",
+  attributeAmount: 0,
+  instantReward: "",
   experienceReward: 10,
   experienceGranted: 0,
   rewardTitle: "",
@@ -36,6 +42,23 @@ const plannedTask = {
   completedAt: null,
 } as const;
 
+const dayState = {
+  date: "2026-08-14",
+  closed: false,
+  closeDueAt: "2026-08-14T16:00:00.000Z",
+  extensionCount: 0,
+  mode: null,
+  leaveReason: null,
+  requiredTotal: 0,
+  requiredCompleted: 0,
+  dailyTotal: 0,
+  dailyCompleted: 0,
+  canUndo: false,
+  mood: 60,
+  leaveDaysUsed: 0,
+  leaveDaysLimit: 4,
+} as const;
+
 describe("TodayScreen", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -48,11 +71,30 @@ describe("TodayScreen", () => {
       experienceGranted: 10,
       completedAt: "2026-08-14T09:00:00.000Z",
     } as const;
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ tasks: [plannedTask] })))
-      .mockResolvedValueOnce(new Response(JSON.stringify(completedTask)))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ tasks: [completedTask] })));
+    let isCompleted = false;
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+
+      if (url.includes("/days/state")) {
+        return new Response(JSON.stringify(dayState));
+      }
+
+      if (url.includes("/daily-tasks/")) {
+        throw new Error("unexpected daily completion");
+      }
+
+      if (url.includes("/tasks") && url.includes("date=")) {
+        return new Response(JSON.stringify({ tasks: [isCompleted ? completedTask : plannedTask] }));
+      }
+
+      if (url.includes("/tasks/") && url.includes("/complete")) {
+        isCompleted = true;
+        return new Response(JSON.stringify(completedTask));
+      }
+
+      throw new Error(`unexpected fetch: ${url}`);
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<TodayScreen isComposerOpen={false} onComposerOpenChange={vi.fn()} />);
@@ -63,7 +105,7 @@ describe("TodayScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "完成" }));
 
     expect(await screen.findByText(`已完成：${plannedTask.title}，获得 10 经验`)).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(screen.getByText("已完成 · +10 经验", { selector: ".task-card__completed span" })).toBeVisible();
   });
 });

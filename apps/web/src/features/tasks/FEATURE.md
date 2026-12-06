@@ -31,7 +31,8 @@ flowchart LR
 
 ## 代码地图
 
-- `TodayScreen.tsx`：日期面板、任务列表、动作反馈。
+- `TodayScreen.tsx`：日期面板、任务列表、动作反馈，并挂载 `daily-loop` 的日常区与睡前面板；日常事实仍归该功能。
+- `ProgressScreen.tsx`：待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
 - `TaskComposer.tsx`：创建和编辑面板。
 - `ResultComposer.tsx`、`IncompleteComposer.tsx`：成果提交和主动未完成结算面板。
 - `ProgressScreen.tsx`：经验、待领取奖励与待兑现承诺。
@@ -49,3 +50,4 @@ flowchart LR
 | 2026-08-14 | 接入成果确认、奖励领取、承诺结算与个人进度 | `pnpm check` |
 | 2026-08-14 | 在“我的”页挂载本机每日提醒入口 | `pnpm check` |
 | 2026-08-14 | 在“我的”页挂载当前人生状态摘要与编辑入口 | `pnpm check` |
+| 2026-12-06 | Today 挂载日常清单与睡前面板；“我的”挂载属性状态卡 | `pnpm check` |

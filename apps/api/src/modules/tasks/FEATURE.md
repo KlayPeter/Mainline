@@ -54,6 +54,7 @@ flowchart LR
 7. 仅待兑现的惩罚可以由用户选择留存 JPEG、PNG 或 WebP 凭据；图片先写入本机文件，再记录 SQLite 元数据，用户仍可跳过凭据直接兑现。
 8. 用户开始专注后，系统保存开始时间、累计专注秒数和当前计时起点；暂停、中断、成果提交、完成或未完成结算都会停止当前计时，刷新页面不会丢失已投入时间。
 9. 中断必须由用户填写原因并显式记录；它不会自动改期、缩小范围或把 AI 建议变成事实。
+10. `kind='daily'` 的任务实例归 `daily-loop` 所有；普通任务的完成与未完成接口拒绝日常实例，避免绕过睡前结算和属性入账。
 
 ## 代码地图
 
@@ -61,7 +62,8 @@ flowchart LR
 
 - `apps/api/src/modules/tasks/routes.ts`：TypeBox 请求/响应边界。
 - `apps/api/src/modules/tasks/service.ts`：任务生命周期和主线唯一性规则。
-- `apps/api/src/modules/tasks/repository.ts`：任务 SQL 读写、专注时间累积和中断事件留存。
+- `apps/api/src/modules/tasks/repository.ts`：任务 SQL 读写、专注时间累积、中断事件留存、日常实例建查与漏做回滚。
+- `apps/api/src/modules/daily/FEATURE.md`：日常模板、逻辑日与睡前结算的领域规则。
 - `apps/api/src/modules/tasks/evidence-repository.ts`、`evidence-service.ts`：惩罚凭据元数据、任务状态校验和文件读取。
 - `apps/api/src/platform/evidence/local-evidence-store.ts`：本机图片目录、固定扩展名读写和路径边界。
 - `apps/api/src/platform/database/migrations.ts`：任务表、唯一主线约束与结果/承诺字段迁移。
@@ -91,3 +93,4 @@ flowchart LR
 | 2026-08-14 | 支持本机惩罚凭据留存、回看与跳过凭据的手动兑现 | `pnpm check` |
 | 2026-08-14 | 在“我的”页提供用户主动下载的本机备份入口 | `pnpm check` |
 | 2026-08-14 | 支持任务专注计时、暂停、恢复与用户记录中断，时间和事件均在本机保存 | `pnpm check` |
+| 2026-12-06 | 任务增加 `kind`/`templateId` 与日常快照字段；普通接口拒绝日常实例 | `pnpm check` |

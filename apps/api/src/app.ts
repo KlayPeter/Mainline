@@ -3,6 +3,12 @@ import Fastify, { type FastifyServerOptions } from "fastify";
 import { GoalRepository } from "./modules/goals/repository.js";
 import { registerGoalRoutes } from "./modules/goals/routes.js";
 import { GoalService } from "./modules/goals/service.js";
+import { DailyRepository } from "./modules/daily/repository.js";
+import { registerDailyRoutes } from "./modules/daily/routes.js";
+import { DailyService } from "./modules/daily/service.js";
+import { StatsRepository } from "./modules/stats/repository.js";
+import { registerStatsRoutes } from "./modules/stats/routes.js";
+import { StatsService } from "./modules/stats/service.js";
 import { OnboardingRepository } from "./modules/onboarding/repository.js";
 import { registerOnboardingRoutes } from "./modules/onboarding/routes.js";
 import { OnboardingService } from "./modules/onboarding/service.js";
@@ -32,6 +38,7 @@ export interface MainlineAppOptions {
   databasePath?: string;
   evidenceDirectory?: string;
   fastify?: FastifyServerOptions;
+  now?: () => Date;
 }
 
 export function createApp(options: MainlineAppOptions = {}) {
@@ -54,10 +61,25 @@ export function createApp(options: MainlineAppOptions = {}) {
     new AiProposalRepository(database.getConnection()),
     options.aiProvider ?? createDeepSeekPlanner(),
   );
+  const statsRepository = new StatsRepository(database.getConnection());
+  const dailyService = new DailyService(
+    new DailyRepository(database.getConnection()),
+    taskRepository,
+    statsRepository,
+    options.now,
+  );
 
   app.addHook("onClose", () => database.close());
   app.register(registerSystemRoutes, { database, backupService: new LocalBackupService(database.getConnection(), evidenceStore) });
-  app.register(registerTaskRoutes, { service: taskService, evidenceService: taskEvidenceService });
+  app.register(registerTaskRoutes, {
+    service: taskService,
+    evidenceService: taskEvidenceService,
+    ensureDay: () => {
+      dailyService.getDayState();
+    },
+  });
+  app.register(registerDailyRoutes, { service: dailyService });
+  app.register(registerStatsRoutes, { service: new StatsService(statsRepository) });
   app.register(registerGoalRoutes, { service: goalService });
   app.register(registerOnboardingRoutes, { service: onboardingService });
   app.register(registerReviewRoutes, { service: reviewService });
