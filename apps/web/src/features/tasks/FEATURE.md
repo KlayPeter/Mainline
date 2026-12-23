@@ -26,8 +26,9 @@ flowchart LR
     Next -->|"手动确认安排"| Composer
     Today --> Carry["昨天未完成任务"]
     Carry -->|"确认全部接到今天"| Api
-    Progress --> Wardrobe["我的 · 像素角色与换装"]
-    Progress --> Weekly["我的 · 周复盘"]
+    Progress --> Wardrobe["角色 · 像素角色与换装"]
+    Progress --> Weekly["周复盘 · 本周与每日"]
+    Progress --> Archive["存档 · 备份与凭据"]
 ```
 
 ## 核心规则
@@ -39,14 +40,14 @@ flowchart LR
 5. 完成、领取奖励、确认未完成和兑现承诺都必须有显式操作；关闭面板不形成任何任务事实。
 6. 今日主线优先展示未结算的主线任务；同日已结算的主线在其他安排中保留。
 7. 当前逻辑日结算后，用户可以直接从“今天”填写当天复盘。之后打开新的一天时，可以把先前复盘的下一步带入可编辑的任务表单；确认保存前不创建任务。
-8. 当前逻辑日未结算时，主线上方显示昨天尚可接续的普通任务。点击“全部接到今天”后刷新任务列表。预览标注仍在运行的计时，并在今日主线已存在时提示昨天的主线将接为支线。
+8. 当前逻辑日未结算时，主线场景下方显示昨天尚可接续的普通任务。点击“全部接到今天”后刷新任务列表。预览标注仍在运行的计时，并在今日主线已存在时提示昨天的主线将接为支线。
 9. 创建任务时无法选择已归档目标。编辑已经关联该目标的任务时，原选项保留并标注已归档。
 
 ## 代码地图
 
 - `TodayScreen.tsx`：日期面板、任务列表、动作反馈，并挂载 `daily-loop` 的日常区与睡前面板；日常事实仍归该功能。
 - `TaskCarryoverPanel.tsx`、`task-carryover.css`：昨日未完成任务预览、接续和操作反馈。
-- `today-design.css`：行动日志、角色展示区和主线与日常的响应式布局。
+- `today-design.css`：宽屏时像素街区延伸至主线操作背后，窄屏先展示当前角色和日期，再展示任务操作。日常和其他安排在下方按清单展示。
 - `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案布局、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
 - `TaskComposer.tsx`：创建和编辑面板。
 - 创建和编辑面板支持 Esc 关闭，并将焦点还给打开面板的按钮。
@@ -56,10 +57,11 @@ flowchart LR
 - `ProgressScreen.tsx` 挂载 `apps/web/src/features/weekly-review/WeeklyReviewPanel.tsx`。周复盘展示本周主线与目标的净进度。
 - `ProgressScreen.tsx` 同时挂载 `daily-reminders` 的提醒入口；提醒设置事实仍归属该功能。
 - `ProgressScreen.tsx` 同时挂载 `initial-onboarding` 的个人资料摘要；资料事实仍归属该功能。
-- `ProgressScreen.tsx` 挂载 `apps/web/src/features/backup/BackupPanel.tsx` 的备份导出和导入恢复，数据规则由 `apps/api/src/platform/database/FEATURE.md` 记录。
+- `ProgressScreen.tsx` 的“存档”页签挂载 `apps/web/src/features/backup/BackupPanel.tsx` 的备份导出和导入恢复，数据规则由 `apps/api/src/platform/database/FEATURE.md` 记录。
 - `TodayScreen.tsx`、`ProgressScreen.tsx` 挂载 `pixel-avatar`。角色姿态读取当前逻辑日的任务与结算状态。
 - `api.ts`：任务请求与响应校验。
 - `task-presentation.ts`：任务枚举对应的中文呈现。
+- `ProgressScreen.test.tsx`：角色、周复盘与存档之间的键盘切换及入口验证。
 
 ## 变更记录
 
@@ -73,4 +75,6 @@ flowchart LR
 | 2026-12-23 | 展示当前行动的角色姿态，避免已完成主线挡住当天的新主线 | `pnpm check` |
 | 2026-12-23 | 更新行动日志和成长档案布局，支持结算后直接复盘和次日复盘转任务 | `pnpm check` |
 | 2026-12-23 | 当前逻辑日的一键接续入口显示昨天未结算的普通任务，并提示主线冲突处理 | `pnpm check` |
-| 2026-12-23 | “我的”接入周复盘及跳转入口 | `pnpm check` |
+| 2026-12-23 | “我的”接入周复盘 | `pnpm check` |
+| 2026-12-23 | 将成长档案整理为角色、周复盘和存档页签，支持方向键、Home 和 End 导航 | `pnpm check` |
+| 2026-12-23 | 重做“今天”首屏，合并当前角色场景与主线操作，接续和日常置于下方 | `pnpm check`、Playwright |

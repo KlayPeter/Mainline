@@ -2,7 +2,7 @@
 feature_id: app-shell
 name: 移动端应用外壳
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-23
 ---
 
 # 移动端应用外壳
@@ -15,8 +15,10 @@ last_reviewed: 2026-08-14
 flowchart LR
     Browser["浏览器"] --> App["AppShell"]
     App --> Theme["主题令牌"]
-    App --> Nav["一级导航"]
-    App --> Screen["Today / 目标 / 我的"]
+    App --> Nav["桌面侧栏 / 手机底部菜单"]
+    App --> Workspace["独立工作区"]
+    Workspace --> Toolbar["记录、主题与本机连接"]
+    Workspace --> Screen["今天 / 目标 / 我的"]
     Screen --> Avatar["今天与我的共享角色姿态"]
 ```
 
@@ -27,7 +29,7 @@ flowchart LR
 - 展示全中文、移动端优先的应用外壳。
 - 支持深色和亮色主题。
 - 支持作为 PWA 安装到手机主屏幕，并以独立窗口打开。
-- 提供今天、目标和我的三个一级入口。桌面宽屏显示顶部导航，移动端显示固定底部导航。
+- 提供今天、目标和我的三个一级入口。桌面宽屏使用固定在视口内的左侧菜单，移动端使用底部操作坞。
 - 在 API 未连接时展示可理解的本地提示。
 - 将“记录”作为任务录入动作，而不是没有内容的独立页面。
 
@@ -40,7 +42,7 @@ flowchart LR
 ## 核心规则
 
 1. 主导航只承载一级页面，二级流程使用独立路由或抽屉。切换一级页面时回到顶部，并退出个人资料编辑。
-2. 宽度达到 860px 时导航移至应用头部。移动端固定底栏预留系统安全区域和滚动空间。
+2. 宽度达到 860px 时主导航位于独立左栏，工作区顶部保留记录、主题和本机连接。移动端操作坞为底部安全区域预留空间。
 3. 主题使用语义变量，业务组件不得直接写颜色常量。
 4. 图标控件具有中文无障碍名称，所有点击目标至少为 44×44px。
 5. Today、目标和我的业务事实各自归属功能模块，App 只负责将其挂入一级入口。
@@ -56,7 +58,8 @@ flowchart LR
 - `apps/web/src/app/App.tsx`：应用壳、页面状态和离线降级。
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
 - `apps/web/src/styles/global.css`：双主题令牌、全局布局和组件样式。
-- `apps/web/src/styles/quiet.css`：夜间街区和浅色双主题、响应式导航、表单层级与减少动态效果。默认深色。
+- `apps/web/src/styles/quiet.css`：像素夜城深色与浅色双主题、响应式左栏和操作坞、表单层级与减少动态效果。默认深色。
+- `apps/web/src/styles/fonts/barlow-condensed-700-latin.woff2`：本地 Barlow Condensed 拉丁字形。授权见同目录 `OFL.txt`。
 - `apps/web/src/main.tsx`、`apps/web/public/manifest.webmanifest`、`apps/web/public/service-worker.js`：生产构建下的 PWA 安装信息和应用壳缓存。
 
 ### 主要测试
@@ -78,3 +81,4 @@ flowchart LR
 | 2026-12-23 | 今天与我的共享像素小人姿态和服装，修复移动端底栏挡住表单 | `pnpm check` |
 | 2026-12-23 | 更新双主题与宽屏导航，保持手机安全区域和页面切换行为 | `pnpm check`，移动及桌面 Playwright |
 | 2026-12-23 | 统一都市游戏主题、原创街区插画与角色档案颜色 | `pnpm check`，移动及桌面 Playwright |
+| 2026-12-23 | 独立桌面侧边菜单与移动操作坞，重组行动、任务和角色三个工作区 | `pnpm check`，移动及桌面 Playwright |

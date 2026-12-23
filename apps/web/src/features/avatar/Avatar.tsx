@@ -1,5 +1,5 @@
 import { Check, TShirt } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { AvatarOutfit, Task } from "@mainline/contracts";
 
@@ -49,7 +49,7 @@ export function Avatar({ outfit, pose }: AvatarProps) {
   );
 }
 
-export function AvatarProfile({ pose }: { pose: AvatarPose }) {
+export function AvatarProfile({ pose, children }: { pose: AvatarPose; children: ReactNode }) {
   const { profile, saveAvatarOutfit } = useOnboardingProfile();
   const selectedOutfit = profile?.avatarOutfit ?? "black";
   const [saving, setSaving] = useState(false);
@@ -78,6 +78,7 @@ export function AvatarProfile({ pose }: { pose: AvatarPose }) {
       <div className="avatar-profile__controls">
         <h2 id="avatar-heading">我的角色</h2>
         {profile?.lifeStateTitle ? <p className="avatar-profile__phase">{profile.lifeStateTitle}</p> : null}
+        {children}
         <fieldset className="avatar-wardrobe">
           <legend>换装</legend>
           {outfits.map(({ id, label }) => (

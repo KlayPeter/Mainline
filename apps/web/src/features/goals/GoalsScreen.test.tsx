@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { GoalMapResponse } from "@mainline/contracts";
@@ -6,6 +6,44 @@ import type { GoalMapResponse } from "@mainline/contracts";
 import { GoalsScreen } from "./GoalsScreen";
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("shows the selected chapter only and keeps archived goals in their own filtered chapter", async () => {
+  const date = "2026-12-23";
+  const goalFields = {
+    definition: "", metric: "节", currentValue: 0, targetValue: 4, linkedTaskCount: 0, metricLocked: false,
+    targetDate: null, status: "active", archivedAt: null, createdAt: date, updatedAt: date,
+  } as const;
+  const chapterFields = {
+    description: "", domain: "learning", startedOn: date, endsOn: null, status: "active", createdAt: date, updatedAt: date,
+  } as const;
+  const map: GoalMapResponse = {
+    chapters: [
+      { ...chapterFields, id: "first", title: "入门学习", goals: [{ ...goalFields, id: "goal-1", chapterId: "first", title: "第一课" }] },
+      { ...chapterFields, id: "second", title: "进阶研修", goals: [
+        { ...goalFields, id: "goal-2", chapterId: "second", title: "进阶实战" },
+        { ...goalFields, id: "goal-3", chapterId: "second", title: "旧课程", archivedAt: date },
+      ] },
+    ],
+  };
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(map)));
+
+  render(<GoalsScreen />);
+  expect(await screen.findByRole("heading", { name: "第一课" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "进阶实战" })).not.toBeInTheDocument();
+  const rail = screen.getByRole("group", { name: "章节" });
+  fireEvent.click(within(rail).getByRole("button", { name: /进阶研修/ }));
+  expect(screen.getByRole("heading", { name: "进阶实战" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "旧课程" })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "归档（1）" }));
+  expect(screen.getByRole("heading", { name: "旧课程" })).toBeVisible();
+  expect(within(rail).getAllByRole("button")).toHaveLength(1);
+
+  fireEvent.click(screen.getByRole("button", { name: "当前目标" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "章节" }), { target: { value: "first" } });
+  expect(screen.getByRole("heading", { name: "第一课" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "进阶实战" })).not.toBeInTheDocument();
+});
 
 it("keeps a blank edit from resetting progress and shows the saved goal state", async () => {
   const date = "2026-12-23";

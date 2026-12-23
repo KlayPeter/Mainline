@@ -30,15 +30,15 @@ flowchart LR
 
 1. 穿搭保存到本机资料。首次进入默认为黑色夹克，服务端确认后更新两页展示。切换服装与问卷完成状态独立。
 2. 当前逻辑日已结算时角色进入休息。未结算时，按进行中、暂停或中断、已完成、待机的顺序读取任务事实。重新打开应用时重新读取当前日状态。
-3. 浏览其他日期时沿用今天页的日常完成数，角色仍代表当前逻辑日。应用壳在页面切换期间保留最近读取到的角色姿态。
+3. 浏览其他日期时显示所选日期的日常进度，场景用日历图标代替角色。应用壳在页面切换期间保留最近读取到的当前逻辑日角色姿态。
 4. 任务完成仍由任务域授予经验，角色姿态用于展示。当前姿态只加载一张小尺寸 PNG，完成时的短动画遵循系统的减弱动态效果偏好。
-5. “我的”用角色档案并排展示立绘、当前人生阶段和穿搭。选中穿搭同时用勾选图标和按钮状态表达。
+5. “我的 → 角色”在同一个角色档案内展示都市街景中的立绘、成长属性、当前人生阶段和穿搭。选中穿搭同时用勾选图标和按钮状态表达。
 
 ## 代码地图
 
 - `Avatar.tsx`、`avatar.css`：姿态映射、角色展示和换装。
 - `apps/web/public/avatar/`：两套服装在四种姿态下的透明像素图。
-- `apps/web/src/features/avatar/assets/`：原创都市街区的黄昏和夜景 WebP，用作今日行动、人生地图与角色的背景。
+- `apps/web/src/features/avatar/assets/`：本地 WebP 场景素材。`district-pixel.webp` 用于今日夜景，`district-at-dusk.webp` 用于今日浅色场景，`district-profile.webp` 用于角色档案，`district-map.webp` 用于人生地图。
 - `apps/web/src/features/tasks/TodayScreen.tsx`、`ProgressScreen.tsx`：今天和我的角色入口。
 - `apps/web/src/app/App.tsx`：共享角色姿态和资料中的当前穿搭。
 - `apps/web/src/features/onboarding/OnboardingContext.tsx`、`api.ts`：读取并保存穿搭。
@@ -56,3 +56,4 @@ flowchart LR
 | --- | --- | --- |
 | 2026-12-23 | 角色随任务状态变化，「我的」可切换两套服装 | `pnpm check` |
 | 2026-12-23 | 增大角色立绘，加入当前人生阶段和明确的穿搭选中状态 | `pnpm check` |
+| 2026-12-23 | 将立绘、经验、属性与穿搭并入都市角色场景 | `pnpm check` |

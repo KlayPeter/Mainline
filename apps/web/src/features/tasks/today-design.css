@@ -2,22 +2,35 @@
   max-width: none;
 }
 
+.today-opening {
+  --scene-art: url("../avatar/assets/district-pixel.webp");
+  display: grid;
+  margin-inline: calc(-1 * var(--shell-gutter, 16px));
+  border-bottom: 1px solid var(--line);
+}
+
+[data-theme="light"] .today-opening {
+  --scene-art: url("../avatar/assets/district-at-dusk.webp");
+}
+
 .today-log {
-  --cover: #1a2634;
-  --cover-text: #f9fbef;
-  --cover-muted: #cadbe4;
-  --cover-signal: #d9f37f;
+  --scene-text: #f1f1f4;
+  --scene-muted: #c9cfdb;
+  --scene-ink: #0c1420;
   display: grid;
   grid-template:
-    "date stage" auto
-    "copy stage" 1fr / minmax(0, 0.98fr) minmax(0, 1.18fr);
-  gap: 4px clamp(12px, 3vw, 28px);
-  overflow: hidden;
-  padding: clamp(14px, 2.6vw, 26px);
-  color: var(--cover-text);
-  background: var(--cover);
-  border-radius: var(--radius-card);
-  border-top: 2px solid var(--cover-signal);
+    "date date" auto
+    "copy stage" 1fr / minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: end;
+  min-height: clamp(254px, 48vw, 352px);
+  padding: clamp(12px, 3vw, 32px) var(--shell-gutter, 16px);
+  color: var(--scene-text);
+  background:
+    linear-gradient(90deg, rgb(8 14 23 / 78%), transparent 78%),
+    linear-gradient(0deg, rgb(8 14 23 / 76%), transparent 65%),
+    var(--scene-art) 63% 54% / cover,
+    var(--scene-ink);
 }
 
 .today-log .today-log__date {
@@ -28,28 +41,28 @@
   gap: 0;
   margin: 0;
   padding: 0;
-  color: var(--cover-muted);
-  background: transparent;
-  border: 0;
+  background: rgb(12 20 32 / 88%);
+  border: 1px solid #bac4d139;
+  border-radius: 5px;
 }
 
-.today-log__date label {
-  padding-inline: 5px;
-  color: var(--cover-muted);
+.today-log .today-log__date label {
+  padding-inline: 4px;
+  color: var(--scene-text);
   font-family: var(--mono-font);
-  font-size: 0.77rem;
+  font-size: 0.76rem;
   white-space: nowrap;
 }
 
 .today-log__date label:focus-within {
-  outline: 2px solid var(--cover-text);
+  outline: 2px solid #f6c792;
   outline-offset: -2px;
 }
 
 .today-log .today-log__date button {
   width: 44px;
   height: 44px;
-  color: var(--cover-muted);
+  color: var(--scene-muted);
 }
 
 .today-log .today-log__date button:hover {
@@ -58,31 +71,29 @@
 
 .today-log__copy {
   grid-area: copy;
-  align-self: start;
   min-width: 0;
-  padding: 4px 0 8px;
 }
 
 .today-view .today-log h1 {
-  max-width: 16em;
+  max-width: none;
   margin: 0;
-  color: var(--cover-text);
+  color: var(--scene-text);
   font-family: var(--display-font, var(--font-display));
-  font-size: clamp(1.9rem, 3.6vw, 3.15rem);
-  font-weight: 850;
-  letter-spacing: -0.04em;
-  line-height: 1.13;
-  text-wrap: balance;
+  font-size: clamp(1.42rem, 5.5vw, 2.5rem);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+  text-wrap: wrap;
 }
 
 .today-log h1 span {
-  display: inline-block;
+  display: block;
 }
 
 .today-log__summary {
-  max-width: 18rem;
-  margin-top: clamp(12px, 2vw, 20px);
-  color: var(--cover-muted);
+  max-width: 15rem;
+  margin-top: clamp(12px, 2vw, 22px);
+  color: var(--scene-muted);
 }
 
 .today-log__summary p {
@@ -90,43 +101,39 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: 4px 10px;
   margin: 0 0 7px;
-  font-size: 0.82rem;
-}
-
-.today-log__summary strong,
-.today-log__summary small {
-  color: var(--cover-signal);
+  font-size: 0.8rem;
 }
 
 .today-log__summary strong {
+  color: var(--scene-text);
   font-family: var(--mono-font, ui-monospace), monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .today-log__summary small {
   display: block;
-  margin-top: 7px;
+  margin-top: 6px;
   font-size: 0.72rem;
 }
 
 .today-log__meter {
   height: 3px;
-  background: rgb(255 255 255 / 24%);
+  background: #ffffff38;
 }
 
 .today-log__meter span {
   display: block;
   height: 100%;
-  background: var(--cover-signal);
+  background: #b7c8db;
 }
 
 .today-log__return {
   min-height: 44px;
   margin-top: 8px;
   padding: 0;
-  color: var(--cover-text);
+  color: var(--scene-text);
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -137,88 +144,55 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  color: var(--cover-muted);
-  min-height: clamp(165px, 19vw, 236px);
-  background: var(--cover);
-}
-
-.today-log__stage:has(.player-avatar) {
-  background: url("../avatar/assets/district-at-night.webp") 52% 50% / cover;
-  border: 1px solid rgb(255 255 255 / 30%);
-  border-radius: 3px;
-}
-
-[data-theme="light"] .today-log__stage:has(.player-avatar) {
-  background-image: url("../avatar/assets/district-at-dusk.webp");
+  color: var(--scene-muted);
 }
 
 .today-log__stage .player-avatar {
   width: 100%;
+  gap: 8px;
 }
 
 .today-log__stage .player-avatar img {
-  width: min(100%, clamp(104px, 15vw, 172px));
-  filter: drop-shadow(0 2px 3px rgb(16 28 34 / 70%));
+  width: min(100%, clamp(128px, 24vw, 260px));
+  filter: drop-shadow(0 5px 4px rgb(2 4 8 / 82%));
 }
 
 .today-log__stage .player-avatar figcaption {
-  padding: 5px 8px;
-  color: var(--cover-text);
-  background: var(--cover);
-  border-radius: 3px;
+  padding: 4px 7px;
+  color: var(--scene-text);
+  background: var(--scene-ink);
+  border: 1px solid #8592a454;
+  border-radius: 4px;
 }
 
 .today-log__stage .player-avatar figcaption::before {
-  background: var(--cover-signal);
+  background: #b7c8db;
 }
 
-.today-board {
+.today-mission {
   display: grid;
-  grid-template-areas: "main" "daily" "other";
-  gap: clamp(14px, 2.5vw, 24px);
-  margin-top: clamp(16px, 2.5vw, 28px);
-}
-
-.today-board__primary {
-  grid-area: main;
-  display: grid;
-  gap: 14px;
+  align-content: center;
+  gap: 10px;
   min-width: 0;
+  padding: 22px var(--shell-gutter, 16px);
 }
 
-.today-board .today-board__main,
-.today-board .daily-section,
-.today-board .review-panel,
-.today-board .today-board__other {
-  min-width: 0;
-  margin: 0;
-  padding: clamp(14px, 2.5vw, 22px);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-}
-
-.today-board .today-board__main {
-  border-top: 2px solid var(--signal);
-  background: var(--surface);
-}
-
-.today-board__main-heading {
+.today-mission__heading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
-  color: var(--text);
-  font-size: 1.02rem;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
-.today-board__main-heading svg {
+.today-mission__heading svg {
   flex: 0 0 auto;
-  color: var(--signal);
 }
 
-.today-board__main .task-card,
-.today-board__main .empty-main-task {
+.today-mission .task-card,
+.today-mission .empty-main-task {
   padding: 0;
   background: transparent;
   border: 0;
@@ -226,117 +200,212 @@
   box-shadow: none;
 }
 
-.today-board__main .task-card h3,
-.today-board__main .empty-main-task h3 {
-  font-size: clamp(1.22rem, 2.5vw, 1.74rem);
+.today-mission .task-card h3,
+.today-mission .empty-main-task h3 {
+  margin-block: 6px;
+  font-size: clamp(1.38rem, 2.6vw, 2.6rem);
+  line-height: 1.2;
 }
 
-.today-board__main .empty-main-task .primary-button {
+.today-mission .task-card__meta span:last-child {
+  color: var(--muted);
+}
+
+.today-mission .task-card__meta {
+  font-size: 0.75rem;
+}
+
+.today-mission .task-card__content > p {
+  font-size: 0.9rem;
+}
+
+.today-mission .empty-main-task .primary-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  min-height: 46px;
+  margin-top: 18px;
 }
 
-.today-board .task-card--completed {
+.today-mission .reality-link,
+.today-mission > .text-button {
+  min-height: 44px;
+  justify-self: start;
+  margin: 0;
+}
+
+.today-view .task-card--completed {
   opacity: 1;
 }
 
-.today-board__routine {
-  grid-area: daily;
-  align-self: start;
+.today-view .task-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.today-view .task-card .small-action,
+.today-view .task-card .small-icon-action,
+.today-view .daily-manage {
+  min-height: 44px;
+}
+
+.today-view .task-card__tools {
+  display: flex;
+  gap: 4px;
+}
+
+.today-view .task-card__tools button {
+  min-width: 44px;
+}
+
+.today-handoffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-top: 18px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+
+.today-handoffs:empty {
+  display: none;
+}
+
+.today-handoffs > section {
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding: 12px clamp(14px, 2.5vw, 24px);
+  background: var(--surface);
+  border: 0;
+  border-radius: 0;
+}
+
+.today-handoffs .task-carryover h2 svg {
+  color: var(--muted);
+}
+
+.today-handoffs .review-next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.today-handoffs .review-next-step > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.today-handoffs .review-next-step h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.today-handoffs .review-next-step p {
+  margin: 4px 0 0;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.today-handoffs .review-next-step button {
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.today-board {
   display: grid;
-  gap: 14px;
+  gap: clamp(16px, 3vw, 30px);
+  margin-top: clamp(20px, 3vw, 34px);
+}
+
+.today-board .daily-section,
+.today-board .review-panel,
+.today-board .today-board__other {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.today-board__routine {
+  display: grid;
+  gap: 18px;
   min-width: 0;
 }
 
 .today-board .daily-empty {
-  padding-block: 10px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
 }
 
-.today-board .today-board__other {
-  grid-area: other;
+.today-board .section-heading {
+  min-height: 48px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.today-board__other .task-card {
+  padding: 14px 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.today-board__other .task-card:first-child {
+  border-top: 0;
 }
 
 .today-board__other .task-state {
   margin-bottom: 0;
 }
 
-.today-board .task-card .small-action,
-.today-board .task-card .small-icon-action,
-.today-board .daily-manage {
-  min-height: 44px;
-}
-
-.today-board .task-card__tools {
-  display: flex;
-  gap: 4px;
-  margin-inline-start: auto;
-}
-
-.today-board .task-card__tools button {
-  min-width: 44px;
-}
-
-.today-board .review-next-step {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 12px 16px;
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--signal);
-  border-radius: 12px;
-}
-
-.today-board .review-next-step > div {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
-.today-board .review-next-step h2 {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.83rem;
-}
-
-.today-board .review-next-step p {
-  margin: 4px 0 0;
-  color: var(--text);
-  white-space: pre-wrap;
-}
-
-.today-board .review-next-step button {
-  min-height: 44px;
-  margin: 0;
-  padding-inline: 0;
-}
-
-@media (min-width: 800px) {
-  .today-board {
-    grid-template:
-      "main daily" min-content
-      "other daily" 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
+@media (min-width: 860px) {
+  .today-opening {
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+    background:
+      linear-gradient(90deg, rgb(8 13 21 / 22%), transparent 44%, rgb(10 16 26 / 86%) 67%, #0d131d 100%),
+      linear-gradient(0deg, rgb(8 13 21 / 84%), transparent 52%),
+      var(--scene-art) 56% 55% / cover,
+      #0d131d;
   }
-}
 
-@media (max-width: 520px) {
   .today-log {
-    grid-template:
-      "date date" auto
-      "copy stage" 1fr / minmax(0, 1.37fr) minmax(0, 1fr);
-    padding: 10px 12px 14px;
-    column-gap: 10px;
-  }
-
-  .today-log__stage {
-    min-height: 136px;
+    min-height: clamp(375px, 35vw, 455px);
+    background: transparent;
   }
 
   .today-view .today-log h1 {
-    font-size: clamp(1.5rem, 6.9vw, 2.15rem);
-    text-wrap: wrap;
+    font-size: clamp(1.55rem, 2.35vw, 2.4rem);
+  }
+
+  .today-log__stage .player-avatar img {
+    width: min(100%, clamp(220px, 24vw, 298px));
+  }
+
+  .today-mission {
+    --line: #526071;
+    --text: #f4eee8;
+    --muted: #c0c9d3;
+    --faint: #abb7c3;
+    --surface: #101722;
+    --surface-raised: #182331;
+    --signal: #ffb66d;
+    --signal-soft: #3c2d25;
+    --on-signal: #20150d;
+    gap: 16px;
+    padding: clamp(24px, 3vw, 42px) clamp(22px, 3vw, 42px) clamp(24px, 3vw, 42px) 18px;
+    color: var(--text);
+  }
+
+  .today-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
 }

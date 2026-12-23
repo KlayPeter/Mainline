@@ -1,6 +1,7 @@
 import {
   Compass,
-  House,
+  FlagBanner,
+  MapTrifold,
   Moon,
   Plus,
   Sun,
@@ -32,8 +33,8 @@ interface NavigationItem {
 }
 
 const navigationItems: NavigationItem[] = [
-  { key: "today", label: "今天", icon: House },
-  { key: "goals", label: "目标", icon: Compass },
+  { key: "today", label: "今天", icon: FlagBanner },
+  { key: "goals", label: "目标", icon: MapTrifold },
   { key: "me", label: "我的", icon: UserCircle },
 ];
 
@@ -91,18 +92,14 @@ function MainlineApp() {
     );
   }
 
-  const isToday = activePage === "today";
   return (
-    <div className="app-shell" data-theme={theme}>
-      <header className="topbar">
-        <div className="topbar-brand">
-          <span aria-hidden="true" className="brand-mark"><Compass size={23} weight="duotone" /></span>
-          <div className="topbar-brand__copy">
-            <p className="wordmark">Mainline</p>
-            <p className="chapter-label">{profile?.lifeStateTitle || "当前阶段"}</p>
-          </div>
+    <div className="app-shell app-layout" data-theme={theme}>
+      <aside className="app-rail">
+        <div className="rail-brand">
+          <span aria-hidden="true" className="brand-mark"><Compass size={22} weight="bold" /></span>
+          <span className="wordmark">Mainline</span>
         </div>
-        <nav aria-label="主导航" className="bottom-navigation">
+        <nav aria-label="主导航" className="app-navigation">
           {navigationItems.map((item) => {
             const Icon = item.icon;
             const isActive = activePage === item.key;
@@ -125,57 +122,62 @@ function MainlineApp() {
             );
           })}
         </nav>
-        <div className="topbar-actions">
-          <button
-            aria-label="记录"
-            className="record-button"
-            onClick={() => {
-              setActivePage("today");
-              setIsProfileEditorOpen(false);
-              setIsComposerOpen(true);
-            }}
-            title="记录"
-            type="button"
-          >
-            <Plus aria-hidden="true" size={16} weight="bold" />
-            记录
-          </button>
-          <button
-            aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
-            className="icon-button"
-            onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
-            title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
-            type="button"
-          >
-            {theme === "dark" ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
-          </button>
-        </div>
-      </header>
-
-      <main className="content" id="main-content">
-        {isProfileEditorOpen ? (
-          <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
-        ) : isToday ? (
-          <>
+      </aside>
+      <div className="app-workspace">
+        <header className="workspace-bar">
+          <div className="workspace-context">
+            <p className="wordmark workspace-wordmark">Mainline</p>
+            <p className="workspace-page">{navigationItems.find(({ key }) => key === activePage)?.label}</p>
+            {profile?.lifeStateTitle ? <p className="chapter-label">{profile.lifeStateTitle}</p> : null}
+          </div>
+          <div className="workspace-actions">
+            <button
+              aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
+              className="icon-button"
+              onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+              title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
+              type="button"
+            >
+              {theme === "dark" ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
+            </button>
+            <button
+              aria-label="记录"
+              className="record-button"
+              onClick={() => {
+                setActivePage("today");
+                setIsProfileEditorOpen(false);
+                setIsComposerOpen(true);
+              }}
+              type="button"
+            >
+              <Plus aria-hidden="true" size={18} weight="bold" />
+              记录
+            </button>
+          </div>
+          <div aria-live="polite" className={`connection workspace-status connection--${connectionState}`}>
+            <span aria-hidden="true" className="connection-dot" />
+            {connectionLabel(connectionState)}
+          </div>
+        </header>
+        <main className="content" id="main-content">
+          {isProfileEditorOpen ? (
+            <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
+          ) : activePage === "today" ? (
             <TodayScreen
               avatarOutfit={profile?.avatarOutfit ?? "black"}
               isComposerOpen={isComposerOpen}
               onAvatarPoseChange={setAvatarPose}
               onComposerOpenChange={setIsComposerOpen}
             />
-            <div aria-live="polite" className={`connection connection--${connectionState}`}>
-              <span aria-hidden="true" className="connection-dot" />
-              {connectionLabel(connectionState)}
-            </div>
-          </>
-        ) : activePage === "me" ? (
-          <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
-            <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
-          </Suspense>
-        ) : (
-          <GoalsScreen />
-        )}
-      </main>
+          ) : activePage === "me" ? (
+            <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
+              <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
+            </Suspense>
+          ) : (
+            <GoalsScreen />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

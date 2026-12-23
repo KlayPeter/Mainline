@@ -1,5 +1,5 @@
-import { CalendarBlank, Gift, Warning } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { Archive, CalendarBlank, Gift, UserCircle, Warning } from "@phosphor-icons/react";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 
 import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/contracts";
 
@@ -17,6 +17,14 @@ import "./progress-design.css";
 
 type LoadingState = "loading" | "ready" | "error";
 
+const dossierTabs = [
+  { id: "character", label: "角色", icon: UserCircle },
+  { id: "review", label: "周复盘", icon: CalendarBlank },
+  { id: "archive", label: "存档", icon: Archive },
+] as const;
+
+type DossierTab = (typeof dossierTabs)[number]["id"];
+
 export function ProgressScreen({
   avatarPose,
   onProfileEdit,
@@ -24,6 +32,7 @@ export function ProgressScreen({
   avatarPose: AvatarPose;
   onProfileEdit?: () => void;
 }) {
+  const [activeTab, setActiveTab] = useState<DossierTab>("character");
   const [progress, setProgress] = useState<ProgressSnapshot | null>(null);
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
   const [message, setMessage] = useState<string | null>(null);
@@ -73,83 +82,134 @@ export function ProgressScreen({
     }
   }
 
+  function navigateTabs(event: KeyboardEvent<HTMLDivElement>) {
+    const current = dossierTabs.findIndex(({ id }) => id === activeTab);
+    let destination: number;
+
+    switch (event.key) {
+      case "ArrowRight":
+        destination = (current + 1) % dossierTabs.length;
+        break;
+      case "ArrowLeft":
+        destination = (current + dossierTabs.length - 1) % dossierTabs.length;
+        break;
+      case "Home":
+        destination = 0;
+        break;
+      case "End":
+        destination = dossierTabs.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    setActiveTab(dossierTabs[destination].id);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[destination]?.focus();
+  }
+
   return (
     <section aria-labelledby="progress-heading" className="progress-view">
       <header className="progress-page-heading">
         <h1 id="progress-heading">成长档案</h1>
-        <a className="text-button weekly-review-jump" href="#weekly-review">
-          <CalendarBlank aria-hidden="true" size={16} />
-          周复盘
-        </a>
       </header>
-      <div className="progress-character-sheet">
-        <AvatarProfile pose={avatarPose} />
-        <StatsPanel />
+      <div aria-label="成长档案" className="dossier-tabs" onKeyDown={navigateTabs} role="tablist">
+        {dossierTabs.map(({ id, label, icon: Icon }) => (
+          <button
+            aria-controls={`dossier-panel-${id}`}
+            aria-selected={id === activeTab}
+            id={`dossier-tab-${id}`}
+            key={id}
+            onClick={() => setActiveTab(id)}
+            role="tab"
+            tabIndex={id === activeTab ? 0 : -1}
+            type="button"
+          >
+            <Icon aria-hidden="true" size={19} weight={id === activeTab ? "fill" : "regular"} />
+            {label}
+          </button>
+        ))}
       </div>
-      <WeeklyReviewPanel />
-      <BackupPanel />
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}
-      {loadingState === "loading" ? <p className="task-state">正在读取你的存档…</p> : null}
-      {loadingState === "error" ? <button className="text-button" onClick={() => void loadProgress()} type="button">重新读取</button> : null}
-
-      {loadingState === "ready" && progress ? (
-        <>
-          <div className="progress-logbook">
-            <ReviewPanel />
+      <div aria-labelledby="dossier-tab-character" className="dossier-panel" hidden={activeTab !== "character"} id="dossier-panel-character" role="tabpanel" tabIndex={0}>
+        {activeTab === "character" ? (
+          <>
+            <AvatarProfile pose={avatarPose}><StatsPanel /></AvatarProfile>
             {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
-            <ReminderPanel />
-          </div>
-
-          <section aria-labelledby="rewards-heading" className="task-section">
-            <div className="section-heading">
-              <h2 id="rewards-heading">待领取奖励</h2>
-              <span>{progress.availableRewards.length} 项</span>
-            </div>
-            {progress.availableRewards.length ? (
-              <div className="progress-list">
-                {progress.availableRewards.map((reward) => (
-                  <article className="progress-card" key={reward.taskId}>
-                    <div><Gift size={18} /><p>{reward.rewardTitle}</p><span>来自：{reward.taskTitle}</span></div>
-                    <button className="small-action small-action--signal" disabled={actionTaskId === reward.taskId} onClick={() => void runAction(reward.taskId, () => claimTaskReward(reward.taskId), `已领取：${reward.rewardTitle}`)} type="button">领取</button>
-                  </article>
-                ))}
+            {loadingState === "loading" ? <p className="task-state" role="status">正在读取奖励和承诺…</p> : null}
+            {loadingState === "error" ? <button className="text-button" onClick={() => { setMessage(null); void loadProgress(); }} type="button">重新读取</button> : null}
+          </>
+        ) : null}
+        {activeTab === "character" && loadingState === "ready" && progress ? (
+          <div className="dossier-operations">
+            <section aria-labelledby="rewards-heading" className="task-section">
+              <div className="section-heading">
+                <h2 id="rewards-heading">待领取奖励</h2>
+                <span>{progress.availableRewards.length} 项</span>
               </div>
-            ) : <p className="task-state">暂时没有待领取奖励。</p>}
-          </section>
-
-          <section aria-labelledby="penalties-heading" className="task-section">
-            <div className="section-heading">
-              <h2 id="penalties-heading">待兑现承诺</h2>
-              <span>{progress.pendingPenalties.length} 项</span>
-            </div>
-            {progress.pendingPenalties.length ? (
-              <div className="progress-list">
-                {progress.pendingPenalties.map((penalty) => (
-                  <article className="progress-card progress-card--penalty" key={penalty.taskId}>
-                    <div><Warning size={18} /><p>{penalty.detail}{penalty.amount ? `（${penalty.amount} 元）` : ""}</p><span>来自：{penalty.taskTitle} · 截止：{formatTaskDateTime(penalty.dueAt)}</span></div>
-                    <button className="small-action" disabled={actionTaskId === penalty.taskId} onClick={() => setPenaltyForEvidence(penalty)} type="button">留凭据并兑现</button>
-                  </article>
-                ))}
-              </div>
-            ) : <p className="task-state">暂时没有待兑现承诺。</p>}
-          </section>
-
-          {evidence.length ? (
-            <section aria-labelledby="evidence-heading" className="task-section">
-              <div className="section-heading"><h2 id="evidence-heading">已留存凭据</h2><span>{evidence.length} 份</span></div>
-              <div className="evidence-list">
-                {evidence.map((item) => (
-                  <a href={`/api${item.fileUrl}`} key={item.id} rel="noreferrer" target="_blank">
-                    <img alt={`${item.taskTitle}的惩罚凭据`} loading="lazy" src={`/api${item.fileUrl}`} />
-                    <span>{item.taskTitle}</span>
-                  </a>
-                ))}
-              </div>
+              {progress.availableRewards.length ? (
+                <div className="progress-list">
+                  {progress.availableRewards.map((reward) => (
+                    <article className="progress-card" key={reward.taskId}>
+                      <div><Gift size={18} /><p>{reward.rewardTitle}</p><span>来自：{reward.taskTitle}</span></div>
+                      <button className="small-action small-action--signal" disabled={actionTaskId === reward.taskId} onClick={() => void runAction(reward.taskId, () => claimTaskReward(reward.taskId), `已领取：${reward.rewardTitle}`)} type="button">领取</button>
+                    </article>
+                  ))}
+                </div>
+              ) : <p className="task-state">暂时没有待领取奖励。</p>}
             </section>
-          ) : null}
-        </>
-      ) : null}
+
+            <section aria-labelledby="penalties-heading" className="task-section">
+              <div className="section-heading">
+                <h2 id="penalties-heading">待兑现承诺</h2>
+                <span>{progress.pendingPenalties.length} 项</span>
+              </div>
+              {progress.pendingPenalties.length ? (
+                <div className="progress-list">
+                  {progress.pendingPenalties.map((penalty) => (
+                    <article className="progress-card progress-card--penalty" key={penalty.taskId}>
+                      <div><Warning size={18} /><p>{penalty.detail}{penalty.amount ? `（${penalty.amount} 元）` : ""}</p><span>来自：{penalty.taskTitle} · 截止：{formatTaskDateTime(penalty.dueAt)}</span></div>
+                      <button className="small-action" disabled={actionTaskId === penalty.taskId} onClick={() => setPenaltyForEvidence(penalty)} type="button">留凭据并兑现</button>
+                    </article>
+                  ))}
+                </div>
+              ) : <p className="task-state">暂时没有待兑现承诺。</p>}
+            </section>
+          </div>
+        ) : null}
+      </div>
+
+      <div aria-labelledby="dossier-tab-review" className="dossier-panel" hidden={activeTab !== "review"} id="dossier-panel-review" role="tabpanel" tabIndex={0}>
+        {activeTab === "review" ? (
+          <>
+            <WeeklyReviewPanel />
+            <ReviewPanel />
+          </>
+        ) : null}
+      </div>
+
+      <div aria-labelledby="dossier-tab-archive" className="dossier-panel" hidden={activeTab !== "archive"} id="dossier-panel-archive" role="tabpanel" tabIndex={0}>
+        {activeTab === "archive" ? (
+          <>
+            <BackupPanel />
+            <ReminderPanel />
+            {evidence.length ? (
+              <section aria-labelledby="evidence-heading" className="task-section">
+                <div className="section-heading"><h2 id="evidence-heading">已留存凭据</h2><span>{evidence.length} 份</span></div>
+                <div className="evidence-list">
+                  {evidence.map((item) => (
+                    <a href={`/api${item.fileUrl}`} key={item.id} rel="noreferrer" target="_blank">
+                      <img alt={`${item.taskTitle}的惩罚凭据`} loading="lazy" src={`/api${item.fileUrl}`} />
+                      <span>{item.taskTitle}</span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </>
+        ) : null}
+      </div>
       {penaltyForEvidence ? <PenaltyEvidenceComposer onClose={() => setPenaltyForEvidence(null)} onFulfilled={() => runAction(penaltyForEvidence.taskId, () => fulfillTaskPenalty(penaltyForEvidence.taskId), "已记录承诺兑现。")} taskId={penaltyForEvidence.taskId} taskTitle={penaltyForEvidence.taskTitle} /> : null}
     </section>
   );

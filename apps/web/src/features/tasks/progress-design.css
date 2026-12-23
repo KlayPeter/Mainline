@@ -1,62 +1,113 @@
 .content .progress-view {
   display: grid;
   max-width: none;
-  gap: 18px;
+  gap: 14px;
 }
 
 .progress-view .progress-page-heading h1 {
   margin: 0;
   font-family: var(--display-font, var(--font-display));
-  font-size: clamp(1.9rem, 4.6vw, 3rem);
-  line-height: 1.14;
+  font-size: clamp(1.85rem, 4.6vw, 3rem);
+  line-height: 1.12;
 }
 
-.progress-character-sheet,
-.progress-logbook {
+.dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dossier-tabs button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dossier-tabs button:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+.dossier-tabs button[aria-selected="true"] {
+  color: var(--signal);
+}
+
+.dossier-tabs button[aria-selected="true"]::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+
+.dossier-tabs button:focus-visible,
+.dossier-panel:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.dossier-panel:not([hidden]) {
   display: grid;
+  min-width: 0;
   gap: 14px;
 }
 
 .progress-view .stats-section {
   min-width: 0;
-  margin: 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
+  margin: 14px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  background: transparent;
 }
 
 .progress-view .stats-hero {
   align-items: center;
-  padding: 0 0 12px;
+  gap: 12px;
+  padding: 0 0 8px;
   border: 0;
 }
 
 .progress-view .stats-hero__copy h2 {
   margin: 0;
-  font-family: var(--display-font, var(--font-display));
-  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 600;
 }
 
 .progress-view .stats-hero__xp {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+  padding: 2px 0;
+  border: 0;
   color: var(--signal);
-  background: var(--signal-soft);
+  background: transparent;
 }
 
 .progress-view .stats-hero__xp svg {
   display: block;
+  flex: none;
 }
 
 .progress-view .stats-hero__xp strong {
   font-family: var(--mono-font, monospace);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .progress-view .stats-hero__xp span {
@@ -70,18 +121,20 @@
 }
 
 .progress-view .stats-grid .stat-card {
-  padding: 12px;
+  min-width: 0;
+  padding: 8px 10px;
   border-color: var(--line);
   border-radius: 0;
   background: transparent;
 }
 
 .progress-view .stat-card__head {
-  font-size: 0.75rem;
+  font-size: 0.77rem;
 }
 
 .progress-view .stat-card__icon {
   display: inline-flex;
+  flex: none;
   width: auto;
   height: auto;
   color: var(--signal);
@@ -91,8 +144,9 @@
 .progress-view .stat-card__value {
   margin-top: 3px;
   font-family: var(--mono-font, monospace);
-  font-size: 1.45rem;
-  font-weight: 600;
+  font-size: clamp(1.12rem, 2.4vw, 1.43rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .progress-view .stat-card__caption,
@@ -106,32 +160,32 @@
 }
 
 .progress-view .stat-card--technique {
-  margin-top: 10px;
-  padding: 10px 0 0;
+  margin: 4px 0 0;
+  padding: 6px 0 0;
   border: 0;
-  border-top: 1px solid var(--line);
 }
 
-.progress-view .progress-logbook > section {
+.dossier-operations {
+  display: grid;
+  gap: 14px;
+}
+
+.dossier-panel > .task-section,
+.dossier-operations > .task-section {
   min-width: 0;
   margin: 0;
-  padding: 16px;
+}
+
+.dossier-panel > :is(.profile-panel, .review-panel),
+.dossier-operations > .task-section {
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
 
-@media (min-width: 850px) {
-  .progress-character-sheet {
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-  }
-
-  .progress-logbook {
+@media (min-width: 900px) {
+  .dossier-operations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .progress-logbook > :first-child {
-    align-self: start;
-    grid-row: span 2;
   }
 }

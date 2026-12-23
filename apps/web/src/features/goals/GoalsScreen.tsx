@@ -1,4 +1,4 @@
-import { Archive, ArrowCounterClockwise, BookOpen, Briefcase, Flag, Heart, LinkSimple, PencilSimple, Plus, Sparkle, Sun } from "@phosphor-icons/react";
+import { Archive, ArrowCounterClockwise, BookOpen, Briefcase, CaretRight, Flag, Heart, LinkSimple, PencilSimple, Plus, Sparkle, Sun } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { Chapter, Goal, GoalMapResponse, LifeDomain } from "@mainline/contracts";
@@ -6,7 +6,7 @@ import type { Chapter, Goal, GoalMapResponse, LifeDomain } from "@mainline/contr
 import { useDialogFocus } from "../daily/use-dialog-focus";
 import { getTodayDate } from "../tasks/task-presentation";
 import { createChapter, createGoal, editGoal, fetchGoalMap, GoalApiError, setGoalArchived, updateGoalProgress } from "./api";
-import district from "../avatar/assets/district-at-dusk.webp";
+import district from "../avatar/assets/district-map.webp";
 import "./goals-design.css";
 
 const domains = {
@@ -33,7 +33,7 @@ function GoalMapEditor({ chapters, editor, onClose, onSaved }: {
   chapters: Chapter[];
   editor: Editor;
   onClose(): void;
-  onSaved(message: string): Promise<void>;
+  onSaved(message: string, chapterId?: string): Promise<void>;
 }) {
   const editing = editor.kind === "edit" ? editor.goal : undefined;
   const archiving = editor.kind === "archive" ? editor.goal : undefined;
@@ -51,14 +51,14 @@ function GoalMapEditor({ chapters, editor, onClose, onSaved }: {
 
     try {
       if (editor.kind === "chapter") {
-        await createChapter({
+        const chapter = await createChapter({
           domain: fields.get("domain") as LifeDomain,
           title: String(fields.get("title")),
           description: String(fields.get("description")),
           startedOn: String(fields.get("startedOn")),
           ...(fields.get("endsOn") ? { endsOn: String(fields.get("endsOn")) } : {}),
         });
-        await onSaved("章节已创建。");
+        await onSaved("章节已创建。", chapter.id);
       } else if (editor.kind === "archive") {
         const archived = !editor.goal.archivedAt;
         await setGoalArchived(editor.goal.id, archived);
@@ -73,8 +73,8 @@ function GoalMapEditor({ chapters, editor, onClose, onSaved }: {
         };
         const targetDate = String(fields.get("targetDate") ?? "");
         if (editor.kind === "edit") {
-          await editGoal(editor.goal.id, { ...fieldsForGoal, targetDate: targetDate || null });
-          await onSaved("目标已更新。");
+          const goal = await editGoal(editor.goal.id, { ...fieldsForGoal, targetDate: targetDate || null });
+          await onSaved("目标已更新。", goal.chapterId);
         } else {
           await createGoal({ ...fieldsForGoal, ...(targetDate ? { targetDate } : {}) });
           await onSaved("目标已创建。");
@@ -168,6 +168,7 @@ export function GoalsScreen() {
   const [notice, setNotice] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [chapterId, setChapterId] = useState<string | undefined>();
   const currentFilter = useRef<HTMLButtonElement>(null);
   const archiveFilter = useRef<HTMLButtonElement>(null);
 
@@ -212,7 +213,10 @@ export function GoalsScreen() {
   const goals = chapters.flatMap((chapter) => chapter.goals);
   const activeGoals = goals.filter((goal) => goal.status === "active" && !goal.archivedAt).length;
   const archivedGoals = goals.filter((goal) => goal.archivedAt).length;
-  const visibleChapters = showArchived ? chapters.filter((chapter) => chapter.goals.some((goal) => goal.archivedAt)) : chapters;
+  const visibleChapters = chapters
+    .map((chapter) => ({ ...chapter, goals: chapter.goals.filter((goal) => Boolean(goal.archivedAt) === showArchived) }))
+    .filter((chapter) => !showArchived || chapter.goals.length > 0);
+  const selected = visibleChapters.find((chapter) => chapter.id === chapterId) ?? visibleChapters[0];
 
   function openEditor(next: Editor) {
     setNotice("");
@@ -222,11 +226,9 @@ export function GoalsScreen() {
   return (
     <section aria-labelledby="goals-heading" className="goals-view">
       <header className="goal-map-banner">
+        <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
         <div className="goal-map-banner__copy">
           <h1 id="goals-heading">人生地图</h1>
-          <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
-            <Plus aria-hidden="true" size={18} /> 新章节
-          </button>
           {data ? (
             <dl className="goal-map-banner__totals">
               <div><dt>章节</dt><dd>{chapters.length}</dd></div>
@@ -234,111 +236,147 @@ export function GoalsScreen() {
             </dl>
           ) : null}
         </div>
-        <figure className="goal-map-banner__art">
-          <img alt="夕阳下的都市街区" decoding="async" height={440} src={district} width={880} />
-        </figure>
+        <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
+          <Plus aria-hidden="true" size={18} /> 新章节
+        </button>
       </header>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {notice ? <p className="task-feedback" role="status">{notice}</p> : null}
       {!data && !error ? <p className="task-state" role="status">正在读取章节…</p> : null}
       {!data && error ? <button className="text-button" onClick={() => void load()} type="button">重新读取</button> : null}
-      {chapters.length ? (
-        <div className="goal-map-filters" role="group" aria-label="目标列表">
-          <button aria-pressed={!showArchived} className="text-button" onClick={() => setShowArchived(false)} ref={currentFilter} type="button">
-            当前目标
-          </button>
-          <button aria-pressed={showArchived} className="text-button" onClick={() => setShowArchived(true)} ref={archiveFilter} type="button">
-            <Archive aria-hidden="true" size={16} /> 归档（{archivedGoals}）
-          </button>
-        </div>
-      ) : null}
-      {data && !visibleChapters.length ? (
+      {data && !chapters.length ? (
         <div className="goal-map-empty">
           <Flag aria-hidden="true" size={26} />
-          {showArchived
-            ? <div><h2>暂无归档目标</h2><p>归档的目标会保留在这里，可以随时恢复。</p></div>
-            : <div><h2>还没有章节</h2><p>创建一个章节，就能把相关目标放在一起追踪。</p></div>}
+          <div><h2>还没有章节</h2><p>创建一个章节，就能把相关目标放在一起追踪。</p></div>
         </div>
       ) : null}
 
-      {visibleChapters.length ? (
-        <div className="goal-map-chapters">
-          {visibleChapters.map((chapter) => {
-            const { icon: DomainIcon, label } = domains[chapter.domain];
-
-            return (
-              <article className="goal-map-chapter" data-domain={chapter.domain} key={chapter.id}>
-                <div className="goal-map-chapter__identity">
-                  <span aria-hidden="true" className="goal-map-chapter__icon"><DomainIcon size={22} weight="duotone" /></span>
-                  <div>
-                    <p>{label} · {chapter.status === "active" ? "进行中" : "已归档"}</p>
-                    <h2>{chapter.title}</h2>
-                  </div>
+      {chapters.length ? (
+        <div className="goal-map-workspace">
+          <aside aria-label="选择章节和目标范围" className="goal-map-rail">
+            <div className="goal-map-filters" role="group" aria-label="目标列表">
+              <button aria-pressed={!showArchived} className="text-button" onClick={() => setShowArchived(false)} ref={currentFilter} type="button">
+                当前目标
+              </button>
+              <button aria-pressed={showArchived} className="text-button" onClick={() => setShowArchived(true)} ref={archiveFilter} type="button">
+                <Archive aria-hidden="true" size={16} /> 归档（{archivedGoals}）
+              </button>
+            </div>
+            {selected ? (
+              <>
+                <div aria-label="章节" className="goal-map-chapter-list" role="group">
+                  {visibleChapters.map((chapter) => {
+                    const { icon: DomainIcon, label } = domains[chapter.domain];
+                    return (
+                      <button
+                        aria-pressed={selected.id === chapter.id}
+                        className="goal-map-chapter-link"
+                        key={chapter.id}
+                        onClick={() => setChapterId(chapter.id)}
+                        type="button"
+                      >
+                        <DomainIcon aria-hidden="true" size={21} />
+                        <span>
+                          <strong>{chapter.title}</strong>
+                          <small>{label} · {chapter.goals.length} 项目标</small>
+                        </span>
+                        <CaretRight aria-hidden="true" className="goal-map-chapter-link__caret" size={14} />
+                      </button>
+                    );
+                  })}
                 </div>
-                {chapter.description ? <p className="goal-map-chapter__description">{chapter.description}</p> : null}
-                <div className="goal-map-chapter__goals">
-                  {chapter.goals.filter((goal) => Boolean(goal.archivedAt) === showArchived).map((goal) => (
-                    <div className="goal-map-milestone" key={goal.id}>
-                      <div className="goal-map-milestone__title">
-                        <h3>{goal.title}</h3>
-                        <span>{goal.archivedAt ? "已归档" : goalStatusLabels[goal.status]}</span>
-                      </div>
-                      {goal.definition ? <p className="goal-map-milestone__definition">{goal.definition}</p> : null}
-                      <div className="goal-map-milestone__progress">
-                        <div className="goal-map-milestone__measure">
-                          <span>{goal.currentValue} / {goal.targetValue} {goal.metric}</span>
-                          <progress aria-label={`${goal.title}进度`} max={goal.targetValue} value={goal.currentValue} />
-                        </div>
-                        {goal.status === "active" && !goal.archivedAt ? (
-                          <input
-                            aria-label={`更新${goal.title}进度`}
-                            defaultValue={goal.currentValue}
-                            key={goal.currentValue}
-                            max={1_000_000}
-                            min={0}
-                            onBlur={(event) => void saveProgress(goal, event.currentTarget)}
-                            type="number"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="goal-map-milestone__details">
-                        {goal.linkedTaskCount > 0 ? <span><LinkSimple aria-hidden="true" size={13} /> {goal.linkedTaskCount} 项任务</span> : null}
-                        {goal.targetDate ? <time dateTime={goal.targetDate}>期限 {goal.targetDate}</time> : null}
-                      </div>
-                      <div className="goal-map-milestone__actions">
-                        {!goal.archivedAt ? (
-                          <button
-                            aria-label={`编辑${goal.title}`}
-                            className="text-button"
-                            onClick={() => openEditor({ kind: "edit", goal })}
-                            type="button"
-                          >
-                            <PencilSimple aria-hidden="true" size={16} /> 编辑
-                          </button>
-                        ) : null}
-                        <button
-                          aria-label={`${goal.archivedAt ? "恢复" : "归档"}${goal.title}`}
-                          className="text-button"
-                          onClick={() => openEditor({ kind: "archive", goal })}
-                          type="button"
-                        >
-                          {goal.archivedAt
-                            ? <><ArrowCounterClockwise aria-hidden="true" size={16} /> 恢复</>
-                            : <><Archive aria-hidden="true" size={16} /> 归档</>}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                <label className="goal-map-chapter-picker">
+                  <span>章节</span>
+                  <select value={selected.id} onChange={(event) => setChapterId(event.currentTarget.value)}>
+                    {visibleChapters.map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+                  </select>
+                </label>
+              </>
+            ) : null}
+          </aside>
+          {selected ? (
+            <article aria-labelledby="selected-chapter-heading" className="goal-map-chapter" key={selected.id}>
+              <header className="goal-map-chapter__header">
+                <div>
+                  <p>{domains[selected.domain].label} · {selected.status === "active" ? "进行中" : "已归档"}</p>
+                  <h2 id="selected-chapter-heading">{selected.title}</h2>
                 </div>
                 {!showArchived ? (
-                  <button className="text-button goal-map-chapter__add" onClick={() => openEditor({ kind: "create", chapter })} type="button">
+                  <button className="text-button goal-map-chapter__add" onClick={() => openEditor({ kind: "create", chapter: selected })} type="button">
                     <Plus aria-hidden="true" size={16} /> 新增目标
                   </button>
                 ) : null}
-              </article>
-            );
-          })}
+              </header>
+              {selected.description ? <p className="goal-map-chapter__description">{selected.description}</p> : null}
+              {selected.goals.length ? (
+                <ul className="goal-map-chapter__goals">
+                  {selected.goals.map((goal) => (
+                    <li className="goal-map-milestone" key={goal.id}>
+                      <div className="goal-map-milestone__title">
+                        <h3>{goal.title}</h3>
+                        <span data-status={goal.archivedAt ? "archived" : goal.status}>{goal.archivedAt ? "已归档" : goalStatusLabels[goal.status]}</span>
+                      </div>
+                      {goal.definition ? <p className="goal-map-milestone__definition">{goal.definition}</p> : null}
+                      <div className="goal-map-milestone__layout">
+                        <div>
+                          <div className="goal-map-milestone__progress">
+                            <div className="goal-map-milestone__measure">
+                              <span>{goal.currentValue} / {goal.targetValue} {goal.metric}</span>
+                              <progress aria-label={`${goal.title}进度`} max={goal.targetValue} value={goal.currentValue} />
+                            </div>
+                            {goal.status === "active" && !goal.archivedAt ? (
+                              <input
+                                aria-label={`更新${goal.title}进度`}
+                                defaultValue={goal.currentValue}
+                                key={goal.currentValue}
+                                max={1_000_000}
+                                min={0}
+                                onBlur={(event) => void saveProgress(goal, event.currentTarget)}
+                                onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+                                type="number"
+                              />
+                            ) : null}
+                          </div>
+                          <div className="goal-map-milestone__details">
+                            {goal.linkedTaskCount > 0 ? <span><LinkSimple aria-hidden="true" size={13} /> {goal.linkedTaskCount} 项任务</span> : null}
+                            {goal.targetDate ? <time dateTime={goal.targetDate}>期限 {goal.targetDate}</time> : null}
+                          </div>
+                        </div>
+                        <div className="goal-map-milestone__actions">
+                          {!goal.archivedAt ? (
+                            <button
+                              aria-label={`编辑${goal.title}`}
+                              className="text-button"
+                              onClick={() => openEditor({ kind: "edit", goal })}
+                              type="button"
+                            >
+                              <PencilSimple aria-hidden="true" size={16} /> 编辑
+                            </button>
+                          ) : null}
+                          <button
+                            aria-label={`${goal.archivedAt ? "恢复" : "归档"}${goal.title}`}
+                            className="text-button"
+                            onClick={() => openEditor({ kind: "archive", goal })}
+                            type="button"
+                          >
+                            {goal.archivedAt
+                              ? <><ArrowCounterClockwise aria-hidden="true" size={16} /> 恢复</>
+                              : <><Archive aria-hidden="true" size={16} /> 归档</>}
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="goal-map-chapter__empty">这一章还没有目标。</p>}
+            </article>
+          ) : (
+            <div className="goal-map-empty">
+              <Archive aria-hidden="true" size={26} />
+              <div><h2>暂无归档目标</h2><p>归档的目标会保留在这里，可以随时恢复。</p></div>
+            </div>
+          )}
         </div>
       ) : null}
 
@@ -347,9 +385,10 @@ export function GoalsScreen() {
           chapters={chapters}
           editor={editor}
           onClose={() => setEditor(null)}
-          onSaved={async (message) => {
+          onSaved={async (message, savedChapterId) => {
             setEditor(null);
             setNotice(message);
+            if (savedChapterId) setChapterId(savedChapterId);
             if (editor.kind === "chapter") setShowArchived(false);
             await load();
             if (editor.kind === "archive") {

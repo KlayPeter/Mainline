@@ -7,7 +7,7 @@ last_reviewed: 2026-12-06
 
 # 属性快照（Web）
 
-在“我的”页展示心情、健康、技术、知识、经验与积分；展示层不计算业务数值。
+在“我的 → 角色”的角色档案内展示心情、健康、技术、知识、经验与积分。展示层只读取快照。
 
 ## 实现流程图
 
@@ -33,7 +33,7 @@ flowchart LR
 - `api.ts`：`/api/stats` 请求与契约校验。
 - `presentation.ts`：心情分档与色调。
 - `apps/web/src/features/tasks/ProgressScreen.tsx`：“我的”页挂载入口。
-- `apps/web/src/features/tasks/progress-design.css`：“我的”页的属性与角色双栏布局。
+- `apps/web/src/features/tasks/progress-design.css`：角色档案内的经验与属性布局。
 
 ## 主要测试
 

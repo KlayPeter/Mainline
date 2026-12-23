@@ -39,7 +39,7 @@
 
 .avatar-profile {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
@@ -51,54 +51,57 @@
   place-items: center;
   align-self: stretch;
   min-width: 0;
-  min-height: 196px;
+  min-height: 218px;
   overflow: hidden;
-  padding: 14px 8px;
-  border-inline-end: 1px solid var(--line);
-  background: var(--signal-soft);
+  padding: 12px;
+  border-block-end: 1px solid var(--line);
+  background: #15232b url("./assets/district-profile.webp") center / cover no-repeat;
 }
 
 .avatar-profile__portrait .player-avatar {
   position: relative;
   width: 100%;
-  gap: 6px;
-  padding: 10px 0;
+  gap: 3px;
 }
 
 .avatar-profile__portrait .player-avatar img {
-  width: min(clamp(168px, 18vw, 202px), 100%);
+  width: min(100%, clamp(208px, 31vw, 338px));
+  filter: drop-shadow(5px 8px 0 rgb(7 13 20 / 55%));
 }
 
-.avatar-profile__portrait .player-avatar figcaption {
-  padding: 3px 6px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+.avatar-profile__portrait .player-avatar[data-pose] figcaption {
+  min-height: 25px;
+  padding: 3px 9px;
+  border: 1px solid rgb(245 246 234 / 38%);
+  color: #faf7ed;
+  background: #14212c;
 }
 
 .avatar-profile__controls {
   align-self: center;
   min-width: 0;
-  padding: clamp(12px, 2.8vw, 24px);
+  padding: clamp(16px, 3vw, 32px);
 }
 
 .avatar-profile__controls h2 {
-  margin: 0 0 14px;
+  margin: 0;
   font-family: var(--display-font, var(--font-display));
-  font-size: clamp(1.14rem, 2.8vw, 1.6rem);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
 }
 
 .avatar-profile__phase {
-  margin: -9px 0 13px;
+  margin: 4px 0 0;
   color: var(--muted);
   overflow-wrap: anywhere;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
 }
 
 .avatar-wardrobe {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   min-width: 0;
-  margin: 0;
+  margin: 14px 0 0;
   padding: 0;
   border: 0;
 }
@@ -119,10 +122,30 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
+}
+
+.avatar-wardrobe button svg {
+  flex: none;
+}
+
+.avatar-wardrobe button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (min-width: 760px) {
+  .avatar-profile {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .avatar-profile__portrait {
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--line);
+  }
 }
 
 .avatar-wardrobe button[data-outfit="orange"] > svg:first-child {

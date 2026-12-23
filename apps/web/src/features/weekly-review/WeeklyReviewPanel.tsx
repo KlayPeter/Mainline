@@ -33,7 +33,7 @@ export function WeeklyReviewPanel() {
   const review = state.status === "ready" ? state.review : null;
 
   return (
-    <section aria-labelledby="weekly-review-heading" className="weekly-review" id="weekly-review" tabIndex={-1}>
+    <section aria-labelledby="weekly-review-heading" className="weekly-review" id="weekly-review">
       <header className="weekly-review__header">
         <h2 id="weekly-review-heading">周复盘</h2>
         {review ? (

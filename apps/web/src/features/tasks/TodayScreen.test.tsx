@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -186,7 +186,7 @@ describe("TodayScreen", () => {
     await screen.findByText("待机");
     await screen.findByText("还没有主线");
     expect(nextDay.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/black-idle.png");
-    expect(onAvatarPoseChange).toHaveBeenLastCalledWith("idle");
+    await waitFor(() => expect(onAvatarPoseChange).toHaveBeenLastCalledWith("idle"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     const planButton = await screen.findByRole("button", { name: "安排为今日任务" });

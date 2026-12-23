@@ -7,7 +7,7 @@ last_reviewed: 2026-12-23
 
 # 周复盘（Web）
 
-“我的”展示当前逻辑周的主线和目标净进度。日期范围、完成数和进度变化以本地 API 返回为准。
+“我的 → 周复盘”展示当前逻辑周的主线和目标净进度，并提供每日复盘入口。日期范围、完成数和进度变化以本地 API 返回为准。
 
 ## 实现流程图
 
@@ -27,9 +27,9 @@ flowchart LR
 
 ## 代码地图
 
-- `WeeklyReviewPanel.tsx`、`weekly-review.css`：报告、跳转入口和响应式布局。
+- `WeeklyReviewPanel.tsx`、`weekly-review.css`：报告和响应式布局。
 - `api.ts`：本地周复盘 API 读取和共享契约校验。
-- `apps/web/src/features/tasks/ProgressScreen.tsx`：“我的”页挂载点。
+- `apps/web/src/features/tasks/ProgressScreen.tsx`：“我的”页复盘页签，切换至该页签时读取本周报告。
 
 ## 主要测试
 
