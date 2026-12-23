@@ -18,6 +18,10 @@ flowchart LR
     Migration --> File[("data/mainline.sqlite")]
     Database --> Status["只读存储状态"]
     Status --> Api["GET /system/storage"]
+    Import["备份文件"] --> Preview["隔离 SQLite 校验"]
+    Preview --> Confirm["用户确认替换"]
+    Confirm --> Safety["保存当前安全副本"]
+    Safety --> Replace["事务替换 SQLite 业务数据"]
 ```
 
 ## 能力边界
@@ -29,13 +33,14 @@ flowchart LR
 - 支持测试使用内存数据库，不污染真实用户数据。
 - 向本地 API 提供不含用户内容的存储就绪状态。
 - 由用户主动下载完整本机备份，不依赖云端或账号。
+- 校验历史和当前 v1 本机备份，允许用户预览并确认恢复。
 
 ### 非目标
 
 - 不提供任意 SQL 执行能力。
 - 不允许 Web 直接连接 SQLite。
 - 不存放 API Key、凭证图片二进制或云同步状态；凭据只在 SQLite 留存元数据，图片位于本机文件目录。
-- 不自动上传或导入备份；恢复会作为单独、可确认的后续操作实现。
+- 不自动上传或合并备份。恢复会替换当前本机业务记录。
 
 ## 核心规则
 
@@ -45,6 +50,9 @@ flowchart LR
 4. 浏览器只能获知存储是否可用，不能获知文件路径或数据内容。
 5. 本地备份由用户主动下载，记录表数据与凭据图片 Base64；缺失的本机图片会以 `null` 记录，不阻塞其余数据导出。新增日常模板、逻辑日与属性账本后，备份必须包含 `dailyTaskTemplates`、`days` 与 `statLedger`。
 6. 角色服装偏好随 `onboarding_profile` 的 `avatar_outfit` 列保存，并随备份的 `onboardingProfile` 导出。迁移为已有资料填充默认服装 `black`。
+7. 预览与恢复分别重验备份。按当前 SQLite 字段类型、约束与外键导入隔离库，旧版 v1 备份适用当前迁移默认值。空缺凭据保留元数据并在预览提示。
+8. 恢复前先在数据库旁的 `backups/` 目录落盘安全副本。图片使用新文件名写入，业务记录在一个 SQLite 事务中替换；失败回滚，并回收本次新增的图片。
+9. JSON 导入有 32 MiB 请求上限。备份下载允许更大文件；当前存档超过可恢复的大小时，系统会拒绝替换。
 
 ## 代码地图
 
@@ -56,6 +64,8 @@ flowchart LR
 - `apps/api/src/app.ts`：应用生命周期中创建并关闭本地数据库。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
 - `apps/api/src/platform/backup/local-backup-service.ts`：将本机数据与凭据图片整理为可下载的版本化 JSON。
+- `apps/api/src/platform/backup/restore-data.ts`：校验版本、图片与导入记录，在隔离 SQLite 中应用关系约束和迁移默认值。
+- `apps/web/src/features/backup/BackupPanel.tsx`、`api.ts`、`backup.css`：备份选择、预览、确认、结果与下载。
 - `packages/contracts/src/index.ts`：存储状态响应契约。
 
 ### 主要测试
@@ -63,6 +73,8 @@ flowchart LR
 - `apps/api/src/platform/database/local-database.test.ts`：内存和文件数据库迁移回归。
 - `apps/api/src/app.test.ts`：存储状态与空白本机备份 API 响应。
 - `apps/api/src/modules/onboarding/routes.test.ts`：换装后备份包含当前服装。
+- `apps/api/src/modules/system/backup.test.ts`：旧版本兼容、图片恢复、安全副本和异常回滚。
+- `apps/web/src/features/backup/BackupPanel.test.tsx`：浏览器备份预览与明确确认恢复。
 
 ## 变更记录
 
@@ -78,3 +90,4 @@ flowchart LR
 | 2026-08-14 | 新增任务专注字段与暂停、恢复、中断事件表；维持每日唯一未结算主线规则 | `pnpm check` |
 | 2026-12-06 | 新增日常模板、逻辑日、属性账本和任务 `kind` 快照字段；备份同步扩展 | `pnpm check` |
 | 2026-12-23 | 本机资料迁移新增角色服装列，继续通过资料快照导出 | `pnpm check` |
+| 2026-12-23 | 备份预览与事务恢复，落盘当前安全副本 | `pnpm check` |

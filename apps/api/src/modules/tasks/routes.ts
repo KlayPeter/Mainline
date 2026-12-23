@@ -1,7 +1,9 @@
 import {
   ApiProblemSchema,
+  DayDateParamsSchema,
   NoContentSchema,
   ProgressSnapshotSchema,
+  TaskCarryoverResponseSchema,
   TaskCreateInputSchema,
   TaskDateQuerySchema,
   TaskEvidenceCreateInputSchema,
@@ -14,6 +16,7 @@ import {
   TaskResultSubmissionInputSchema,
   TaskSchema,
   TaskUpdateInputSchema,
+  type DayState,
   type TaskCreateInput,
   type TaskDateQuery,
   type TaskEvidenceCreateInput,
@@ -31,7 +34,7 @@ import type { TaskService } from "./service.js";
 interface TaskRoutesOptions {
   service: TaskService;
   evidenceService: TaskEvidenceService;
-  ensureDay?: () => void;
+  getDayState: () => DayState;
 }
 
 function sendTaskError(error: unknown, reply: FastifyReply) {
@@ -99,8 +102,42 @@ export async function registerTaskRoutes(
     },
     async (request, reply) => {
       try {
-        options.ensureDay?.();
+        options.getDayState();
         return options.service.list(request.query as TaskDateQuery);
+      } catch (error) {
+        return sendTaskError(error, reply);
+      }
+    },
+  );
+
+  app.get<{ Querystring: { date: string } }>(
+    "/tasks/carryover",
+    {
+      schema: {
+        querystring: DayDateParamsSchema,
+        response: { 200: TaskCarryoverResponseSchema, 409: ApiProblemSchema },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return options.service.previewCarryover(request.query.date, options.getDayState());
+      } catch (error) {
+        return sendTaskError(error, reply);
+      }
+    },
+  );
+
+  app.post<{ Body: { date: string } }>(
+    "/tasks/carryover",
+    {
+      schema: {
+        body: DayDateParamsSchema,
+        response: { 200: TaskCarryoverResponseSchema, 409: ApiProblemSchema },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return options.service.carryover(request.body.date, options.getDayState());
       } catch (error) {
         return sendTaskError(error, reply);
       }

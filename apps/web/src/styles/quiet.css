@@ -2,16 +2,16 @@
 
 .app-shell,
 .onboarding-shell {
-  --canvas: #232521;
-  --surface: #2b2e29;
-  --surface-raised: #34372f;
-  --line: #51564b;
-  --text: #f3ecdc;
-  --muted: #c9c4b7;
-  --faint: #abae9e;
-  --signal: #edaa8d;
-  --signal-soft: #48362e;
-  --on-signal: #291a15;
+  --canvas: #11161c;
+  --surface: #191f27;
+  --surface-raised: #242e39;
+  --line: #3b4b59;
+  --text: #f5f7ed;
+  --muted: #c1ced8;
+  --faint: #a1b2bd;
+  --signal: #d9f37f;
+  --signal-soft: #313a27;
+  --on-signal: #202719;
   --offline: #ffa49a;
   --ok: #a6d9b2;
   --blue: #9dcbd1;
@@ -21,24 +21,24 @@
   --bg-glow-1: transparent;
   --bg-glow-2: transparent;
   --shadow-card: none;
-  --radius-card: 7px;
-  --display-font: "Georgia", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+  --radius-card: 8px;
+  --display-font: "Avenir Next Condensed", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --mono-font: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
   --font-display: var(--display-font);
 }
 
 .app-shell[data-theme="light"],
 .onboarding-shell[data-theme="light"] {
-  --canvas: #f5f1e7;
-  --surface: #fffcf4;
-  --surface-raised: #f2ecdf;
-  --line: #d9cfbc;
-  --text: #292b25;
-  --muted: #55594c;
-  --faint: #65675b;
-  --signal: #91442e;
-  --signal-soft: #f3e2d9;
-  --on-signal: #fffaf1;
+  --canvas: #eff1ed;
+  --surface: #fbfcf8;
+  --surface-raised: #e6eae6;
+  --line: #ccd5d3;
+  --text: #1b2730;
+  --muted: #435663;
+  --faint: #526575;
+  --signal: #415b16;
+  --signal-soft: #deeacb;
+  --on-signal: #f9fdf0;
   --offline: #983e35;
   --ok: #37634e;
   --blue: #356678;
@@ -87,10 +87,10 @@
   flex: 0 0 36px;
   height: 36px;
   place-items: center;
-  color: var(--signal);
-  background: transparent;
-  border: 1px solid var(--signal);
+  color: var(--on-signal);
+  background: var(--signal);
   border-radius: 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
 }
 
 .topbar-brand__copy {
@@ -100,10 +100,11 @@
 .wordmark {
   color: var(--text);
   font-family: var(--display-font);
-  font-size: clamp(1.06rem, 2vw, 1.4rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.12rem, 2.2vw, 1.52rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
   line-height: 1;
+  text-transform: uppercase;
 }
 
 .wordmark::before {
@@ -171,7 +172,7 @@
 
 .content {
   width: min(100%, var(--shell-width));
-  padding: clamp(18px, 4vw, 42px) var(--shell-gutter) calc(104px + env(safe-area-inset-bottom));
+  padding: clamp(18px, 3vw, 34px) var(--shell-gutter) calc(104px + env(safe-area-inset-bottom));
 }
 
 /* The sheets are fixed within the content stacking context. */

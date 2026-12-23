@@ -25,6 +25,7 @@ import { NextStepFromReview } from "../reviews/NextStepFromReview";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { IncompleteComposer } from "./IncompleteComposer";
 import { ResultComposer } from "./ResultComposer";
+import { TaskCarryoverPanel } from "./TaskCarryoverPanel";
 import { TaskComposer } from "./TaskComposer";
 import { TaskInterruptionComposer } from "./TaskInterruptionComposer";
 import {
@@ -448,6 +449,10 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
     onComposerOpenChange(true);
   }
 
+  const carryoverPanel = isActiveDay && !dayState.closed ? (
+    <TaskCarryoverPanel date={selectedDate} hasTodayMain={Boolean(openMainTask)} key={selectedDate} onMoved={refreshWithMessage} />
+  ) : null;
+
   return (
     <section aria-labelledby="today-heading" className="today-view">
       <div className="today-log">
@@ -465,7 +470,7 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
         </div>
         <div className="today-log__copy">
           <h1 id="today-heading" aria-label={isArchiveDate ? undefined : "今天，只留一条主线。"}>
-            {isArchiveDate ? "行动记录" : <>今天，只留<span>一条主线。</span></>}
+            {isArchiveDate ? "行动记录" : <><span>今天，只留</span><span>一条主线。</span></>}
           </h1>
           {dailyTotal > 0 ? (
             <div className="today-log__summary">
@@ -497,6 +502,7 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
       {loadingState === "ready" ? (
         <div className="today-board">
           <div className="today-board__primary">
+            {carryoverPanel}
             <section aria-labelledby="main-task-heading" className="task-section task-section--main today-board__main">
               <h2 className="today-board__main-heading" id="main-task-heading">
                 <FlagBanner aria-hidden="true" size={20} weight="duotone" />

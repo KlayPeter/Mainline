@@ -56,7 +56,7 @@ flowchart LR
 - `apps/web/src/app/App.tsx`：应用壳、页面状态和离线降级。
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
 - `apps/web/src/styles/global.css`：双主题令牌、全局布局和组件样式。
-- `apps/web/src/styles/quiet.css`：暖纸与炭墨双主题、响应式导航、表单层级与减少动态效果。默认暖纸浅色。
+- `apps/web/src/styles/quiet.css`：夜间街区和浅色双主题、响应式导航、表单层级与减少动态效果。默认深色。
 - `apps/web/src/main.tsx`、`apps/web/public/manifest.webmanifest`、`apps/web/public/service-worker.js`：生产构建下的 PWA 安装信息和应用壳缓存。
 
 ### 主要测试
@@ -77,3 +77,4 @@ flowchart LR
 | 2026-08-14 | 增加可安装 PWA 外壳和离线应用壳回退，不缓存本地 API 数据 | `pnpm check` |
 | 2026-12-23 | 今天与我的共享像素小人姿态和服装，修复移动端底栏挡住表单 | `pnpm check` |
 | 2026-12-23 | 更新双主题与宽屏导航，保持手机安全区域和页面切换行为 | `pnpm check`，移动及桌面 Playwright |
+| 2026-12-23 | 统一都市游戏主题、原创街区插画与角色档案颜色 | `pnpm check`，移动及桌面 Playwright |

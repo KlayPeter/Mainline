@@ -1,0 +1,118 @@
+.local-backup {
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.backup-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.backup-header > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal);
+}
+
+.backup-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.backup-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.backup-actions,
+.backup-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backup-actions {
+  margin-top: 16px;
+}
+
+.backup-actions .small-action,
+.backup-safety-link,
+.backup-dialog__actions > * {
+  min-height: 44px;
+}
+
+.backup-actions .small-action {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.backup-actions .small-action[aria-disabled="true"] {
+  cursor: wait;
+}
+
+.backup-safety-link {
+  margin-top: 8px;
+}
+
+.backup-dialog .composer-header {
+  align-items: flex-start;
+}
+
+.backup-dialog .composer-header > svg {
+  flex: none;
+  color: var(--signal);
+}
+
+.backup-file-name,
+.backup-exported-at {
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.backup-file-name {
+  margin: 6px 0 0;
+}
+
+.backup-counts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.backup-counts > div {
+  padding: 8px clamp(5px, 1vw, 10px);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line);
+}
+
+.backup-counts dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.backup-counts dd {
+  margin: 2px 0 0;
+  font: 600 clamp(0.95rem, 4vw, 1.125rem) var(--mono-font, monospace);
+  overflow-wrap: anywhere;
+}
+
+.backup-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+#backup-restore-explanation {
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--signal-soft);
+  border-inline-start: 2px solid var(--signal);
+}

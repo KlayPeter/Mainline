@@ -257,6 +257,14 @@ export const TaskListResponseSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const TaskCarryoverResponseSchema = Type.Object(
+  {
+    tasks: Type.Array(TaskSchema),
+    mainBecomesSide: Type.Boolean(),
+  },
+  { additionalProperties: false },
+);
+
 export const ChapterSchema = Type.Object(
   {
     id: Type.String({ minLength: 1 }),
@@ -420,6 +428,74 @@ export const TaskEvidenceListResponseSchema = Type.Object(
   { evidence: Type.Array(TaskEvidenceSchema) },
   { additionalProperties: false },
 );
+
+export const BackupMaxUploadBytes = 32 * 1024 * 1024;
+
+const BackupRowSchema = Type.Record(Type.String(), Type.Unknown());
+const BackupRowsSchema = Type.Array(BackupRowSchema);
+const BackupCountSchema = Type.Integer({ minimum: 0 });
+
+export const BackupDocumentSchema = Type.Object({
+  format: Type.Literal("mainline-local-backup"),
+  version: Type.Literal(1),
+  exportedAt: Type.String({ minLength: 1, maxLength: 32 }),
+  data: Type.Object({
+    tasks: BackupRowsSchema,
+    taskExecutionEvents: Type.Optional(BackupRowsSchema),
+    dailyTaskTemplates: Type.Optional(BackupRowsSchema),
+    days: Type.Optional(BackupRowsSchema),
+    statLedger: Type.Optional(BackupRowsSchema),
+    chapters: BackupRowsSchema,
+    goals: BackupRowsSchema,
+    dailyReviews: BackupRowsSchema,
+    dailyReminder: Type.Optional(BackupRowSchema),
+    onboardingProfile: Type.Optional(BackupRowSchema),
+    aiProposals: BackupRowsSchema,
+    evidence: Type.Array(Type.Object({
+      id: Type.String({ minLength: 1, maxLength: 64 }),
+      taskId: Type.String({ minLength: 1, maxLength: 64 }),
+      kind: TaskEvidenceKindSchema,
+      originalFilename: EvidenceFilenameSchema,
+      mimeType: TaskEvidenceMimeTypeSchema,
+      byteSize: Type.Integer({ minimum: 1, maximum: 5 * 1024 * 1024 }),
+      createdAt: Type.String({ minLength: 1, maxLength: 32 }),
+      dataBase64: Type.Union([EvidenceDataSchema, Type.Null()]),
+    })),
+  }),
+});
+
+export const BackupPreviewSchema = Type.Object({
+  exportedAt: Type.String(),
+  tasks: BackupCountSchema,
+  chapters: BackupCountSchema,
+  goals: BackupCountSchema,
+  dailyReviews: BackupCountSchema,
+  evidence: BackupCountSchema,
+  missingEvidence: BackupCountSchema,
+});
+
+export const BackupRecoveryFilenamePattern = "^mainline-before-restore-[0-9TZ-]+-[a-f0-9-]{36}\\.json$";
+
+export const BackupRestoreResultSchema = Type.Object({
+  restoredAt: Type.String(),
+  safetyBackupFilename: Type.String({ pattern: BackupRecoveryFilenamePattern }),
+});
+
+export const BackupRecoveryParamsSchema = Type.Object({
+  filename: Type.String({ maxLength: 100 }),
+});
+
+export type BackupDocument = Static<typeof BackupDocumentSchema>;
+export type BackupPreview = Static<typeof BackupPreviewSchema>;
+export type BackupRestoreResult = Static<typeof BackupRestoreResultSchema>;
+
+export function isBackupPreview(value: unknown): value is BackupPreview {
+  return Value.Check(BackupPreviewSchema, value);
+}
+
+export function isBackupRestoreResult(value: unknown): value is BackupRestoreResult {
+  return Value.Check(BackupRestoreResultSchema, value);
+}
 
 export const DailyReminderSchema = Type.Object(
   {
@@ -752,6 +828,7 @@ export type TaskCreateInput = Static<typeof TaskCreateInputSchema>;
 export type TaskUpdateInput = Static<typeof TaskUpdateInputSchema>;
 export type TaskDateQuery = Static<typeof TaskDateQuerySchema>;
 export type TaskListResponse = Static<typeof TaskListResponseSchema>;
+export type TaskCarryoverResponse = Static<typeof TaskCarryoverResponseSchema>;
 export type Chapter = Static<typeof ChapterSchema>;
 export type Goal = Static<typeof GoalSchema>;
 export type ChapterWithGoals = Static<typeof ChapterWithGoalsSchema>;
@@ -831,6 +908,10 @@ export function isTaskListResponse(value: unknown): value is TaskListResponse {
   return Value.Check(TaskListResponseSchema, value);
 }
 
+export function isTaskCarryoverResponse(value: unknown): value is TaskCarryoverResponse {
+  return Value.Check(TaskCarryoverResponseSchema, value);
+}
+
 export function isProgressSnapshot(value: unknown): value is ProgressSnapshot {
   return Value.Check(ProgressSnapshotSchema, value);
 }
@@ -855,6 +936,18 @@ export function isStatsSnapshot(value: unknown): value is StatsSnapshot {
 
 export function isGoalMapResponse(value: unknown): value is GoalMapResponse {
   return Value.Check(GoalMapResponseSchema, value);
+}
+
+export function isChapter(value: unknown): value is Chapter {
+  return Value.Check(ChapterSchema, value);
+}
+
+export function isGoal(value: unknown): value is Goal {
+  return Value.Check(GoalSchema, value);
+}
+
+export function isDailyReview(value: unknown): value is DailyReview {
+  return Value.Check(DailyReviewSchema, value);
 }
 
 export function isReviewListResponse(value: unknown): value is ReviewListResponse {

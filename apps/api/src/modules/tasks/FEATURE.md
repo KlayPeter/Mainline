@@ -24,6 +24,12 @@ flowchart LR
     EvidenceApi --> EvidenceStore["LocalEvidenceStore"]
     EvidenceStore --> EvidenceFiles[("data/evidence")]
     SQLite --> Today["按日期返回 Today"]
+    User --> Carry["预览并确认接续"]
+    Carry --> Rollover["GET / POST /tasks/carryover"]
+    Rollover --> Day["DailyService 当前逻辑日"]
+    Day --> Service
+    Service --> Move["事务内改期，保留任务记录"]
+    Move --> SQLite
 ```
 
 ## 能力边界
@@ -35,6 +41,7 @@ flowchart LR
 - 支持未形成结果任务的编辑、认领和删除，以及普通任务完成。
 - 支持成果提交、自评确认、经验累计、奖励领取和未完成承诺兑现。
 - 给移动端提供可读、低密度的 Today 任务面板。
+- 用户可以把昨天未结算的普通任务一键接到当前逻辑日。
 
 ### 非目标
 
@@ -55,19 +62,21 @@ flowchart LR
 8. 用户开始专注后，系统保存开始时间、累计专注秒数和当前计时起点；暂停、中断、成果提交、完成或未完成结算都会停止当前计时，刷新页面不会丢失已投入时间。
 9. 中断必须由用户填写原因并显式记录；它不会自动改期、缩小范围或把 AI 建议变成事实。
 10. `kind='daily'` 的任务实例归 `daily-loop` 所有；普通任务的完成与未完成接口拒绝日常实例，避免绕过睡前结算和属性入账。
+11. 接续的目标必须仍是当前未结算的逻辑日。API 只移动其前一天的计划、专注、暂停、中断和待确认任务，并保留原任务 ID、专注计时、中断记录、已提交成果与目标关联。今日仍有主线时，昨天的主线改为支线，预览与结果都会说明。已结算任务和日常实例留在原日，重复接续不会生成副本。
 
 ## 代码地图
 
 ### 主要实现
 
-- `apps/api/src/modules/tasks/routes.ts`：TypeBox 请求/响应边界。
+- `apps/api/src/modules/tasks/routes.ts`：TypeBox 请求/响应边界，`GET /tasks/carryover` 预览，`POST /tasks/carryover` 执行。
 - `apps/api/src/modules/tasks/service.ts`：任务生命周期和主线唯一性规则。
 - `apps/api/src/modules/tasks/repository.ts`：任务 SQL 读写、专注时间累积、中断事件留存、日常实例建查与漏做回滚。
 - `apps/api/src/modules/daily/FEATURE.md`：日常模板、逻辑日与睡前结算的领域规则。
 - `apps/api/src/modules/tasks/evidence-repository.ts`、`evidence-service.ts`：惩罚凭据元数据、任务状态校验和文件读取。
 - `apps/api/src/platform/evidence/local-evidence-store.ts`：本机图片目录、固定扩展名读写和路径边界。
+- `apps/api/src/platform/evidence/image-signature.ts`：上传与备份恢复共用 JPEG、PNG、WebP 文件识别。
 - `apps/api/src/platform/database/migrations.ts`：任务表、唯一主线约束与结果/承诺字段迁移。
-- `apps/web/src/features/tasks/TodayScreen.tsx`：Today 页面、结果确认、奖励与惩罚操作。
+- `apps/web/src/features/tasks/TodayScreen.tsx`、`TaskCarryoverPanel.tsx`：Today 页面、任务接续、结果确认、奖励与惩罚操作。
 - `apps/web/src/features/tasks/TaskInterruptionComposer.tsx`：不依赖 AI 的用户中断记录面板。
 - `apps/web/src/features/tasks/TaskComposer.tsx`：任务录入、完成方式与承诺快照表单。
 - `apps/web/src/features/goals/api.ts`：任务录入时读取可选的进行中目标。
@@ -80,7 +89,7 @@ flowchart LR
 
 ### 主要测试
 
-- `apps/api/src/modules/tasks/routes.test.ts`：CRUD、主线冲突、专注暂停恢复、中断事件、成果结算、奖励承诺与本机凭据读写。
+- `apps/api/src/modules/tasks/routes.test.ts`：CRUD、主线冲突、专注暂停恢复、中断事件、成果结算、奖励承诺、本机凭据读写与跨逻辑日接续。
 - `apps/web/src/features/tasks/TodayScreen.test.tsx`、`outcomes.test.tsx`、`TaskComposer.test.tsx`、`TaskInterruptionComposer.test.tsx`、`PenaltyEvidenceComposer.test.tsx`：Today、专注中断、成果、目标关联和凭据交互反馈。
 
 ## 变更记录
@@ -94,3 +103,4 @@ flowchart LR
 | 2026-08-14 | 在“我的”页提供用户主动下载的本机备份入口 | `pnpm check` |
 | 2026-08-14 | 支持任务专注计时、暂停、恢复与用户记录中断，时间和事件均在本机保存 | `pnpm check` |
 | 2026-12-06 | 任务增加 `kind`/`templateId` 与日常快照字段；普通接口拒绝日常实例 | `pnpm check` |
+| 2026-12-23 | 支持在当前逻辑日预览并批量接续前一日未结算的普通任务 | `pnpm check` |

@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import type { LocalStorageStatus } from "@mainline/contracts";
@@ -46,6 +46,10 @@ export class LocalDatabase {
 
   getConnection(): DatabaseSync {
     return this.#connection;
+  }
+
+  getRecoveryDirectory(): string | undefined {
+    return this.path === IN_MEMORY_DATABASE ? undefined : join(dirname(this.path), "backups");
   }
 
   close(): void {

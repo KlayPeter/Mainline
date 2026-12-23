@@ -39,6 +39,7 @@ flowchart LR
 | `apps/api/src/app.ts`、`apps/api/src/index.ts`、`apps/api/src/modules/system/**` | `local-runtime`、`local-persistence` |
 | `apps/api/src/platform/database/**` | `local-persistence` |
 | `apps/api/src/platform/backup/**` | `local-persistence` |
+| `apps/web/src/features/backup/**` | `local-persistence` |
 | `apps/api/src/modules/tasks/**` | `task-management` |
 | `apps/api/src/modules/daily/**`、`apps/web/src/features/daily/**` | `daily-loop` |
 | `apps/api/src/modules/stats/**`、`apps/web/src/features/stats/**` | `stats-ledger` |

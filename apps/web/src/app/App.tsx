@@ -6,7 +6,7 @@ import {
   Sun,
   UserCircle,
 } from "@phosphor-icons/react";
-import { useEffect, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 
 import { fetchLocalHealth } from "./api";
 import type { AvatarPose } from "../features/avatar/Avatar";
@@ -17,8 +17,9 @@ import {
 } from "../features/onboarding/OnboardingContext";
 import { OnboardingScreen } from "../features/onboarding/OnboardingScreen";
 import { ReminderProvider } from "../features/reminders/ReminderContext";
-import { ProgressScreen } from "../features/tasks/ProgressScreen";
 import { TodayScreen } from "../features/tasks/TodayScreen";
+
+const ProgressScreen = lazy(async () => ({ default: (await import("../features/tasks/ProgressScreen")).ProgressScreen }));
 
 type NavigationKey = "today" | "goals" | "me";
 type ConnectionState = "checking" | "ready" | "offline";
@@ -52,7 +53,7 @@ function MainlineApp() {
   const { loadState: onboardingLoadState, profile } = useOnboardingProfile();
   const [activePage, setActivePage] = useState<NavigationKey>("today");
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
@@ -168,7 +169,9 @@ function MainlineApp() {
             </div>
           </>
         ) : activePage === "me" ? (
-          <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
+          <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
+            <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
+          </Suspense>
         ) : (
           <GoalsScreen />
         )}

@@ -69,14 +69,16 @@ export function createApp(options: MainlineAppOptions = {}) {
     options.now,
   );
 
-  app.addHook("onClose", () => database.close());
-  app.register(registerSystemRoutes, { database, backupService: new LocalBackupService(database.getConnection(), evidenceStore) });
+  const backupService = new LocalBackupService(database.getConnection(), evidenceStore, database.getRecoveryDirectory());
+  app.addHook("onClose", () => {
+    database.close();
+    backupService.close();
+  });
+  app.register(registerSystemRoutes, { database, backupService });
   app.register(registerTaskRoutes, {
     service: taskService,
     evidenceService: taskEvidenceService,
-    ensureDay: () => {
-      dailyService.getDayState();
-    },
+    getDayState: () => dailyService.getDayState(),
   });
   app.register(registerDailyRoutes, { service: dailyService });
   app.register(registerStatsRoutes, { service: new StatsService(statsRepository) });

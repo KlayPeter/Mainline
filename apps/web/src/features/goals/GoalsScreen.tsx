@@ -6,7 +6,7 @@ import type { Chapter, Goal, GoalMapResponse, LifeDomain } from "@mainline/contr
 import { useDialogFocus } from "../daily/use-dialog-focus";
 import { getTodayDate } from "../tasks/task-presentation";
 import { createChapter, createGoal, fetchGoalMap, GoalApiError, updateGoalProgress } from "./api";
-import landscape from "./assets/weber-wooded-landscape-1854.webp";
+import district from "../avatar/assets/district-at-dusk.webp";
 import "./goals-design.css";
 
 const domains = {
@@ -181,8 +181,7 @@ export function GoalsScreen() {
           ) : null}
         </div>
         <figure className="goal-map-banner__art">
-          <img alt="树林中的小径通往远处的湖和山" decoding="async" height={402} src={landscape} width={599} />
-          <figcaption>Paul Weber · 1854</figcaption>
+          <img alt="夕阳下的都市街区" decoding="async" height={440} src={district} width={880} />
         </figure>
       </header>
 

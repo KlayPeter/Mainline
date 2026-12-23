@@ -42,6 +42,7 @@ flowchart LR
 ### 主要实现
 
 - `packages/contracts/src/index.ts`：健康检查、存储状态、任务/结果/进度与专注状态 DTO、任务目标归属、章节目标、本机凭据、每日提醒、首次问卷、角色服装、日常模板、逻辑日状态与属性快照 Schema。
+- `BackupDocumentSchema`、`BackupPreviewSchema`、`BackupRestoreResultSchema`：v1 备份导入、预览计数与恢复结果。
 
 ### 主要测试
 
@@ -64,3 +65,5 @@ flowchart LR
 | 2026-08-14 | 扩展任务专注时间、暂停恢复与中断记录契约 | `pnpm check` |
 | 2026-12-06 | 扩展任务 `kind`/日常快照、日常模板、日结状态与属性快照契约 | `pnpm check` |
 | 2026-12-23 | 新增角色服装与换装请求契约，个人资料响应包含当前服装 | `pnpm check` |
+| 2026-12-23 | 新增备份导入、预览计数与恢复结果契约 | `pnpm check` |
+| 2026-12-23 | 新增任务接续响应契约，包含涉及任务与主线降为支线的结果 | `pnpm check` |

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 
 import type {
+  DayState,
   ProgressSnapshot,
   Task,
+  TaskCarryoverResponse,
   TaskCreateInput,
   TaskDateQuery,
   TaskIncompleteInput,
@@ -12,6 +14,7 @@ import type {
   TaskUpdateInput,
 } from "@mainline/contracts";
 
+import { addDays } from "../daily/time.js";
 import { TaskDomainError } from "./errors.js";
 import { TaskRepository } from "./repository.js";
 import { GoalRepository } from "../goals/repository.js";
@@ -106,6 +109,31 @@ export class TaskService {
     assertCalendarDate(scheduledDate);
 
     return { tasks: this.repository.listByDate(scheduledDate) };
+  }
+
+  previewCarryover(date: string, day: DayState): TaskCarryoverResponse {
+    if (date !== day.date || day.closed) {
+      throw new TaskDomainError("TASK_CONFLICT", "今天的状态已变化，请回到当天重新查看。", 409);
+    }
+
+    const tasks = this.repository.listCarryoverCandidates(addDays(day.date, -1));
+    const mainBecomesSide = tasks.some((task) => task.lane === "main")
+      && this.repository.hasActiveMainForDate(day.date);
+
+    return { tasks, mainBecomesSide };
+  }
+
+  carryover(date: string, day: DayState): TaskCarryoverResponse {
+    return this.repository.transaction(() => {
+      const { tasks, mainBecomesSide } = this.previewCarryover(date, day);
+      const updatedAt = new Date().toISOString();
+      const moved = tasks.map((task) => this.repository.update(task.id, {
+        scheduledDate: date,
+        lane: mainBecomesSide && task.lane === "main" ? "side" : task.lane,
+      }, updatedAt));
+
+      return { tasks: moved, mainBecomesSide };
+    });
   }
 
   create(input: TaskCreateInput): Task {

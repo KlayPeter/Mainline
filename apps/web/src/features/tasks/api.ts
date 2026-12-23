@@ -1,11 +1,13 @@
 import {
   isTask,
+  isTaskCarryoverResponse,
   isTaskListResponse,
   isProgressSnapshot,
   isTaskEvidence,
   isTaskEvidenceListResponse,
   type ProgressSnapshot,
   type Task,
+  type TaskCarryoverResponse,
   type TaskCreateInput,
   type TaskEvidence,
   type TaskEvidenceCreateInput,
@@ -60,6 +62,32 @@ export async function fetchTasks(date: string, signal?: AbortSignal): Promise<Ta
   }
 
   return payload;
+}
+
+async function readCarryover(response: Response): Promise<TaskCarryoverResponse> {
+  if (!response.ok) {
+    throw new TaskApiError(await getErrorMessage(response));
+  }
+
+  const payload: unknown = await response.json();
+
+  if (!isTaskCarryoverResponse(payload)) {
+    throw new TaskApiError("本地服务返回了无法识别的接续任务。");
+  }
+
+  return payload;
+}
+
+export async function fetchCarryover(date: string, signal: AbortSignal): Promise<TaskCarryoverResponse> {
+  return readCarryover(await fetch(`/api/tasks/carryover?date=${encodeURIComponent(date)}`, { signal }));
+}
+
+export async function carryoverTasks(date: string): Promise<TaskCarryoverResponse> {
+  return readCarryover(await fetch("/api/tasks/carryover", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ date }),
+  }));
 }
 
 export async function createTask(input: TaskCreateInput): Promise<Task> {

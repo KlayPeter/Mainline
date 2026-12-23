@@ -3,13 +3,21 @@
 }
 
 .today-log {
+  --cover: #1a2634;
+  --cover-text: #f9fbef;
+  --cover-muted: #cadbe4;
+  --cover-signal: #d9f37f;
   display: grid;
   grid-template:
     "date stage" auto
-    "copy stage" 1fr / minmax(0, 1fr) clamp(132px, 22vw, 240px);
-  gap: 8px clamp(12px, 3vw, 28px);
-  padding: 0 0 clamp(18px, 2.8vw, 32px);
-  border-bottom: 1px solid var(--line);
+    "copy stage" 1fr / minmax(0, 0.98fr) minmax(0, 1.18fr);
+  gap: 4px clamp(12px, 3vw, 28px);
+  overflow: hidden;
+  padding: clamp(14px, 2.6vw, 26px);
+  color: var(--cover-text);
+  background: var(--cover);
+  border-radius: var(--radius-card);
+  border-top: 2px solid var(--cover-signal);
 }
 
 .today-log .today-log__date {
@@ -20,50 +28,50 @@
   gap: 0;
   margin: 0;
   padding: 0;
-  color: var(--muted);
+  color: var(--cover-muted);
   background: transparent;
   border: 0;
 }
 
 .today-log__date label {
   padding-inline: 5px;
-  color: var(--muted);
+  color: var(--cover-muted);
   font-family: var(--mono-font);
   font-size: 0.77rem;
   white-space: nowrap;
 }
 
 .today-log__date label:focus-within {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--cover-text);
   outline-offset: -2px;
 }
 
 .today-log .today-log__date button {
   width: 44px;
   height: 44px;
-  color: var(--muted);
+  color: var(--cover-muted);
 }
 
 .today-log .today-log__date button:hover {
-  background: var(--signal-soft);
+  background: rgb(255 255 255 / 12%);
 }
 
 .today-log__copy {
   grid-area: copy;
   align-self: start;
   min-width: 0;
-  padding-bottom: 6px;
+  padding: 4px 0 8px;
 }
 
 .today-view .today-log h1 {
   max-width: 16em;
   margin: 0;
-  color: var(--text);
+  color: var(--cover-text);
   font-family: var(--display-font, var(--font-display));
-  font-size: clamp(2rem, 4.1vw, 3.25rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.17;
+  font-size: clamp(1.9rem, 3.6vw, 3.15rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.13;
   text-wrap: balance;
 }
 
@@ -74,7 +82,7 @@
 .today-log__summary {
   max-width: 18rem;
   margin-top: clamp(12px, 2vw, 20px);
-  color: var(--muted);
+  color: var(--cover-muted);
 }
 
 .today-log__summary p {
@@ -89,7 +97,7 @@
 
 .today-log__summary strong,
 .today-log__summary small {
-  color: var(--signal);
+  color: var(--cover-signal);
 }
 
 .today-log__summary strong {
@@ -105,20 +113,20 @@
 
 .today-log__meter {
   height: 3px;
-  background: var(--line);
+  background: rgb(255 255 255 / 24%);
 }
 
 .today-log__meter span {
   display: block;
   height: 100%;
-  background: var(--signal);
+  background: var(--cover-signal);
 }
 
 .today-log__return {
   min-height: 44px;
   margin-top: 8px;
   padding: 0;
-  color: var(--signal);
+  color: var(--cover-text);
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -129,7 +137,19 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  color: var(--muted);
+  color: var(--cover-muted);
+  min-height: clamp(165px, 19vw, 236px);
+  background: var(--cover);
+}
+
+.today-log__stage:has(.player-avatar) {
+  background: url("../avatar/assets/district-at-night.webp") 52% 50% / cover;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 3px;
+}
+
+[data-theme="light"] .today-log__stage:has(.player-avatar) {
+  background-image: url("../avatar/assets/district-at-dusk.webp");
 }
 
 .today-log__stage .player-avatar {
@@ -137,15 +157,19 @@
 }
 
 .today-log__stage .player-avatar img {
-  width: min(100%, clamp(118px, 17vw, 182px));
+  width: min(100%, clamp(104px, 15vw, 172px));
+  filter: drop-shadow(0 2px 3px rgb(16 28 34 / 70%));
 }
 
 .today-log__stage .player-avatar figcaption {
-  color: var(--muted);
+  padding: 5px 8px;
+  color: var(--cover-text);
+  background: var(--cover);
+  border-radius: 3px;
 }
 
 .today-log__stage .player-avatar figcaption::before {
-  background: var(--signal);
+  background: var(--cover-signal);
 }
 
 .today-board {
@@ -176,6 +200,7 @@
 
 .today-board .today-board__main {
   border-top: 2px solid var(--signal);
+  background: var(--surface);
 }
 
 .today-board__main-heading {
@@ -301,12 +326,17 @@
   .today-log {
     grid-template:
       "date date" auto
-      "copy stage" 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
-    padding-bottom: 16px;
+      "copy stage" 1fr / minmax(0, 1.37fr) minmax(0, 1fr);
+    padding: 10px 12px 14px;
+    column-gap: 10px;
+  }
+
+  .today-log__stage {
+    min-height: 136px;
   }
 
   .today-view .today-log h1 {
-    font-size: clamp(1.65rem, 7.3vw, 2.35rem);
+    font-size: clamp(1.5rem, 6.9vw, 2.15rem);
     text-wrap: wrap;
   }
 }

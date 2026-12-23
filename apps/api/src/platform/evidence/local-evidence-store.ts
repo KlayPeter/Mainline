@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
 import type { TaskEvidenceMimeType } from "@mainline/contracts";
@@ -19,7 +19,16 @@ export class LocalEvidenceStore {
   write(id: string, mimeType: TaskEvidenceMimeType, content: Buffer): string {
     mkdirSync(this.directory, { recursive: true });
     const filename = `${id}.${extensions[mimeType]}`;
-    writeFileSync(resolve(this.directory, filename), content, { flag: "wx" });
+    const path = resolve(this.directory, filename);
+    const file = openSync(path, "wx", 0o600);
+    try {
+      writeFileSync(file, content, { flush: true });
+    } catch (error) {
+      rmSync(path, { force: true });
+      throw error;
+    } finally {
+      closeSync(file);
+    }
     return filename;
   }
 

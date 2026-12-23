@@ -127,8 +127,34 @@ function toTask(row: TaskRow): Task {
   };
 }
 
+const openTaskStatuses = "('planned', 'in_progress', 'paused', 'interrupted', 'pending_resolution')";
+
 export class TaskRepository {
   constructor(private readonly database: DatabaseSync) {}
+
+  transaction<T>(action: () => T): T {
+    this.database.exec("BEGIN IMMEDIATE");
+    try {
+      const result = action();
+      this.database.exec("COMMIT");
+      return result;
+    } catch (error) {
+      this.database.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  listCarryoverCandidates(scheduledDate: string): Task[] {
+    const rows = this.database
+      .prepare(`
+        SELECT * FROM tasks
+        WHERE scheduled_date = ? AND kind != 'daily' AND status IN ${openTaskStatuses}
+        ORDER BY lane = 'main' DESC, created_at, id
+      `)
+      .all(scheduledDate) as unknown as TaskRow[];
+
+    return rows.map(toTask);
+  }
 
   listByDate(scheduledDate: string): Task[] {
     const rows = this.database
@@ -328,7 +354,7 @@ export class TaskRepository {
           SELECT 1 FROM tasks
           WHERE scheduled_date = ?
             AND lane = 'main'
-            AND status IN ('planned', 'in_progress', 'paused', 'interrupted', 'pending_resolution')
+            AND status IN ${openTaskStatuses}
             AND (? IS NULL OR id != ?)
           LIMIT 1
         `,

@@ -1,0 +1,60 @@
+.task-carryover {
+  min-width: 0;
+  padding: 15px 16px 8px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--signal);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.task-carryover h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.task-carryover h2 svg {
+  color: var(--signal);
+}
+
+.task-carryover__list {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-carryover__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.task-carryover__list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task-carryover__list small,
+.task-carryover__note {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.task-carryover__list small {
+  flex: 0 0 auto;
+}
+
+.task-carryover__note {
+  margin: 6px 0;
+}
+
+.task-carryover .task-carryover__action {
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0;
+}

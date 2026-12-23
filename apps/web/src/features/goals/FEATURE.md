@@ -10,7 +10,7 @@ last_reviewed: 2026-08-14
 - `GoalsScreen.tsx`：人生地图、章节与目标创建、用户手动进度。
 - `goals-design.css`：地图概览、章节和响应式里程碑卡片。
 - `api.ts`：本地章节目标 API 边界。
-- `assets/weber-wooded-landscape-1854.webp`：Paul Weber, *Wooded Landscape with Lake and Mountains (from the Cropsey Album)*, 1854。大都会艺术博物馆馆藏编号 1970.9.15，公共领域。图片来自馆方 Open Access，压缩为本地 WebP。 [馆藏页面](https://www.metmuseum.org/art/collection/search/13170)
+- `apps/web/src/features/avatar/assets/district-at-dusk.webp`：Mainline 原创城市街区插画，以本地 WebP 加载。
 
 ## 页面规则
 
@@ -26,3 +26,4 @@ last_reviewed: 2026-08-14
 | --- | --- | --- |
 | 2026-08-14 | 接入目标页、章节创建与用户手动进度 | `pnpm check` |
 | 2026-12-23 | 改版人生地图与进度展示，采用馆藏风景插画，支持表单键盘操作 | `pnpm check` |
+| 2026-12-23 | 人生地图采用和角色关联的原创都市街区插画 | `pnpm check` |

@@ -25,8 +25,8 @@ describe("task routes", () => {
     }
   });
 
-  function createTestApp() {
-    const app = createApp({ databasePath: ":memory:" });
+  function createTestApp(now?: () => Date) {
+    const app = createApp({ databasePath: ":memory:", now });
     apps.push(app);
     return app;
   }
@@ -143,6 +143,98 @@ describe("task routes", () => {
     const deleteCompleted = await app.inject({ method: "DELETE", url: `/tasks/${taskId}` });
     expect(updateCompleted.statusCode).toBe(409);
     expect(deleteCompleted.statusCode).toBe(409);
+  });
+
+  it("carries only yesterday's unfinished tasks, keeps execution facts, and preserves today's main", async () => {
+    let now = new Date(2026, 7, 14, 23, 50);
+    const app = createTestApp(() => now);
+    const yesterday = "2026-08-14";
+    const today = "2026-08-15";
+    async function create(title: string, overrides: Record<string, unknown> = {}) {
+      const response = await app.inject({
+        method: "POST", url: "/tasks", payload: { ...taskPayload, title, ...overrides },
+      });
+      expect(response.statusCode).toBe(201);
+      return response.json().id as string;
+    }
+
+    await app.inject({ method: "GET", url: "/days/state" });
+    expect((await app.inject({ method: "POST", url: `/days/${yesterday}/extend` })).statusCode).toBe(200);
+    const yesterdayMain = await create("昨天的主线");
+    await app.inject({ method: "POST", url: `/tasks/${yesterdayMain}/start` });
+    const interrupted = (await app.inject({
+      method: "POST", url: `/tasks/${yesterdayMain}/interrupt`, payload: { reason: "临时会议" },
+    })).json();
+    const active = await create("仍在专注", { lane: "side" });
+    const running = (await app.inject({ method: "POST", url: `/tasks/${active}/start` })).json();
+    const report = await create("等待确认的成果", { lane: "growth", completionMode: "result_report" });
+    const submitted = { summary: "完成一版草稿", selfAssessment: "excellent" };
+    await app.inject({ method: "POST", url: `/tasks/${report}/submit-result`, payload: submitted });
+    const completed = await create("已经完成", { lane: "side" });
+    await app.inject({ method: "POST", url: `/tasks/${completed}/complete` });
+    const settled = await create("主动结算为未完成", { lane: "side" });
+    await app.inject({ method: "POST", url: `/tasks/${settled}/mark-incomplete`, payload: { reason: "主动取消" } });
+    const earlier = await create("更早的安排", { lane: "side", scheduledDate: "2026-08-13" });
+    const todayMain = await create("今天的主线", { scheduledDate: today });
+    const dailyTemplate = await app.inject({
+      method: "POST", url: "/daily-templates", payload: { title: "阅读", required: true },
+    });
+    expect(dailyTemplate.statusCode).toBe(201);
+
+    now = new Date(2026, 7, 15, 0, 15);
+    const request = { method: "POST", url: "/tasks/carryover", payload: { date: today } } as const;
+    expect((await app.inject(request)).statusCode).toBe(409);
+
+    now = new Date(2026, 7, 15, 9, 0);
+    const preview = await app.inject({ method: "GET", url: `/tasks/carryover?date=${today}` });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json()).toMatchObject({ mainBecomesSide: true });
+    expect(preview.json().tasks.map((task: { id: string }) => task.id).sort()).toEqual([yesterdayMain, active, report].sort());
+    expect(preview.json().tasks[0]).toMatchObject({ scheduledDate: yesterday, lane: "main" });
+
+    const [moved, repeated] = await Promise.all([app.inject(request), app.inject(request)]);
+    expect(moved.statusCode).toBe(200);
+    expect(moved.json()).toMatchObject({
+      mainBecomesSide: true,
+      tasks: expect.arrayContaining([
+        {
+          ...interrupted,
+          scheduledDate: today,
+          lane: "side",
+          updatedAt: expect.any(String),
+        },
+        expect.objectContaining({ id: active, status: "in_progress", activeStartedAt: running.activeStartedAt }),
+        expect.objectContaining({ id: report, status: "pending_resolution", resultSummary: submitted.summary, selfAssessment: submitted.selfAssessment }),
+      ]),
+    });
+    expect(repeated.json()).toEqual({ tasks: [], mainBecomesSide: false });
+    const todayList = (await app.inject({ method: "GET", url: `/tasks?date=${today}` })).json().tasks;
+    expect(todayList.filter((task: { lane: string }) => task.lane === "main")).toMatchObject([{ id: todayMain }]);
+    const yesterdayList = (await app.inject({ method: "GET", url: `/tasks?date=${yesterday}` })).json().tasks;
+    expect(yesterdayList).toHaveLength(3);
+    expect(yesterdayList).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: completed, status: "completed" }),
+      expect.objectContaining({ id: settled, status: "incomplete" }),
+      expect.objectContaining({ kind: "daily", title: "阅读" }),
+    ]));
+    const earlierList = (await app.inject({ method: "GET", url: "/tasks?date=2026-08-13" })).json().tasks;
+    expect(earlierList).toMatchObject([{ id: earlier, scheduledDate: "2026-08-13" }]);
+    const backup = (await app.inject({ method: "GET", url: "/system/backup" })).json();
+    expect(backup.data.taskExecutionEvents).toMatchObject([{ task_id: yesterdayMain, kind: "interrupted", reason: "临时会议" }]);
+  });
+
+  it("keeps yesterday's main as main when open, and disallows carryover after today's closing", async () => {
+    const app = createTestApp(() => new Date(2026, 7, 15, 10, 0));
+    const task = await app.inject({ method: "POST", url: "/tasks", payload: taskPayload });
+    const request = { method: "POST", url: "/tasks/carryover", payload: { date: "2026-08-15" } } as const;
+    const moved = await app.inject(request);
+    expect(moved.json()).toMatchObject({
+      tasks: [{ id: task.json().id, lane: "main", status: "planned", scheduledDate: "2026-08-15" }],
+      mainBecomesSide: false,
+    });
+    const closed = await app.inject({ method: "POST", url: "/days/2026-08-15/close", payload: { mode: "sleep" } });
+    expect(closed.statusCode).toBe(200);
+    expect((await app.inject(request)).statusCode).toBe(409);
   });
 
   it("validates a calendar date and lets users remove an unfinished task", async () => {

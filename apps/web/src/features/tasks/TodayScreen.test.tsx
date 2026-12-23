@@ -108,6 +108,10 @@ describe("TodayScreen", () => {
         return new Response(JSON.stringify(day));
       }
 
+      if (url.startsWith("/api/tasks/carryover?")) {
+        return new Response(JSON.stringify({ tasks: [], mainBecomesSide: false }));
+      }
+
       if (url.includes("/tasks") && url.includes("date=")) {
         const tasks = task.status === "completed"
           ? [task, { ...plannedTask, id: "task-2", title: "第二条主线" }]
@@ -193,5 +197,52 @@ describe("TodayScreen", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(planButton).toHaveFocus();
+  });
+
+  it("previews yesterday's work and refreshes today's tasks after an explicit one-click carryover", async () => {
+    const yesterday: Task = {
+      ...plannedTask,
+      id: "yesterday-main",
+      title: "承接昨天的表格",
+      scheduledDate: "2026-08-13",
+      status: "paused",
+      focusSeconds: 120,
+      startedAt: "2026-08-13T08:00:00.000Z",
+    };
+    const moved: Task = { ...yesterday, lane: "side", scheduledDate: dayState.date };
+    let transferred = false;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/days/state") return Response.json(dayState);
+      if (url === "/api/reviews") return Response.json({ reviews: [] });
+      if (url === `/api/tasks/carryover?date=${dayState.date}`) {
+        return Response.json({ tasks: transferred ? [] : [yesterday], mainBecomesSide: !transferred });
+      }
+      if (url === "/api/tasks/carryover") {
+        expect(init?.method).toBe("POST");
+        expect(JSON.parse(String(init?.body))).toEqual({ date: dayState.date });
+        transferred = true;
+        return Response.json({ tasks: [moved], mainBecomesSide: true });
+      }
+      if (url === `/api/tasks?date=${dayState.date}`) {
+        return Response.json({ tasks: transferred ? [plannedTask, moved] : [plannedTask] });
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<TodayScreen avatarOutfit="black" isComposerOpen={false} onAvatarPoseChange={vi.fn()} onComposerOpenChange={vi.fn()} />);
+    const carryover = await screen.findByRole("region", { name: "昨天未完成" });
+    expect(within(carryover).getByText(yesterday.title)).toBeVisible();
+    expect(within(carryover).getByText("今天已有主线，昨天的主线会接为支线。")).toBeVisible();
+    expect(transferred).toBe(false);
+
+    fireEvent.click(within(carryover).getByRole("button", { name: "全部接到今天" }));
+    expect(await screen.findByText("已把 1 项任务接到今天。 昨天的主线已改为支线。")).toBeVisible();
+    expect(screen.queryByRole("region", { name: "昨天未完成" })).not.toBeInTheDocument();
+    const todayMain = screen.getByRole("region", { name: "今日主线" });
+    expect(within(todayMain).getByRole("heading", { name: plannedTask.title })).toBeVisible();
+    const other = screen.getByRole("region", { name: "其他安排" });
+    expect(within(other).getByRole("heading", { name: yesterday.title })).toBeVisible();
   });
 });

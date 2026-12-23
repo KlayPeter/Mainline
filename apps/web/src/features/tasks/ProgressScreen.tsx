@@ -1,4 +1,4 @@
-import { Archive, Gift, Warning } from "@phosphor-icons/react";
+import { Gift, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/contracts";
@@ -11,6 +11,7 @@ import { ReminderPanel } from "../reminders/ReminderPanel";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
 import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
+import { BackupPanel } from "../backup/BackupPanel";
 import "./progress-design.css";
 
 type LoadingState = "loading" | "ready" | "error";
@@ -80,6 +81,7 @@ export function ProgressScreen({
         <AvatarProfile pose={avatarPose} />
         <StatsPanel />
       </div>
+      <BackupPanel />
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}
       {loadingState === "loading" ? <p className="task-state">正在读取你的存档…</p> : null}
@@ -140,12 +142,6 @@ export function ProgressScreen({
               </div>
             </section>
           ) : null}
-
-          <section aria-labelledby="backup-heading" className="task-section local-backup">
-            <div className="section-heading"><h2 id="backup-heading">本地备份</h2><span>只在本机生成</span></div>
-            <p className="task-state">下载一份完整 JSON 存档，包含人生资料、任务、章节、复盘、AI 提案和凭据图片。恢复导入会在后续版本开放。</p>
-            <a className="text-button" download href="/api/system/backup"><Archive aria-hidden="true" size={16} /> 下载本地备份</a>
-          </section>
         </>
       ) : null}
       {penaltyForEvidence ? <PenaltyEvidenceComposer onClose={() => setPenaltyForEvidence(null)} onFulfilled={() => runAction(penaltyForEvidence.taskId, () => fulfillTaskPenalty(penaltyForEvidence.taskId), "已记录承诺兑现。")} taskId={penaltyForEvidence.taskId} taskTitle={penaltyForEvidence.taskTitle} /> : null}

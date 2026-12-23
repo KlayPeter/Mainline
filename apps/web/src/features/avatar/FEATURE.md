@@ -38,6 +38,7 @@ flowchart LR
 
 - `Avatar.tsx`、`avatar.css`：姿态映射、角色展示和换装。
 - `apps/web/public/avatar/`：两套服装在四种姿态下的透明像素图。
+- `apps/web/src/features/avatar/assets/`：原创都市街区的黄昏和夜景 WebP，用作今日行动、人生地图与角色的背景。
 - `apps/web/src/features/tasks/TodayScreen.tsx`、`ProgressScreen.tsx`：今天和我的角色入口。
 - `apps/web/src/app/App.tsx`：共享角色姿态和资料中的当前穿搭。
 - `apps/web/src/features/onboarding/OnboardingContext.tsx`、`api.ts`：读取并保存穿搭。

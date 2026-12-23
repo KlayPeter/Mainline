@@ -44,13 +44,6 @@
   object-position: 48% 58%;
 }
 
-.goal-map-banner__art figcaption {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-align: right;
-}
-
 .goal-map-banner__totals {
   display: flex;
   flex-wrap: wrap;

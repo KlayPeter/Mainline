@@ -65,15 +65,15 @@
 }
 
 .progress-view .stats-grid {
-  gap: 6px;
-  border: 0;
+  gap: 0;
+  border-block: 1px solid var(--line);
 }
 
 .progress-view .stats-grid .stat-card {
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface-raised);
+  padding: 12px;
+  border-color: var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .progress-view .stat-card__head {
