@@ -1,0 +1,167 @@
+.progress-page-heading:has(.weekly-review-jump) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.progress-page-heading .weekly-review-jump {
+  min-height: 44px;
+  margin: 0;
+}
+
+.weekly-review {
+  min-width: 0;
+  overflow: hidden;
+  scroll-margin-top: 100px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.weekly-review:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.weekly-review__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 15px clamp(14px, 2.5vw, 24px);
+  border-bottom: 1px solid var(--line);
+}
+
+.weekly-review__header h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--display-font);
+  font-size: clamp(1.2rem, 2.7vw, 1.5rem);
+}
+
+.weekly-review__dates,
+.weekly-review__lane-heading p,
+.weekly-review__detail,
+.weekly-review__empty,
+.weekly-review__status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.weekly-review__dates {
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-review__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.weekly-review__lane {
+  min-width: 0;
+  padding: 15px clamp(14px, 2.5vw, 24px);
+}
+
+.weekly-review__lane + .weekly-review__lane {
+  border-top: 1px solid var(--line);
+}
+
+.weekly-review__lane-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+
+.weekly-review__lane-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.weekly-review__lane-heading h3 svg {
+  flex: none;
+  color: var(--signal);
+}
+
+.weekly-review__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekly-review__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: start;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.weekly-review__label {
+  margin: 0 0 2px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.weekly-review__detail {
+  overflow-wrap: anywhere;
+}
+
+.weekly-review__status,
+.weekly-review__delta {
+  max-width: 7rem;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.weekly-review__delta {
+  color: var(--text);
+  font-size: 0.91rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.weekly-review__status[data-done],
+.weekly-review__delta[data-gain] {
+  color: var(--signal);
+}
+
+.weekly-review__empty {
+  padding-block: 7px 2px;
+}
+
+.weekly-review__notice {
+  margin: 0;
+  padding: 15px clamp(14px, 2.5vw, 24px);
+  color: var(--muted);
+}
+
+.weekly-review__notice .text-button {
+  min-height: 44px;
+}
+
+@media (min-width: 800px) {
+  .weekly-review__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weekly-review__lane + .weekly-review__lane {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}

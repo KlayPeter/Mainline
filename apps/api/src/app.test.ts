@@ -32,7 +32,7 @@ describe("local API", () => {
     expect(response.json()).toEqual({
       status: "ready",
       driver: "sqlite",
-      migrationCount: 16,
+      migrationCount: 17,
     });
   });
 
@@ -52,6 +52,7 @@ describe("local API", () => {
         taskExecutionEvents: [],
         chapters: [],
         goals: [],
+        goalProgressEvents: [],
         dailyReviews: [],
         aiProposals: [],
         evidence: [],

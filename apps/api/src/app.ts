@@ -81,8 +81,11 @@ export function createApp(options: MainlineAppOptions = {}) {
     getDayState: () => dailyService.getDayState(),
   });
   app.register(registerDailyRoutes, { service: dailyService });
-  app.register(registerStatsRoutes, { service: new StatsService(statsRepository) });
-  app.register(registerGoalRoutes, { service: goalService });
+  app.register(registerStatsRoutes, {
+    service: new StatsService(statsRepository),
+    getLogicalDate: () => dailyService.getDayState().date,
+  });
+  app.register(registerGoalRoutes, { service: goalService, getDayState: () => dailyService.getDayState() });
   app.register(registerOnboardingRoutes, { service: onboardingService });
   app.register(registerReviewRoutes, { service: reviewService });
   app.register(registerReminderRoutes, { service: reminderService });

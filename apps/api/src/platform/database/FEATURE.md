@@ -22,6 +22,9 @@ flowchart LR
     Preview --> Confirm["用户确认替换"]
     Confirm --> Safety["保存当前安全副本"]
     Safety --> Replace["事务替换 SQLite 业务数据"]
+    Progress["目标进度变更"] --> Events["目标进度事件"]
+    Events --> Export["完整本机备份"]
+    Replace --> Events
 ```
 
 ## 能力边界
@@ -53,13 +56,14 @@ flowchart LR
 7. 预览与恢复分别重验备份。按当前 SQLite 字段类型、约束与外键导入隔离库，旧版 v1 备份适用当前迁移默认值。空缺凭据保留元数据并在预览提示。
 8. 恢复前先在数据库旁的 `backups/` 目录落盘安全副本。图片使用新文件名写入，业务记录在一个 SQLite 事务中替换；失败回滚，并回收本次新增的图片。
 9. JSON 导入有 32 MiB 请求上限。备份下载允许更大文件；当前存档超过可恢复的大小时，系统会拒绝替换。
+10. 目标归档时间随 `goals` 导出，进度事件随 `goalProgressEvents` 导出和恢复。旧 v1 文件省略事件时采用空历史，保留目标当前进度与默认未归档状态。
 
 ## 代码地图
 
 ### 主要实现
 
 - `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`：迁移清单：任务结果/奖励/承诺、专注执行事件、章节目标、复盘、任务目标关联、凭据元数据、每日提醒、首次问卷、日常模板、逻辑日、属性账本与角色服装。
+- `apps/api/src/platform/database/migrations.ts`：迁移清单，包含目标归档时间、追加式进度事件和现有本地业务表。
 - `apps/api/src/modules/tasks/repository.ts`：第一个领域 Repository，在此 Adapter 连接上执行任务 SQL。
 - `apps/api/src/app.ts`：应用生命周期中创建并关闭本地数据库。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
@@ -74,6 +78,7 @@ flowchart LR
 - `apps/api/src/app.test.ts`：存储状态与空白本机备份 API 响应。
 - `apps/api/src/modules/onboarding/routes.test.ts`：换装后备份包含当前服装。
 - `apps/api/src/modules/system/backup.test.ts`：旧版本兼容、图片恢复、安全副本和异常回滚。
+- `apps/api/src/modules/stats/routes.test.ts`：旧备份保留进度与新备份恢复进度事件。
 - `apps/web/src/features/backup/BackupPanel.test.tsx`：浏览器备份预览与明确确认恢复。
 
 ## 变更记录
@@ -91,3 +96,4 @@ flowchart LR
 | 2026-12-06 | 新增日常模板、逻辑日、属性账本和任务 `kind` 快照字段；备份同步扩展 | `pnpm check` |
 | 2026-12-23 | 本机资料迁移新增角色服装列，继续通过资料快照导出 | `pnpm check` |
 | 2026-12-23 | 备份预览与事务恢复，落盘当前安全副本 | `pnpm check` |
+| 2026-12-23 | 迁移目标归档字段和进度事件表，兼容当前与旧 v1 备份 | `pnpm check` |

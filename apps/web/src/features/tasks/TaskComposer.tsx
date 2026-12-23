@@ -200,14 +200,16 @@ export function TaskComposer({ defaultLane, initialTitle = "", task, scheduledDa
             <select onChange={(event) => updateField("goalId", event.target.value)} value={form.goalId}>
               <option value="">暂不关联具体目标</option>
               {goalMap?.chapters
-                .filter((chapter) => chapter.status === "active")
+                .filter((chapter) => chapter.status === "active" || chapter.goals.some((goal) => goal.id === task?.goalId))
                 .map((chapter) => {
-                  const activeGoals = chapter.goals.filter((goal) => goal.status === "active");
+                  const availableGoals = chapter.goals.filter((goal) =>
+                    (chapter.status === "active" && goal.status === "active" && !goal.archivedAt) || goal.id === task?.goalId,
+                  );
 
-                  return activeGoals.length ? (
+                  return availableGoals.length ? (
                     <optgroup key={chapter.id} label={chapter.title}>
-                      {activeGoals.map((goal) => (
-                        <option key={goal.id} value={goal.id}>{goal.title}</option>
+                      {availableGoals.map((goal) => (
+                        <option key={goal.id} value={goal.id}>{goal.title}{goal.archivedAt ? "（已归档）" : ""}</option>
                       ))}
                     </optgroup>
                   ) : null;

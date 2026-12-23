@@ -156,9 +156,9 @@ export class TaskService {
     const update = normalizeUpdateInput(input);
     const resultingLane = update.lane ?? existing.lane;
     const resultingDate = update.scheduledDate ?? existing.scheduledDate;
-    const resultingGoalId = update.goalId !== undefined ? update.goalId : existing.goalId;
-
-    this.assertGoalLink(resultingGoalId);
+    if (update.goalId !== undefined && update.goalId !== existing.goalId) {
+      this.assertGoalLink(update.goalId);
+    }
     this.assertMainLaneAvailable(resultingLane, resultingDate, existing.id);
     return this.repository.update(id, update, new Date().toISOString());
   }
@@ -359,8 +359,8 @@ export class TaskService {
       throw new TaskDomainError("TASK_NOT_FOUND", "没有找到要关联的目标。", 404);
     }
 
-    if (goal.status !== "active") {
-      throw new TaskDomainError("TASK_CONFLICT", "只能关联仍在进行中的目标。", 409);
+    if (goal.status !== "active" || goal.archivedAt) {
+      throw new TaskDomainError("TASK_CONFLICT", "只能关联进行中且未归档的目标。", 409);
     }
   }
 

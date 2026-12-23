@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { Chapter, ChapterCreateInput, Goal, GoalCreateInput, GoalMapResponse, GoalProgressInput } from "@mainline/contracts";
+import type { Chapter, ChapterCreateInput, Goal, GoalCreateInput, GoalEditInput, GoalMapResponse, GoalProgressInput } from "@mainline/contracts";
 
 import { GoalDomainError } from "./errors.js";
 import { GoalRepository } from "./repository.js";
@@ -35,10 +35,55 @@ export class GoalService {
     return this.repository.createGoal({ id: randomUUID(), chapterId: input.chapterId, title: required(input.title, "目标标题"), definition: input.definition.trim(), metric: required(input.metric, "衡量方式"), targetValue: input.targetValue, currentValue: 0, targetDate: input.targetDate ?? null, status: "active", createdAt: now, updatedAt: now });
   }
 
-  updateProgress(id: string, input: GoalProgressInput): Goal {
+  editGoal(id: string, input: GoalEditInput): Goal {
+    return this.repository.transaction(() => {
+      const goal = this.requireGoal(id);
+      if (goal.archivedAt) throw new GoalDomainError("GOAL_CONFLICT", "请先恢复归档的目标，再修改内容。", 409);
+      if (!this.repository.findChapter(input.chapterId)) throw new GoalDomainError("CHAPTER_NOT_FOUND", "没有找到目标所属的章节。", 404);
+      if (input.targetDate) assertDate(input.targetDate);
+
+      const metric = required(input.metric, "衡量方式");
+      if (metric !== goal.metric && goal.metricLocked) {
+        throw new GoalDomainError("GOAL_CONFLICT", "已有进度的目标不能修改衡量方式。", 409);
+      }
+
+      const status = goal.status === "active" || goal.status === "achieved"
+        ? (goal.currentValue >= input.targetValue ? "achieved" : "active")
+        : goal.status;
+      return this.repository.editGoal(id, {
+        ...input,
+        title: required(input.title, "目标标题"),
+        definition: input.definition.trim(),
+        metric,
+      }, status, new Date().toISOString());
+    });
+  }
+
+  setArchived(id: string, archived: boolean): Goal {
+    return this.repository.transaction(() => {
+      const goal = this.requireGoal(id);
+      if (Boolean(goal.archivedAt) === archived) return goal;
+
+      const now = new Date().toISOString();
+      return this.repository.setArchived(id, archived ? now : null, now);
+    });
+  }
+
+  updateProgress(id: string, input: GoalProgressInput, date: string): Goal {
+    return this.repository.transaction(() => {
+      const goal = this.requireGoal(id);
+      if (goal.status !== "active" || goal.archivedAt) {
+        throw new GoalDomainError("GOAL_CONFLICT", "只有进行中且未归档的目标可以更新进度。", 409);
+      }
+      if (goal.currentValue === input.currentValue) return goal;
+
+      return this.repository.updateProgress(goal, input.currentValue, date, new Date().toISOString());
+    });
+  }
+
+  private requireGoal(id: string): Goal {
     const goal = this.repository.findGoal(id);
     if (!goal) throw new GoalDomainError("GOAL_NOT_FOUND", "没有找到这项目标。", 404);
-    if (goal.status !== "active") throw new GoalDomainError("GOAL_CONFLICT", "已结束的目标不能再更新进度。", 409);
-    return this.repository.updateProgress(id, input.currentValue, input.currentValue >= goal.targetValue ? "achieved" : "active", new Date().toISOString());
+    return goal;
   }
 }

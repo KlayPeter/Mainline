@@ -27,6 +27,7 @@ flowchart LR
     Today --> Carry["昨天未完成任务"]
     Carry -->|"确认全部接到今天"| Api
     Progress --> Wardrobe["我的 · 像素角色与换装"]
+    Progress --> Weekly["我的 · 周复盘"]
 ```
 
 ## 核心规则
@@ -39,6 +40,7 @@ flowchart LR
 6. 今日主线优先展示未结算的主线任务；同日已结算的主线在其他安排中保留。
 7. 当前逻辑日结算后，用户可以直接从“今天”填写当天复盘。之后打开新的一天时，可以把先前复盘的下一步带入可编辑的任务表单；确认保存前不创建任务。
 8. 当前逻辑日未结算时，主线上方显示昨天尚可接续的普通任务。点击“全部接到今天”后刷新任务列表。预览标注仍在运行的计时，并在今日主线已存在时提示昨天的主线将接为支线。
+9. 创建任务时无法选择已归档目标。编辑已经关联该目标的任务时，原选项保留并标注已归档。
 
 ## 代码地图
 
@@ -51,6 +53,7 @@ flowchart LR
 - `ResultComposer.tsx`、`IncompleteComposer.tsx`：成果提交和主动未完成结算面板。
 - `ProgressScreen.tsx`：经验、待领取奖励与待兑现承诺。
 - `ProgressScreen.tsx` 同时挂载 `reviews-and-memory` 的复盘入口；复盘事实仍归属该功能。
+- `ProgressScreen.tsx` 挂载 `apps/web/src/features/weekly-review/WeeklyReviewPanel.tsx`。周复盘展示本周主线与目标的净进度。
 - `ProgressScreen.tsx` 同时挂载 `daily-reminders` 的提醒入口；提醒设置事实仍归属该功能。
 - `ProgressScreen.tsx` 同时挂载 `initial-onboarding` 的个人资料摘要；资料事实仍归属该功能。
 - `ProgressScreen.tsx` 挂载 `apps/web/src/features/backup/BackupPanel.tsx` 的备份导出和导入恢复，数据规则由 `apps/api/src/platform/database/FEATURE.md` 记录。
@@ -70,3 +73,4 @@ flowchart LR
 | 2026-12-23 | 展示当前行动的角色姿态，避免已完成主线挡住当天的新主线 | `pnpm check` |
 | 2026-12-23 | 更新行动日志和成长档案布局，支持结算后直接复盘和次日复盘转任务 | `pnpm check` |
 | 2026-12-23 | 当前逻辑日的一键接续入口显示昨天未结算的普通任务，并提示主线冲突处理 | `pnpm check` |
+| 2026-12-23 | “我的”接入周复盘及跳转入口 | `pnpm check` |

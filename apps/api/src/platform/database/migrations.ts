@@ -418,6 +418,26 @@ const migrations: readonly Migration[] = [
       `);
     },
   },
+  {
+    id: "20261223_017_goal_progress_events",
+    apply(database) {
+      database.exec(`
+        ALTER TABLE goals ADD COLUMN archived_at TEXT;
+
+        CREATE TABLE goal_progress_events (
+          id INTEGER PRIMARY KEY,
+          goal_id TEXT NOT NULL REFERENCES goals(id),
+          before_value INTEGER NOT NULL CHECK (before_value BETWEEN 0 AND 1000000),
+          after_value INTEGER NOT NULL CHECK (after_value BETWEEN 0 AND 1000000 AND after_value != before_value),
+          date TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        ) STRICT;
+
+        CREATE INDEX goal_progress_events_by_date ON goal_progress_events (date, id);
+        CREATE INDEX goal_progress_events_by_goal ON goal_progress_events (goal_id);
+      `);
+    },
+  },
 ];
 
 export function applyMigrations(database: DatabaseSync): number {

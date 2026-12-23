@@ -1,4 +1,4 @@
-import { Gift, Warning } from "@phosphor-icons/react";
+import { CalendarBlank, Gift, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/contracts";
@@ -12,6 +12,7 @@ import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
 import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
 import { BackupPanel } from "../backup/BackupPanel";
+import { WeeklyReviewPanel } from "../weekly-review/WeeklyReviewPanel";
 import "./progress-design.css";
 
 type LoadingState = "loading" | "ready" | "error";
@@ -76,11 +77,16 @@ export function ProgressScreen({
     <section aria-labelledby="progress-heading" className="progress-view">
       <header className="progress-page-heading">
         <h1 id="progress-heading">成长档案</h1>
+        <a className="text-button weekly-review-jump" href="#weekly-review">
+          <CalendarBlank aria-hidden="true" size={16} />
+          周复盘
+        </a>
       </header>
       <div className="progress-character-sheet">
         <AvatarProfile pose={avatarPose} />
         <StatsPanel />
       </div>
+      <WeeklyReviewPanel />
       <BackupPanel />
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}

@@ -37,6 +37,7 @@ export interface LocalBackupDocument {
     statLedger: unknown[];
     chapters: unknown[];
     goals: unknown[];
+    goalProgressEvents: unknown[];
     dailyReviews: unknown[];
     dailyReminder: unknown;
     onboardingProfile: unknown;
@@ -81,6 +82,7 @@ export class LocalBackupService {
         statLedger: this.database.prepare("SELECT * FROM stat_ledger ORDER BY created_at ASC").all() as unknown[],
         chapters: this.database.prepare("SELECT * FROM chapters ORDER BY created_at ASC").all() as unknown[],
         goals: this.database.prepare("SELECT * FROM goals ORDER BY created_at ASC").all() as unknown[],
+        goalProgressEvents: this.database.prepare("SELECT * FROM goal_progress_events ORDER BY id").all() as unknown[],
         dailyReviews: this.database.prepare("SELECT * FROM daily_reviews ORDER BY date ASC").all() as unknown[],
         dailyReminder: this.database.prepare("SELECT enabled, time, updated_at FROM daily_reminder_settings WHERE id = 1").get() as unknown,
         onboardingProfile: this.database.prepare("SELECT * FROM onboarding_profile WHERE id = 1").get() as unknown,

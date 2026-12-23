@@ -22,6 +22,8 @@ flowchart LR
     Confirm --> Snapshot["先保存当前备份"]
     Snapshot --> Restore["替换本机存档"]
     Web --> Recovery["GET /system/backup/recovery/:filename"]
+    Week["周复盘装配"] --> Day["当前逻辑日"]
+    Day --> Stats["GET /stats/weekly-review"]
 ```
 
 ## 能力边界
@@ -36,6 +38,7 @@ flowchart LR
 - 提供备份预览、明确确认后的恢复，以及本机安全副本下载。
 - 装配本机每日提醒的 HTTP 模块，不承担提醒规则本身。
 - 装配首次问卷与本机人生资料的 HTTP 模块，不替用户创建章节或目标。
+- 将同一逻辑日边界提供给任务接续、目标进度和周复盘。
 
 ### 非目标
 
@@ -77,3 +80,4 @@ flowchart LR
 | 2026-08-14 | 装配本机每日提醒 API 模块 | `pnpm check` |
 | 2026-08-14 | 装配首次问卷与人生状态 API 模块 | `pnpm check` |
 | 2026-12-23 | 增加本机备份预览、恢复与安全副本下载 | `pnpm check` |
+| 2026-12-23 | 装配目标进度与周复盘的逻辑日读写 | `pnpm check` |

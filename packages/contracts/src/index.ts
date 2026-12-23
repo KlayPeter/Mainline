@@ -290,8 +290,10 @@ export const GoalSchema = Type.Object(
     targetValue: Type.Integer({ minimum: 1, maximum: 1_000_000 }),
     currentValue: Type.Integer({ minimum: 0, maximum: 1_000_000 }),
     linkedTaskCount: Type.Integer({ minimum: 0 }),
+    metricLocked: Type.Boolean(),
     targetDate: Type.Union([DateOnlySchema, Type.Null()]),
     status: GoalStatusSchema,
+    archivedAt: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
     createdAt: Type.String({ minLength: 1 }),
     updatedAt: Type.String({ minLength: 1 }),
   },
@@ -346,6 +348,19 @@ export const GoalProgressInputSchema = Type.Object(
   {
     currentValue: Type.Integer({ minimum: 0, maximum: 1_000_000 }),
   },
+  { additionalProperties: false },
+);
+
+export const GoalEditInputSchema = Type.Object(
+  {
+    ...GoalCreateInputSchema.properties,
+    targetDate: Type.Union([DateOnlySchema, Type.Null()]),
+  },
+  { additionalProperties: false },
+);
+
+export const GoalArchiveInputSchema = Type.Object(
+  { archived: Type.Boolean() },
   { additionalProperties: false },
 );
 
@@ -447,6 +462,7 @@ export const BackupDocumentSchema = Type.Object({
     statLedger: Type.Optional(BackupRowsSchema),
     chapters: BackupRowsSchema,
     goals: BackupRowsSchema,
+    goalProgressEvents: Type.Optional(BackupRowsSchema),
     dailyReviews: BackupRowsSchema,
     dailyReminder: Type.Optional(BackupRowSchema),
     onboardingProfile: Type.Optional(BackupRowSchema),
@@ -707,6 +723,31 @@ export const StatsSnapshotSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const WeeklyReviewSchema = Type.Object(
+  {
+    weekStart: DateOnlySchema,
+    weekEnd: DateOnlySchema,
+    completedMainTasks: Type.Integer({ minimum: 0 }),
+    mainTasks: Type.Array(Type.Object({
+      id: TaskSchema.properties.id,
+      title: TaskTitleSchema,
+      scheduledDate: DateOnlySchema,
+      status: TaskStatusSchema,
+      completedAt: TaskSchema.properties.completedAt,
+      completedDate: Type.Union([DateOnlySchema, Type.Null()]),
+    }, { additionalProperties: false })),
+    goalProgress: Type.Array(Type.Object({
+      goalId: GoalSchema.properties.id,
+      title: GoalSchema.properties.title,
+      metric: GoalSchema.properties.metric,
+      startValue: GoalProgressInputSchema.properties.currentValue,
+      endValue: GoalProgressInputSchema.properties.currentValue,
+      delta: Type.Integer({ minimum: -1_000_000, maximum: 1_000_000 }),
+    }, { additionalProperties: false })),
+  },
+  { additionalProperties: false },
+);
+
 export const ApiProblemSchema = Type.Object(
   {
     code: Type.String({ minLength: 1 }),
@@ -836,6 +877,8 @@ export type GoalMapResponse = Static<typeof GoalMapResponseSchema>;
 export type ChapterCreateInput = Static<typeof ChapterCreateInputSchema>;
 export type GoalCreateInput = Static<typeof GoalCreateInputSchema>;
 export type GoalProgressInput = Static<typeof GoalProgressInputSchema>;
+export type GoalEditInput = Static<typeof GoalEditInputSchema>;
+export type GoalArchiveInput = Static<typeof GoalArchiveInputSchema>;
 export type DailyReview = Static<typeof DailyReviewSchema>;
 export type DailyReviewInput = Static<typeof DailyReviewInputSchema>;
 export type ReviewListResponse = Static<typeof ReviewListResponseSchema>;
@@ -865,6 +908,7 @@ export type DayMode = Static<typeof DayModeSchema>;
 export type DayState = Static<typeof DayStateSchema>;
 export type DayCloseInput = Static<typeof DayCloseInputSchema>;
 export type StatsSnapshot = Static<typeof StatsSnapshotSchema>;
+export type WeeklyReview = Static<typeof WeeklyReviewSchema>;
 export type ApiProblem = Static<typeof ApiProblemSchema>;
 export type AiProposalStatus = Static<typeof AiProposalStatusSchema>;
 export type AiTaskPlanRequest = Static<typeof AiTaskPlanRequestSchema>;
@@ -932,6 +976,10 @@ export function isDayState(value: unknown): value is DayState {
 
 export function isStatsSnapshot(value: unknown): value is StatsSnapshot {
   return Value.Check(StatsSnapshotSchema, value);
+}
+
+export function isWeeklyReview(value: unknown): value is WeeklyReview {
+  return Value.Check(WeeklyReviewSchema, value);
 }
 
 export function isGoalMapResponse(value: unknown): value is GoalMapResponse {

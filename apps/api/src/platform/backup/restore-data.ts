@@ -30,6 +30,7 @@ type DataRow = Record<string, string | number | null>;
 const tables = {
   chapters: "chapters",
   goals: "goals",
+  goalProgressEvents: "goal_progress_events",
   dailyTaskTemplates: "daily_task_templates",
   days: "days",
   tasks: "tasks",
@@ -161,6 +162,7 @@ function checkDomainRows(data: BackupRows): void {
           : key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
         const value = row[sqlName];
         if (key === "linkedTaskCount") return [key, 0];
+        if (key === "metricLocked") return [key, false];
         if (key === "completed") return [key, row.onboarding_completed_at !== null];
         return [key, "type" in property && property.type === "boolean" ? value === 1 : value];
       }));

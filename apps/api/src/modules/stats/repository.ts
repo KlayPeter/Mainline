@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 
-import type { StatsSnapshot } from "@mainline/contracts";
+import type { StatsSnapshot, WeeklyReview } from "@mainline/contracts";
+
+import { getLocalDateFromIso, localDateTimeIso } from "../daily/time.js";
 
 export type StatName =
   | "mood"
@@ -39,6 +41,44 @@ function clampMood(input: number): number {
 
 export class StatsRepository {
   constructor(private readonly database: DatabaseSync) {}
+
+  getWeeklyMainTasks(weekStart: string, weekEnd: string): WeeklyReview["mainTasks"] {
+    const rows = this.database.prepare(`
+      SELECT id, title, scheduled_date AS scheduledDate, status, completed_at AS completedAt
+      FROM tasks
+      WHERE lane = 'main' AND kind != 'daily'
+        AND (
+          scheduled_date BETWEEN ? AND ?
+          OR (status = 'completed' AND julianday(completed_at) >= julianday(?) AND julianday(completed_at) < julianday(?))
+        )
+      ORDER BY scheduled_date DESC, created_at DESC, id
+    `).all(weekStart, weekEnd, localDateTimeIso(weekStart), localDateTimeIso(weekEnd, 1)) as
+      Omit<WeeklyReview["mainTasks"][number], "completedDate">[];
+
+    return rows.map((task) => ({
+      ...task,
+      completedDate: task.completedAt ? getLocalDateFromIso(task.completedAt) : null,
+    }));
+  }
+
+  getWeeklyGoalProgress(weekStart: string, weekEnd: string): WeeklyReview["goalProgress"] {
+    return this.database.prepare(`
+      WITH event_bounds AS (
+        SELECT goal_id, MIN(id) AS first_id, MAX(id) AS last_id
+        FROM goal_progress_events
+        WHERE date BETWEEN ? AND ?
+        GROUP BY goal_id
+      )
+      SELECT goal.id AS goalId, goal.title, goal.metric,
+        first_event.before_value AS startValue, last_event.after_value AS endValue,
+        last_event.after_value - first_event.before_value AS delta
+      FROM event_bounds
+      JOIN goals AS goal ON goal.id = event_bounds.goal_id
+      JOIN goal_progress_events AS first_event ON first_event.id = event_bounds.first_id
+      JOIN goal_progress_events AS last_event ON last_event.id = event_bounds.last_id
+      ORDER BY event_bounds.last_id DESC
+    `).all(weekStart, weekEnd) as WeeklyReview["goalProgress"];
+  }
 
   grant(
     sourceType: string,

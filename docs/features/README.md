@@ -21,7 +21,7 @@ flowchart LR
 | `local-persistence` | SQLite 本地存储、迁移与存储状态 | active | `apps/api/src/platform/database/FEATURE.md` |
 | `task-management` | Today、任务录入、任务生命周期与数据库规则 | active | `apps/api/src/modules/tasks/FEATURE.md` |
 | `daily-loop` | 日常模板、逻辑日、睡前结算与撤销 | active | `apps/api/src/modules/daily/FEATURE.md` |
-| `stats-ledger` | 心情/健康/技术/知识/经验/积分账本与快照 | active | `apps/api/src/modules/stats/FEATURE.md` |
+| `stats-ledger` | 属性账本、快照与主线/目标周复盘 | active | `apps/api/src/modules/stats/FEATURE.md` |
 | `chapters-and-goals` | 多领域章节、目标与用户手动进度 | active | `apps/api/src/modules/goals/FEATURE.md` |
 | `reviews-and-memory` | 每日复盘与用户选择的本地长期记忆 | active | `apps/api/src/modules/reviews/FEATURE.md` |
 | `ai-proposals` | DeepSeek 规划提案、确认与现实中断建议 | active | `apps/api/src/modules/ai-proposals/FEATURE.md` |
@@ -42,7 +42,7 @@ flowchart LR
 | `apps/web/src/features/backup/**` | `local-persistence` |
 | `apps/api/src/modules/tasks/**` | `task-management` |
 | `apps/api/src/modules/daily/**`、`apps/web/src/features/daily/**` | `daily-loop` |
-| `apps/api/src/modules/stats/**`、`apps/web/src/features/stats/**` | `stats-ledger` |
+| `apps/api/src/modules/stats/**`、`apps/web/src/features/stats/**`、`apps/web/src/features/weekly-review/**` | `stats-ledger` |
 | `apps/api/src/platform/evidence/**` | `task-management` |
 | `apps/api/src/modules/goals/**` | `chapters-and-goals` |
 | `apps/api/src/modules/reviews/**` | `reviews-and-memory` |
