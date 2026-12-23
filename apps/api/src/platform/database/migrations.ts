@@ -408,6 +408,16 @@ const migrations: readonly Migration[] = [
       `);
     },
   },
+  {
+    id: "20261223_016_avatar_outfit",
+    apply(database) {
+      database.exec(`
+        ALTER TABLE onboarding_profile
+        ADD COLUMN avatar_outfit TEXT NOT NULL DEFAULT 'black'
+          CHECK (avatar_outfit IN ('black', 'orange'));
+      `);
+    },
+  },
 ];
 
 export function applyMigrations(database: DatabaseSync): number {

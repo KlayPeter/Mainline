@@ -52,4 +52,36 @@ describe("onboarding routes", () => {
       message: "预计结束日期不能早于开始日期。",
     });
   });
+
+  it("persists a validated outfit without changing onboarding answers or completion", async () => {
+    const app = createApp({ databasePath: ":memory:" });
+    apps.push(app);
+
+    const initial = await app.inject({ method: "GET", url: "/onboarding/profile" });
+    expect(initial.json()).toMatchObject({ avatarOutfit: "black", completed: false });
+
+    const changed = await app.inject({
+      method: "PATCH",
+      url: "/onboarding/avatar-outfit",
+      payload: { outfit: "orange" },
+    });
+    expect(changed.statusCode).toBe(200);
+    expect(changed.json()).toMatchObject({ avatarOutfit: "orange", completed: false });
+
+    const saved = await app.inject({ method: "PUT", url: "/onboarding/profile", payload: profileInput });
+    expect(saved.json()).toMatchObject({ avatarOutfit: "orange", completed: true });
+
+    const invalid = await app.inject({
+      method: "PATCH",
+      url: "/onboarding/avatar-outfit",
+      payload: { outfit: "custom" },
+    });
+    expect(invalid.statusCode).toBe(400);
+
+    const loaded = await app.inject({ method: "GET", url: "/onboarding/profile" });
+    expect(loaded.json()).toMatchObject({ avatarOutfit: "orange", lifeStateTitle: profileInput.lifeStateTitle });
+
+    const backup = await app.inject({ method: "GET", url: "/system/backup" });
+    expect(backup.json()).toMatchObject({ data: { onboardingProfile: { avatar_outfit: "orange" } } });
+  });
 });

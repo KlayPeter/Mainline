@@ -17,9 +17,13 @@ flowchart LR
     User --> Form["三段式问卷 / 我的 · 补上你的现在"]
     Form --> Api["GET / PUT /onboarding/profile"]
     Api --> Service["OnboardingService"]
+    User --> Outfit["我的 · 角色换装"]
+    Outfit --> OutfitApi["PATCH /onboarding/avatar-outfit"]
+    OutfitApi --> Service
     Service --> SQLite[("onboarding_profile")]
     SQLite --> Header["用户自己的阶段名称"]
     SQLite --> My["我的 · 调整为完成或补填"]
+    SQLite --> Avatar["已保存的角色服装"]
 ```
 
 ## 能力边界
@@ -30,6 +34,7 @@ flowchart LR
 - 问卷不是进入门槛：资料未完成时也直接进入 Today，之后从“我的”页补填。
 - 全部问题可跳过；空标题会以“当前阶段”保存，避免用一个必填项阻塞用户。
 - 完成后把用户自己的阶段名称展示在应用顶部，并允许在“我的”页重新编辑。
+- 在同一份本机资料中保存角色服装。角色呈现见 `apps/web/src/features/avatar/FEATURE.md`。
 - 保存内容与完整本机备份一同存在 SQLite，不上传、不分享。
 
 ### 非目标
@@ -45,12 +50,13 @@ flowchart LR
 3. 表单从“现在、现实限制、想要的支持”三个低密度页面展开，用户能返回修改且不会因资料异步读入丢失正在输入的文字。
 4. 资料读取失败或尚未完成时，应用仍保留可用的本地任务界面，不把网络/本机服务波动或未填写资料误判为进入门槛。
 5. 顶部和“我的”页只展示用户保存的事实，不使用演示阶段文案替代；未完成时“我的”页提供“开始填写”入口。
+6. 角色服装由 `PATCH /onboarding/avatar-outfit` 单独保存，支持 `black` 和 `orange`，已有存档默认 `black`。换装保留问卷答案与完成状态，填写问卷保留当前服装。
 
 ## 代码地图
 
 - `apps/api/src/modules/onboarding/routes.ts`：读取和保存资料的 TypeBox HTTP 边界。
 - `apps/api/src/modules/onboarding/service.ts`：日期、范围和默认阶段名规则。
-- `apps/api/src/modules/onboarding/repository.ts`：唯一资料行的 SQLite 读写。
+- `apps/api/src/modules/onboarding/repository.ts`：唯一资料行与服装偏好的 SQLite 读写。
 - `apps/web/src/features/onboarding/OnboardingContext.tsx`：跨页资料读取和保存状态。
 - `apps/web/src/features/onboarding/OnboardingScreen.tsx`：三段式首次问卷与资料编辑界面。
 - `apps/web/src/features/onboarding/ProfilePanel.tsx`：我的页面中的人生状态摘要。
@@ -59,7 +65,7 @@ flowchart LR
 
 ## 主要测试
 
-- `apps/api/src/modules/onboarding/routes.test.ts`：默认未完成、保存完成与日期范围校验。
+- `apps/api/src/modules/onboarding/routes.test.ts`：默认未完成、保存完成、日期范围校验，以及角色服装的校验、持久化和备份。
 - `apps/web/src/features/onboarding/OnboardingScreen.test.tsx`：用户可跳过内容、分步继续并保存自己的阶段名称。
 
 ## 变更记录
@@ -68,3 +74,4 @@ flowchart LR
 | --- | --- | --- |
 | 2026-08-14 | 新增本机三段式首次问卷、可编辑人生状态和个人资料备份 | `pnpm check` |
 | 2026-12-06 | 问卷改为非阻塞：未完成也直接进入 Today，从“我的”页补填 | `pnpm check` |
+| 2026-12-23 | 新增独立换装接口，服装随本机资料保存 | `pnpm check` |

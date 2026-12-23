@@ -9,6 +9,7 @@ import {
 import { useEffect, useState, type ComponentType } from "react";
 
 import { fetchLocalHealth } from "./api";
+import type { AvatarPose } from "../features/avatar/Avatar";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import {
   OnboardingProvider,
@@ -54,6 +55,7 @@ function MainlineApp() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
+  const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -122,14 +124,19 @@ function MainlineApp() {
           <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
         ) : isToday ? (
           <>
-            <TodayScreen isComposerOpen={isComposerOpen} onComposerOpenChange={setIsComposerOpen} />
+            <TodayScreen
+              avatarOutfit={profile?.avatarOutfit ?? "black"}
+              isComposerOpen={isComposerOpen}
+              onAvatarPoseChange={setAvatarPose}
+              onComposerOpenChange={setIsComposerOpen}
+            />
             <div aria-live="polite" className={`connection connection--${connectionState}`}>
               <span aria-hidden="true" className="connection-dot" />
               {connectionLabel(connectionState)}
             </div>
           </>
         ) : activePage === "me" ? (
-          <ProgressScreen onProfileEdit={() => setIsProfileEditorOpen(true)} />
+          <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
         ) : (
           <GoalsScreen />
         )}

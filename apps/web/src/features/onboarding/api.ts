@@ -1,5 +1,6 @@
 import {
   isOnboardingProfile,
+  type AvatarOutfit,
   type OnboardingProfile,
   type OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
@@ -39,6 +40,16 @@ export function updateOnboardingProfile(
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),
+    }),
+  );
+}
+
+export function updateAvatarOutfit(outfit: AvatarOutfit): Promise<OnboardingProfile> {
+  return readProfile(
+    fetch("/api/onboarding/avatar-outfit", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ outfit }),
     }),
   );
 }

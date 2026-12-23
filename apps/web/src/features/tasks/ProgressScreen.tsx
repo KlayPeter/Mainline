@@ -10,10 +10,17 @@ import { StatsPanel } from "../stats/StatsPanel";
 import { ReminderPanel } from "../reminders/ReminderPanel";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
+import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
 
 type LoadingState = "loading" | "ready" | "error";
 
-export function ProgressScreen({ onProfileEdit }: { onProfileEdit?: () => void }) {
+export function ProgressScreen({
+  avatarPose,
+  onProfileEdit,
+}: {
+  avatarPose: AvatarPose;
+  onProfileEdit?: () => void;
+}) {
   const [progress, setProgress] = useState<ProgressSnapshot | null>(null);
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
   const [message, setMessage] = useState<string | null>(null);
@@ -68,6 +75,7 @@ export function ProgressScreen({ onProfileEdit }: { onProfileEdit?: () => void }
       <p className="section-kicker">我的</p>
       <h1 id="progress-heading">你的成长</h1>
       <p className="lede">经验来自已经确认完成的事；奖励和承诺由你自己领取与兑现。</p>
+      <AvatarProfile pose={avatarPose} />
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}
       {loadingState === "loading" ? <p className="task-state">正在读取你的存档…</p> : null}

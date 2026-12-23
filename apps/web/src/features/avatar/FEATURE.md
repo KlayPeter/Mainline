@@ -1,0 +1,55 @@
+---
+feature_id: pixel-avatar
+name: 像素角色与换装
+status: active
+last_reviewed: 2026-12-23
+---
+
+# 像素角色与换装
+
+“今天”显示随行动变化的像素小人，“我的”显示同一个小人并提供两套穿搭。角色素材是为 Mainline 根据用户提供的照片生成的像素插画。
+
+## 实现流程图
+
+```mermaid
+flowchart LR
+    Profile["本机资料"] --> Outfit["黑色夹克 / 橙色卫衣"]
+    Wardrobe["我的 · 换装"] --> Save["PATCH /api/onboarding/avatar-outfit"]
+    Save --> Profile
+    Outfit --> Avatar["像素小人"]
+    Day["逻辑日状态"] --> Pose["待机 / 专注 / 完成 / 休息"]
+    Tasks["逻辑日任务状态"] --> Pose
+    Pose --> Avatar
+    Complete["任务完成"] --> Experience["任务经验 · 成长存档"]
+    Complete --> Tasks
+    Close["睡前结算"] --> Day
+    NewDay["下一逻辑日"] --> Day
+```
+
+## 核心规则
+
+1. 穿搭保存到本机资料。首次进入默认为黑色夹克，服务端确认后更新两页展示。切换服装与问卷完成状态独立。
+2. 当前逻辑日已结算时角色进入休息。未结算时，按进行中、暂停或中断、已完成、待机的顺序读取任务事实。重新打开应用时重新读取当前日状态。
+3. 浏览其他日期时沿用今天页的日常完成数，角色仍代表当前逻辑日。应用壳在页面切换期间保留最近读取到的角色姿态。
+4. 任务完成仍由任务域授予经验，角色姿态用于展示。当前姿态只加载一张小尺寸 PNG，完成时的短动画遵循系统的减弱动态效果偏好。
+
+## 代码地图
+
+- `Avatar.tsx`、`avatar.css`：姿态映射、角色展示和换装。
+- `apps/web/public/avatar/`：两套服装在四种姿态下的透明像素图。
+- `apps/web/src/features/tasks/TodayScreen.tsx`、`ProgressScreen.tsx`：今天和我的角色入口。
+- `apps/web/src/app/App.tsx`：共享角色姿态和资料中的当前穿搭。
+- `apps/web/src/features/onboarding/OnboardingContext.tsx`、`api.ts`：读取并保存穿搭。
+- `apps/api/src/modules/onboarding/FEATURE.md`：穿搭持久化边界。
+
+## 主要测试
+
+- `apps/web/src/features/tasks/TodayScreen.test.tsx`：专注、暂停、恢复、完成、历史日期、睡前和次日姿态。
+- `apps/web/src/app/App.test.tsx`：选装、重进页面后读取已保存的穿搭。
+- `apps/api/src/modules/onboarding/routes.test.ts`：校验穿搭输入，保持问卷状态。
+
+## 变更记录
+
+| 日期 | 变更 | 验证 |
+| --- | --- | --- |
+| 2026-12-23 | 角色随任务状态变化，「我的」可切换两套服装 | `pnpm check` |

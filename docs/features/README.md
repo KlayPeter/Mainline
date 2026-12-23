@@ -27,6 +27,7 @@ flowchart LR
 | `ai-proposals` | DeepSeek 规划提案、确认与现实中断建议 | active | `apps/api/src/modules/ai-proposals/FEATURE.md` |
 | `daily-reminders` | 本机每日提醒设置与打开网页期间的浏览器通知 | active | `apps/api/src/modules/reminders/FEATURE.md` |
 | `initial-onboarding` | 首次问卷、可编辑人生状态与本机背景资料 | active | `apps/api/src/modules/onboarding/FEATURE.md` |
+| `pixel-avatar` | 随任务变化的像素角色与本机换装 | active | `apps/web/src/features/avatar/FEATURE.md` |
 | `shared-contracts` | Web 与 API 共用的领域契约 | active | `packages/contracts/FEATURE.md` |
 
 ## 代码路径映射
@@ -34,6 +35,7 @@ flowchart LR
 | 路径 | 必须同步的 Feature ID |
 | --- | --- |
 | `apps/web/src/app/**`、`apps/web/src/styles/**`、`apps/web/src/features/shell/**`、`apps/web/public/**` | `app-shell` |
+| `apps/web/src/features/avatar/**`、`apps/web/public/avatar/**` | `pixel-avatar` |
 | `apps/api/src/app.ts`、`apps/api/src/index.ts`、`apps/api/src/modules/system/**` | `local-runtime`、`local-persistence` |
 | `apps/api/src/platform/database/**` | `local-persistence` |
 | `apps/api/src/platform/backup/**` | `local-persistence` |

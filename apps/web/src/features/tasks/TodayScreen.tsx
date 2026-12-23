@@ -1,7 +1,7 @@
 import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { DayState, Task, TaskLane } from "@mainline/contracts";
+import type { AvatarOutfit, DayState, Task, TaskLane } from "@mainline/contracts";
 
 import {
   claimTaskReward,
@@ -20,6 +20,7 @@ import { DailySection } from "../daily/DailySection";
 import { DailyTemplateManager } from "../daily/DailyTemplateManager";
 import { SleepPanel } from "../daily/SleepPanel";
 import { InterruptionComposer } from "../ai-proposals/InterruptionComposer";
+import { Avatar, getAvatarPose, type AvatarPose } from "../avatar/Avatar";
 import { IncompleteComposer } from "./IncompleteComposer";
 import { ResultComposer } from "./ResultComposer";
 import { TaskComposer } from "./TaskComposer";
@@ -33,7 +34,9 @@ import {
 } from "./task-presentation";
 
 interface TodayScreenProps {
+  avatarOutfit: AvatarOutfit;
   isComposerOpen: boolean;
+  onAvatarPoseChange(pose: AvatarPose): void;
   onComposerOpenChange(isOpen: boolean): void;
 }
 
@@ -219,7 +222,7 @@ function TaskCard({
   );
 }
 
-export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScreenProps) {
+export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, onComposerOpenChange }: TodayScreenProps) {
   const [selectedDate, setSelectedDate] = useState(getTodayDate);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [dayState, setDayState] = useState<DayState | null>(null);
@@ -329,14 +332,24 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
   }, [dayState, isDayReady, loadTasks, selectedDate]);
 
   const dailyTasks = tasks.filter((task) => task.kind === "daily");
-  const mainTask = tasks.find((task) => task.lane === "main" && task.kind !== "daily");
-  const otherTasks = tasks.filter((task) => task.kind !== "daily" && task.lane !== "main");
+  const mainTasks = tasks.filter((task) => task.lane === "main" && task.kind !== "daily");
+  const mainTask = mainTasks.find((task) => task.status !== "completed" && task.status !== "incomplete")
+    ?? mainTasks[mainTasks.length - 1];
+  const otherTasks = tasks.filter((task) => task.kind !== "daily" && task.id !== mainTask?.id);
+  const isActiveDay = dayState?.date === selectedDate;
+  const avatarPose = getAvatarPose(tasks.filter((task) => task.scheduledDate === selectedDate), isActiveDay && dayState.closed);
   const dailyCompleted = dailyTasks.filter((task) => task.status === "completed").length;
   const dailyTotal = dailyTasks.length;
   const dailyPercent = dailyTotal === 0 ? 0 : Math.round((dailyCompleted / dailyTotal) * 100);
   const requiredPending = dailyTasks.filter(
     (task) => task.dailyRequired && task.status !== "completed",
   ).length;
+
+  useEffect(() => {
+    if (isActiveDay && loadingState === "ready") {
+      onAvatarPoseChange(avatarPose);
+    }
+  }, [avatarPose, isActiveDay, loadingState, onAvatarPoseChange]);
 
   async function refreshDay() {
     const scrollY = window.scrollY;
@@ -447,15 +460,19 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
             <span style={{ width: `${dailyPercent}%` }} />
           </div>
         </div>
-        <div
-          aria-label={`日常完成 ${dailyCompleted} / ${dailyTotal}`}
-          className="today-score"
-          role="img"
-        >
-          <strong>{dailyCompleted}</strong>
-          <span>/{dailyTotal}</span>
-          <small>日常</small>
-        </div>
+        {isActiveDay ? (
+          <Avatar outfit={avatarOutfit} pose={avatarPose} />
+        ) : (
+          <div
+            aria-label={`日常完成 ${dailyCompleted} / ${dailyTotal}`}
+            className="today-score"
+            role="img"
+          >
+            <strong>{dailyCompleted}</strong>
+            <span>/{dailyTotal}</span>
+            <small>日常</small>
+          </div>
+        )}
       </div>
 
       <div className="today-toolbar">
@@ -524,7 +541,7 @@ export function TodayScreen({ isComposerOpen, onComposerOpenChange }: TodayScree
 
           <DailySection
             dayState={dayState}
-            isActiveDay={dayState?.date === selectedDate}
+            isActiveDay={isActiveDay}
             isBusy={actionTaskId !== null}
             onComplete={(task) => void handleCompleteDaily(task)}
             onOpenSleep={() => setIsSleepOpen(true)}

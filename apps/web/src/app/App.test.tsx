@@ -5,6 +5,7 @@ import { App } from "./App";
 
 const incompleteProfile = {
   completed: false,
+  avatarOutfit: "black",
   lifeStateTitle: "",
   lifeStateDescription: "",
   lifeStateStartedOn: null,
@@ -64,13 +65,19 @@ describe("App shell", () => {
   });
 
   it("enters Today directly while onboarding is still incomplete", async () => {
+    let profile = incompleteProfile;
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         const json = (body: unknown) => new Response(JSON.stringify(body));
 
-        if (url.includes("/onboarding/profile")) return json(incompleteProfile);
+        if (url.includes("/onboarding/profile")) return json(profile);
+        if (url.includes("/onboarding/avatar-outfit") && init?.method === "PATCH") {
+          const { outfit } = JSON.parse(String(init.body)) as { outfit: string };
+          profile = { ...profile, avatarOutfit: outfit };
+          return json(profile);
+        }
         if (url.includes("/health")) return json({ status: "ok", service: "mainline-api" });
         if (url.includes("/reminders/daily")) {
           return json({ enabled: false, time: "20:00", updatedAt: "2026-08-14T08:00:00.000Z" });
@@ -88,7 +95,7 @@ describe("App shell", () => {
       }),
     );
 
-    render(<App />);
+    const app = render(<App />);
 
     expect(await screen.findByRole("heading", { name: "今天，只留一条主线。" })).toBeVisible();
     expect(screen.queryByText("先认识你所在的阶段。")).not.toBeInTheDocument();
@@ -97,5 +104,15 @@ describe("App shell", () => {
 
     expect(await screen.findByRole("heading", { name: "补上你的现在" })).toBeVisible();
     expect(screen.getByRole("button", { name: /开始填写/ })).toBeVisible();
+
+    expect(screen.getByRole("button", { name: "黑色夹克", pressed: true })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "橙色卫衣" }));
+    expect(await screen.findByRole("button", { name: "橙色卫衣", pressed: true })).toBeVisible();
+    expect(profile.completed).toBe(false);
+
+    app.unmount();
+    const restartedApp = render(<App />);
+    await screen.findByText("待机");
+    expect(restartedApp.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/orange-idle.png");
   });
 });

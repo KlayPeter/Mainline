@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { DayState, Task } from "@mainline/contracts";
 import { TodayScreen } from "./TodayScreen";
 
 const plannedTask = {
@@ -45,7 +46,7 @@ const plannedTask = {
 const dayState = {
   date: "2026-08-14",
   closed: false,
-  closeDueAt: "2026-08-14T16:00:00.000Z",
+  closeDueAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   extensionCount: 0,
   mode: null,
   leaveReason: null,
@@ -64,48 +65,104 @@ describe("TodayScreen", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows a main task and refreshes it after ordinary completion", async () => {
-    const completedTask = {
+  it("changes the avatar through focus, pause, completion and sleep", async () => {
+    const focusTask: Task = {
+      ...plannedTask,
+      status: "in_progress",
+      startedAt: "2026-08-14T08:00:00.000Z",
+      activeStartedAt: "2026-08-14T08:00:00.000Z",
+    };
+    const completedTask: Task = {
       ...plannedTask,
       status: "completed",
       experienceGranted: 10,
       completedAt: "2026-08-14T09:00:00.000Z",
-    } as const;
-    let isCompleted = false;
+    };
+    let task: Task = plannedTask;
+    let day: DayState = dayState;
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
 
       if (url.includes("/days/state")) {
-        return new Response(JSON.stringify(dayState));
+        return new Response(JSON.stringify(day));
       }
 
-      if (url.includes("/daily-tasks/")) {
-        throw new Error("unexpected daily completion");
+      if (url.endsWith("/close")) {
+        day = { ...day, closed: true, mode: "sleep" };
+        return new Response(JSON.stringify(day));
       }
 
       if (url.includes("/tasks") && url.includes("date=")) {
-        return new Response(JSON.stringify({ tasks: [isCompleted ? completedTask : plannedTask] }));
+        const tasks = task.status === "completed"
+          ? [task, { ...plannedTask, id: "task-2", title: "第二条主线" }]
+          : [task];
+        return new Response(JSON.stringify({ tasks: url.includes(plannedTask.scheduledDate) ? tasks : [] }));
       }
 
-      if (url.includes("/tasks/") && url.includes("/complete")) {
-        isCompleted = true;
-        return new Response(JSON.stringify(completedTask));
+      if (url.endsWith("/start") || url.endsWith("/resume")) {
+        task = focusTask;
+      } else if (url.endsWith("/pause")) {
+        task = { ...focusTask, status: "paused", activeStartedAt: null };
+      } else if (url.endsWith("/complete")) {
+        task = completedTask;
+      } else {
+        throw new Error(`unexpected fetch: ${url}`);
       }
 
-      throw new Error(`unexpected fetch: ${url}`);
+      return new Response(JSON.stringify(task));
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<TodayScreen isComposerOpen={false} onComposerOpenChange={vi.fn()} />);
+    const onAvatarPoseChange = vi.fn();
+    const page = (
+      <TodayScreen
+        avatarOutfit="black"
+        isComposerOpen={false}
+        onAvatarPoseChange={onAvatarPoseChange}
+        onComposerOpenChange={vi.fn()}
+      />
+    );
+    const current = render(page);
+    const avatarImage = () => current.container.querySelector(".player-avatar img");
 
     expect(await screen.findByRole("heading", { name: plannedTask.title })).toBeVisible();
-    expect(screen.getByText("今日主线")).toBeVisible();
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-idle.png");
+
+    fireEvent.click(screen.getByRole("button", { name: "开始专注" }));
+    await screen.findByText("专注中");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-focus.png");
+    fireEvent.click(screen.getByRole("button", { name: "暂停" }));
+    await screen.findByText("休息中");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
+    fireEvent.click(screen.getByRole("button", { name: "继续专注" }));
+    await screen.findByText("专注中");
 
     fireEvent.click(screen.getByRole("button", { name: "完成" }));
 
     expect(await screen.findByText(`已完成：${plannedTask.title}，获得 10 经验`)).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-complete.png");
     expect(screen.getByText("已完成 · +10 经验", { selector: ".task-card__completed span" })).toBeVisible();
+    const mainLane = screen.getByRole("region", { name: "今日主线" });
+    expect(within(mainLane).getByRole("heading", { name: "第二条主线" })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: /准备睡了/ }));
+    fireEvent.click(screen.getByRole("button", { name: "确认睡觉" }));
+    expect(await screen.findByText("今天已结算")).toBeVisible();
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
+    expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest");
+
+    fireEvent.click(screen.getByRole("button", { name: "查看前一天" }));
+    await screen.findByText("这一天没有日常记录。");
+    expect(avatarImage()).toBeNull();
+    expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest");
+
+    current.unmount();
+    day = { ...dayState, date: "2026-08-15" };
+    const nextDay = render(page);
+    await screen.findByText("待机");
+    await screen.findByText("还没有主线");
+    expect(nextDay.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/black-idle.png");
+    expect(onAvatarPoseChange).toHaveBeenLastCalledWith("idle");
   });
 });

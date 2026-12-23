@@ -148,6 +148,11 @@
   padding: 18px 18px 96px;
 }
 
+/* The sheets are fixed within the content stacking context. */
+.content:has(.composer-backdrop, .sleep-backdrop) {
+  z-index: 50;
+}
+
 h1 {
   max-width: 13em;
   margin: 10px 0 0;

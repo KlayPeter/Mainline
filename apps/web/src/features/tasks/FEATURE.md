@@ -19,6 +19,8 @@ flowchart LR
     Progress["我的进度"] --> Client
     Client --> Api["本地 /api/tasks"]
     Api --> Refresh["刷新 Today 事实列表"]
+    Refresh --> Avatar["当前逻辑日角色姿态"]
+    Progress --> Wardrobe["我的 · 像素角色与换装"]
 ```
 
 ## 核心规则
@@ -28,6 +30,7 @@ flowchart LR
 3. 同日主线冲突要保留服务端原始中文提示，不能在前端静默替换为其他分类。
 4. 中文表单控制项必须有可见标签，提交过程不得重复提交。
 5. 完成、领取奖励、确认未完成和兑现承诺都必须有显式操作；关闭面板不形成任何任务事实。
+6. 今日主线优先展示未结算的主线任务；同日已结算的主线在其他安排中保留。
 
 ## 代码地图
 
@@ -39,6 +42,7 @@ flowchart LR
 - `ProgressScreen.tsx` 同时挂载 `reviews-and-memory` 的复盘入口；复盘事实仍归属该功能。
 - `ProgressScreen.tsx` 同时挂载 `daily-reminders` 的提醒入口；提醒设置事实仍归属该功能。
 - `ProgressScreen.tsx` 同时挂载 `initial-onboarding` 的个人资料摘要；资料事实仍归属该功能。
+- `TodayScreen.tsx`、`ProgressScreen.tsx` 挂载 `pixel-avatar`。角色姿态读取当前逻辑日的任务与结算状态。
 - `api.ts`：任务请求与响应校验。
 - `task-presentation.ts`：任务枚举对应的中文呈现。
 
@@ -51,3 +55,4 @@ flowchart LR
 | 2026-08-14 | 在“我的”页挂载本机每日提醒入口 | `pnpm check` |
 | 2026-08-14 | 在“我的”页挂载当前人生状态摘要与编辑入口 | `pnpm check` |
 | 2026-12-06 | Today 挂载日常清单与睡前面板；“我的”挂载属性状态卡 | `pnpm check` |
+| 2026-12-23 | 展示当前行动的角色姿态，避免已完成主线挡住当天的新主线 | `pnpm check` |

@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import type {
+  AvatarOutfit,
   OnboardingProfile,
   OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
 
-import { fetchOnboardingProfile, updateOnboardingProfile } from "./api";
+import { fetchOnboardingProfile, updateAvatarOutfit, updateOnboardingProfile } from "./api";
 
 type OnboardingLoadState = "loading" | "ready" | "error";
 
@@ -13,6 +14,7 @@ interface OnboardingContextValue {
   profile: OnboardingProfile | null;
   loadState: OnboardingLoadState;
   saveProfile(input: OnboardingProfileUpdateInput): Promise<OnboardingProfile>;
+  saveAvatarOutfit(outfit: AvatarOutfit): Promise<void>;
 }
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
@@ -47,8 +49,13 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     return saved;
   }
 
+  async function saveAvatarOutfit(outfit: AvatarOutfit): Promise<void> {
+    setProfile(await updateAvatarOutfit(outfit));
+    setLoadState("ready");
+  }
+
   return (
-    <OnboardingContext.Provider value={{ profile, loadState, saveProfile }}>
+    <OnboardingContext.Provider value={{ profile, loadState, saveProfile, saveAvatarOutfit }}>
       {children}
     </OnboardingContext.Provider>
   );

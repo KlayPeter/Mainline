@@ -1,4 +1,5 @@
 import type {
+  AvatarOutfit,
   OnboardingProfile,
   OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
@@ -27,6 +28,10 @@ export class OnboardingService {
 
   get(): OnboardingProfile {
     return this.repository.get();
+  }
+
+  saveAvatarOutfit(outfit: AvatarOutfit): OnboardingProfile {
+    return this.repository.saveAvatarOutfit(outfit, new Date().toISOString());
   }
 
   save(input: OnboardingProfileUpdateInput): OnboardingProfile {

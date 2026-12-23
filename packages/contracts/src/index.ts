@@ -438,6 +438,13 @@ export const DailyReminderUpdateInputSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const AvatarOutfitSchema = Type.Union([Type.Literal("black"), Type.Literal("orange")]);
+
+export const AvatarOutfitUpdateInputSchema = Type.Object(
+  { outfit: AvatarOutfitSchema },
+  { additionalProperties: false },
+);
+
 export const OnboardingProfileSchema = Type.Object(
   {
     completed: Type.Boolean(),
@@ -451,6 +458,7 @@ export const OnboardingProfileSchema = Type.Object(
     rewardPreferences: OnboardingNotesSchema,
     penaltyPreferences: OnboardingNotesSchema,
     capabilityFocus: OnboardingNotesSchema,
+    avatarOutfit: AvatarOutfitSchema,
     completedAt: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
     updatedAt: Type.String({ minLength: 1 }),
   },
@@ -763,6 +771,8 @@ export type TaskEvidenceListResponse = Static<typeof TaskEvidenceListResponseSch
 export type TaskEvidenceMimeType = Static<typeof TaskEvidenceMimeTypeSchema>;
 export type DailyReminder = Static<typeof DailyReminderSchema>;
 export type DailyReminderUpdateInput = Static<typeof DailyReminderUpdateInputSchema>;
+export type AvatarOutfit = Static<typeof AvatarOutfitSchema>;
+export type AvatarOutfitUpdateInput = Static<typeof AvatarOutfitUpdateInputSchema>;
 export type OnboardingProfile = Static<typeof OnboardingProfileSchema>;
 export type OnboardingProfileUpdateInput = Static<typeof OnboardingProfileUpdateInputSchema>;
 export type ProgressReward = Static<typeof ProgressRewardSchema>;

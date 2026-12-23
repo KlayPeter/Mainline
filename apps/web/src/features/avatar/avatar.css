@@ -1,0 +1,129 @@
+.player-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.player-avatar img {
+  display: block;
+  width: 64px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.player-avatar figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.player-avatar figcaption::before {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  content: "";
+}
+
+.player-avatar:is([data-pose="focus"], [data-pose="complete"]) figcaption {
+  color: var(--text);
+}
+
+.player-avatar:is([data-pose="focus"], [data-pose="complete"]) figcaption::before {
+  background: var(--signal);
+}
+
+.avatar-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 4vw, 28px);
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.avatar-profile__portrait {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 6px 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--signal-soft);
+}
+
+.avatar-profile__portrait .player-avatar img {
+  width: min(128px, 100%);
+}
+
+.avatar-profile__controls h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.1rem, 2.7vw, 1.4rem);
+}
+
+.avatar-wardrobe {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avatar-wardrobe legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.avatar-wardrobe button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--surface-raised);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.avatar-wardrobe button[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.avatar-wardrobe button[aria-disabled="true"] {
+  cursor: wait;
+}
+
+.avatar-profile__feedback {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.avatar-profile__feedback:not(:empty) {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-avatar[data-pose="complete"] img {
+    animation: avatar-celebrate 250ms ease-out;
+  }
+
+  @keyframes avatar-celebrate {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}

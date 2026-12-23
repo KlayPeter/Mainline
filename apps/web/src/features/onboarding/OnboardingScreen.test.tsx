@@ -6,6 +6,7 @@ import { OnboardingScreen } from "./OnboardingScreen";
 
 const incompleteProfile = {
   completed: false,
+  avatarOutfit: "black",
   lifeStateTitle: "",
   lifeStateDescription: "",
   lifeStateStartedOn: null,

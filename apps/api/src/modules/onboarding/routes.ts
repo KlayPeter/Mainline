@@ -1,7 +1,9 @@
 import {
   ApiProblemSchema,
+  AvatarOutfitUpdateInputSchema,
   OnboardingProfileSchema,
   OnboardingProfileUpdateInputSchema,
+  type AvatarOutfitUpdateInput,
   type OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
 import type { FastifyInstance, FastifyReply } from "fastify";
@@ -46,5 +48,16 @@ export async function registerOnboardingRoutes(
         return sendError(error, reply);
       }
     },
+  );
+
+  app.patch<{ Body: AvatarOutfitUpdateInput }>(
+    "/onboarding/avatar-outfit",
+    {
+      schema: {
+        body: AvatarOutfitUpdateInputSchema,
+        response: { 200: OnboardingProfileSchema },
+      },
+    },
+    async (request) => options.service.saveAvatarOutfit(request.body.outfit),
   );
 }

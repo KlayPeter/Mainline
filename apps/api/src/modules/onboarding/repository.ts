@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import type {
+  AvatarOutfit,
   OnboardingProfile,
   OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
@@ -16,6 +17,7 @@ interface OnboardingProfileRow {
   reward_preferences: string;
   penalty_preferences: string;
   capability_focus: string;
+  avatar_outfit: AvatarOutfit;
   onboarding_completed_at: string | null;
   updated_at: string;
 }
@@ -33,6 +35,7 @@ function toProfile(row: OnboardingProfileRow): OnboardingProfile {
     rewardPreferences: row.reward_preferences,
     penaltyPreferences: row.penalty_preferences,
     capabilityFocus: row.capability_focus,
+    avatarOutfit: row.avatar_outfit,
     completedAt: row.onboarding_completed_at,
     updatedAt: row.updated_at,
   };
@@ -47,6 +50,14 @@ export class OnboardingRepository {
       .get() as unknown as OnboardingProfileRow;
 
     return toProfile(row);
+  }
+
+  saveAvatarOutfit(outfit: AvatarOutfit, updatedAt: string): OnboardingProfile {
+    this.database
+      .prepare("UPDATE onboarding_profile SET avatar_outfit = ?, updated_at = ? WHERE id = 1")
+      .run(outfit, updatedAt);
+
+    return this.get();
   }
 
   save(
