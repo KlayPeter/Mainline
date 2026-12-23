@@ -1,0 +1,257 @@
+.content .goals-view {
+  display: grid;
+  max-width: none;
+  gap: 16px;
+}
+
+.goal-map-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 0.8fr);
+  align-items: center;
+  gap: clamp(12px, 4vw, 48px);
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.goals-view .goal-map-banner h1 {
+  max-width: none;
+  margin: 0;
+  font-family: var(--display-font, var(--font-display));
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.goal-map-banner__copy p {
+  max-width: 48ch;
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.goal-map-banner__art {
+  min-width: 0;
+  margin: 0;
+}
+
+.goal-map-banner__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+  object-position: 48% 58%;
+}
+
+.goal-map-banner__art figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.goal-map-banner__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+}
+
+.goal-map-banner__totals > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.goal-map-banner__totals dt {
+  order: 1;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.goal-map-banner__totals dd {
+  margin: 0;
+  color: var(--signal);
+  font-family: var(--mono-font, monospace);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.goal-map-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 26px);
+  border-block: 1px solid var(--line);
+}
+
+.goal-map-empty svg {
+  flex-shrink: 0;
+  color: var(--signal);
+}
+
+.goal-map-empty h2,
+.goal-map-chapter__identity h2 {
+  margin: 0;
+  font-family: var(--display-font, var(--font-display));
+  font-size: 1.19rem;
+  overflow-wrap: anywhere;
+}
+
+.goal-map-empty p,
+.goal-map-chapter__description,
+.goal-map-milestone__definition {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+}
+
+.goal-map-chapters {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+}
+
+.goal-map-chapter {
+  --domain-tint: var(--signal);
+  min-width: 0;
+  padding: 16px;
+  border-top: 2px solid var(--line);
+  background: var(--surface);
+}
+
+.goal-map-chapter[data-domain="learning"] { --domain-tint: var(--blue); }
+.goal-map-chapter[data-domain="creation"] { --domain-tint: var(--violet); }
+.goal-map-chapter[data-domain="health"] { --domain-tint: var(--ok); }
+
+.goal-map-chapter__identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.goal-map-chapter__identity p {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.goal-map-chapter__icon {
+  display: grid;
+  flex: 0 0 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--domain-tint);
+}
+
+.goal-map-chapter__goals {
+  display: grid;
+  gap: 8px;
+}
+
+.goal-map-chapter__goals:not(:empty) {
+  margin-top: 14px;
+}
+
+.goal-map-milestone {
+  min-width: 0;
+  padding: 11px 0;
+  border-block: 1px solid var(--line);
+}
+
+.goal-map-milestone__title,
+.goal-map-milestone__progress,
+.goal-map-milestone__details,
+.goal-map-milestone__details span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.goal-map-milestone h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.goal-map-milestone__title span {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.goal-map-milestone__progress {
+  margin-top: 8px;
+}
+
+.goal-map-milestone__measure {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.goal-map-milestone__measure span,
+.goal-map-milestone__details {
+  color: var(--muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.goal-map-milestone progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--domain-tint);
+}
+
+.goal-map-milestone input {
+  width: 74px;
+  max-width: 35%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface);
+  font: 0.8rem var(--mono-font, monospace);
+}
+
+.goal-map-milestone__details {
+  flex-wrap: wrap;
+  justify-content: start;
+}
+
+.goal-map-milestone__details:not(:empty),
+.goals-view .goal-map-chapter__add {
+  margin-top: 8px;
+}
+
+@media (min-width: 850px) {
+  .goal-map-chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .goal-map-banner {
+    grid-template-columns: minmax(0, 1fr) minmax(104px, 0.64fr);
+    align-items: start;
+  }
+
+  .goal-map-banner__art {
+    margin-top: 2px;
+  }
+
+  .goal-map-banner__art img {
+    aspect-ratio: 1;
+  }
+
+  .goal-map-banner__art figcaption {
+    font-size: 0.67rem;
+  }
+}

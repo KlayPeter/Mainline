@@ -39,10 +39,8 @@
 
 .avatar-profile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(12px, 4vw, 28px);
-  padding: clamp(12px, 3vw, 24px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -51,19 +49,49 @@
 .avatar-profile__portrait {
   display: grid;
   place-items: center;
-  min-height: 150px;
-  padding: 6px 6px 10px;
-  border: 1px solid var(--line);
-  background: var(--signal-soft);
+  align-self: stretch;
+  min-width: 0;
+  min-height: 196px;
+  overflow: hidden;
+  padding: 14px 8px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+
+.avatar-profile__portrait .player-avatar {
+  position: relative;
+  width: 100%;
+  gap: 6px;
+  padding: 10px 0;
 }
 
 .avatar-profile__portrait .player-avatar img {
-  width: min(128px, 100%);
+  width: min(clamp(168px, 18vw, 202px), 100%);
+}
+
+.avatar-profile__portrait .player-avatar figcaption {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.avatar-profile__controls {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(12px, 2.8vw, 24px);
 }
 
 .avatar-profile__controls h2 {
-  margin: 0 0 10px;
-  font-size: clamp(1.1rem, 2.7vw, 1.4rem);
+  margin: 0 0 14px;
+  font-family: var(--display-font, var(--font-display));
+  font-size: clamp(1.14rem, 2.8vw, 1.6rem);
+}
+
+.avatar-profile__phase {
+  margin: -9px 0 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
 }
 
 .avatar-wardrobe {
@@ -97,9 +125,19 @@
   cursor: pointer;
 }
 
+.avatar-wardrobe button[data-outfit="orange"] > svg:first-child {
+  color: var(--signal);
+}
+
 .avatar-wardrobe button[aria-pressed="true"] {
   border-color: var(--signal);
   background: var(--signal-soft);
+}
+
+.avatar-wardrobe__picked {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--signal);
 }
 
 .avatar-wardrobe button[aria-disabled="true"] {

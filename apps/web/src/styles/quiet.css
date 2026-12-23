@@ -1,48 +1,53 @@
-/* Quiet editorial layer: flat ink surfaces, hairline rules, one accent.
-   Loaded after global.css so it replaces the earlier glass/gradient treatment. */
+/* Shared visual layer for the app shell, pages, and sheets. */
 
 .app-shell,
 .onboarding-shell {
-  --canvas: #0c0c0b;
-  --surface: #121211;
-  --surface-raised: #171614;
-  --line: rgba(242, 239, 232, 0.09);
-  --text: #f1eee7;
-  --muted: #9a958b;
-  --faint: #6f6a61;
-  --signal: #c46a45;
-  --signal-soft: rgba(196, 106, 69, 0.1);
-  --offline: #b8655a;
-  --ok: #8a9c7d;
-  --blue: #8d9aa3;
-  --violet: #a39384;
+  --canvas: #232521;
+  --surface: #2b2e29;
+  --surface-raised: #34372f;
+  --line: #51564b;
+  --text: #f3ecdc;
+  --muted: #c9c4b7;
+  --faint: #abae9e;
+  --signal: #edaa8d;
+  --signal-soft: #48362e;
+  --on-signal: #291a15;
+  --offline: #ffa49a;
+  --ok: #a6d9b2;
+  --blue: #9dcbd1;
+  --violet: #d7b6cf;
   --glass: transparent;
   --glass-strong: transparent;
   --bg-glow-1: transparent;
   --bg-glow-2: transparent;
   --shadow-card: none;
-  --radius-card: 8px;
-  --font-display: "Avenir Next", "Segoe UI Variable Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --radius-card: 7px;
+  --display-font: "Georgia", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+  --mono-font: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  --font-display: var(--display-font);
 }
 
 .app-shell[data-theme="light"],
 .onboarding-shell[data-theme="light"] {
-  --canvas: #f3f0e9;
-  --surface: #faf8f3;
-  --surface-raised: #fffdf9;
-  --line: rgba(27, 26, 24, 0.14);
-  --text: #1b1a18;
-  --muted: #5f5a52;
-  --faint: #8a847a;
-  --signal: #ad5734;
-  --signal-soft: rgba(173, 87, 52, 0.09);
-  --offline: #a24f45;
-  --ok: #627a58;
-  --blue: #5f7280;
-  --violet: #7f6d5d;
+  --canvas: #f5f1e7;
+  --surface: #fffcf4;
+  --surface-raised: #f2ecdf;
+  --line: #d9cfbc;
+  --text: #292b25;
+  --muted: #55594c;
+  --faint: #65675b;
+  --signal: #91442e;
+  --signal-soft: #f3e2d9;
+  --on-signal: #fffaf1;
+  --offline: #983e35;
+  --ok: #37634e;
+  --blue: #356678;
+  --violet: #75496c;
 }
 
 .app-shell {
+  --shell-gutter: clamp(16px, 4vw, 48px);
+  --shell-width: 1120px;
   background: var(--canvas);
 }
 
@@ -61,51 +66,72 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  width: min(100%, 760px);
-  padding: 12px 18px;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, var(--shell-width));
+  padding: max(12px, env(safe-area-inset-top)) var(--shell-gutter) 12px;
   background: var(--canvas);
   border-bottom: 1px solid var(--line);
   backdrop-filter: none;
 }
 
-.wordmark {
-  display: inline-flex;
+.topbar-brand {
+  display: flex;
   align-items: center;
-  gap: 7px;
+  min-width: 0;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: grid;
+  flex: 0 0 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--signal);
+  background: transparent;
+  border: 1px solid var(--signal);
+  border-radius: 4px;
+}
+
+.topbar-brand__copy {
+  min-width: 0;
+}
+
+.wordmark {
   color: var(--text);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
+  font-family: var(--display-font);
+  font-size: clamp(1.06rem, 2vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 .wordmark::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  background: var(--signal);
-  border-radius: 0;
-  box-shadow: none;
+  content: none;
 }
 
 .chapter-label {
-  margin-top: 5px;
-  color: var(--faint);
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--muted);
   font-size: 0.72rem;
-  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .icon-button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   color: var(--muted);
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   backdrop-filter: none;
 }
 
@@ -117,25 +143,25 @@
 .record-button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 0 10px;
-  color: var(--text);
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--on-signal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--signal);
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .record-button svg {
-  color: var(--signal);
+  color: currentColor;
 }
 
 .record-button:hover {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: var(--muted);
+  background: color-mix(in srgb, var(--signal) 88%, var(--on-signal));
 }
 
 .record-button:focus-visible {
@@ -144,8 +170,8 @@
 }
 
 .content {
-  width: min(100%, 760px);
-  padding: 18px 18px 96px;
+  width: min(100%, var(--shell-width));
+  padding: clamp(18px, 4vw, 42px) var(--shell-gutter) calc(104px + env(safe-area-inset-bottom));
 }
 
 /* The sheets are fixed within the content stacking context. */
@@ -419,7 +445,7 @@ h1 {
 }
 
 .primary-button {
-  color: #160d08;
+  color: var(--on-signal);
   background: var(--signal);
   border-radius: 6px;
   box-shadow: none;
@@ -448,7 +474,7 @@ h1 {
 }
 
 .small-action--signal {
-  color: #160d08;
+  color: var(--on-signal);
   background: var(--signal);
   border-color: var(--signal);
 }
@@ -1029,48 +1055,51 @@ h1 {
   border-radius: 0;
 }
 
-/* Bottom navigation: a simple bar, not a floating pill */
-
 .bottom-navigation {
   position: fixed;
-  right: auto;
+  right: 0;
   bottom: 0;
-  left: 50%;
+  left: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 760px);
-  min-height: 62px;
+  width: auto;
+  min-height: 0;
   margin: 0;
-  padding: 0 12px max(6px, env(safe-area-inset-bottom));
-  background: var(--canvas);
+  padding: 6px var(--shell-gutter) max(6px, env(safe-area-inset-bottom));
+  gap: 8px;
+  background: var(--surface);
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
   box-shadow: none;
-  transform: translateX(-50%);
+  transform: none;
   backdrop-filter: none;
   z-index: 40;
 }
 
 .navigation-item {
-  min-height: 54px;
-  gap: 2px;
-  color: var(--faint);
+  min-height: 48px;
+  gap: 4px;
+  color: var(--muted);
   background: transparent;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
 }
 
 .navigation-item span {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
-.navigation-item--active {
+.navigation-item:hover {
   color: var(--text);
-  background: transparent;
-  box-shadow: inset 0 2px 0 var(--signal);
+  background: var(--surface-raised);
 }
 
-.navigation-item--active svg {
+.navigation-item--active,
+.navigation-item--active:hover {
   color: var(--signal);
+  background: var(--signal-soft);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 /* Sheets and forms */
@@ -1088,6 +1117,13 @@ h1 {
 .task-form select:focus-visible {
   outline: 1px solid var(--signal);
   outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .task-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+  .sleep-sheet textarea {
+    font-size: 1rem;
+  }
 }
 
 .sleep-sheet {
@@ -1133,9 +1169,48 @@ h1 {
   border-color: var(--line);
 }
 
-@media (min-width: 721px) {
+@media (min-width: 860px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-block: 16px;
+  }
+
+  .topbar-actions {
+    justify-self: end;
+  }
+
   .bottom-navigation {
-    border-right: 1px solid var(--line);
-    border-left: 1px solid var(--line);
+    position: static;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .navigation-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 88px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border-radius: 4px;
+  }
+
+  .content {
+    padding-bottom: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

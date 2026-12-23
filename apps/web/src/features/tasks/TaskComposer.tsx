@@ -22,10 +22,12 @@ import {
   getTimeBlockLabel,
 } from "./task-presentation";
 import { TaskPlanSuggestion } from "../ai-proposals/TaskPlanSuggestion";
+import { useDialogFocus } from "../daily/use-dialog-focus";
 import { fetchGoalMap } from "../goals/api";
 
 interface TaskComposerProps {
   defaultLane?: TaskLane;
+  initialTitle?: string;
   task?: Task;
   scheduledDate: string;
   onClose(): void;
@@ -58,9 +60,10 @@ function getInitialForm(
   task: Task | undefined,
   scheduledDate: string,
   defaultLane: TaskLane | undefined,
+  initialTitle: string,
 ): ComposerForm {
   return {
-    title: task?.title ?? "",
+    title: task?.title ?? initialTitle,
     details: task?.details ?? "",
     goalId: task?.goalId ?? "",
     lane: task?.lane ?? defaultLane ?? "side",
@@ -76,16 +79,17 @@ function getInitialForm(
   };
 }
 
-export function TaskComposer({ defaultLane, task, scheduledDate, onClose, onSaved }: TaskComposerProps) {
-  const [form, setForm] = useState<ComposerForm>(() => getInitialForm(task, scheduledDate, defaultLane));
+export function TaskComposer({ defaultLane, initialTitle = "", task, scheduledDate, onClose, onSaved }: TaskComposerProps) {
+  const [form, setForm] = useState<ComposerForm>(() => getInitialForm(task, scheduledDate, defaultLane, initialTitle));
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [goalMap, setGoalMap] = useState<GoalMapResponse | null>(null);
+  const dialogRef = useDialogFocus<HTMLElement>();
 
   useEffect(() => {
-    setForm(getInitialForm(task, scheduledDate, defaultLane));
+    setForm(getInitialForm(task, scheduledDate, defaultLane, initialTitle));
     setError(null);
-  }, [defaultLane, scheduledDate, task]);
+  }, [defaultLane, initialTitle, scheduledDate, task]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -144,7 +148,20 @@ export function TaskComposer({ defaultLane, task, scheduledDate, onClose, onSave
 
   return (
     <div className="composer-backdrop" role="presentation">
-      <section aria-labelledby="task-composer-heading" aria-modal="true" className="task-composer" role="dialog">
+      <section
+        aria-labelledby="task-composer-heading"
+        aria-modal="true"
+        className="task-composer"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !isSaving) {
+            event.stopPropagation();
+            onClose();
+          }
+        }}
+        ref={dialogRef}
+        role="dialog"
+        tabIndex={-1}
+      >
         <header className="composer-header">
           <div>
             <p className="section-kicker">{task ? "编辑任务" : "安排任务"}</p>
@@ -159,7 +176,6 @@ export function TaskComposer({ defaultLane, task, scheduledDate, onClose, onSave
           <label className="form-field">
             <span>任务标题</span>
             <input
-              autoFocus
               maxLength={120}
               onChange={(event) => updateField("title", event.target.value)}
               placeholder="例如：完成 Agent 课程第一节"

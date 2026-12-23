@@ -33,6 +33,7 @@ flowchart LR
 - `api.ts`：`/api/stats` 请求与契约校验。
 - `presentation.ts`：心情分档与色调。
 - `apps/web/src/features/tasks/ProgressScreen.tsx`：“我的”页挂载入口。
+- `apps/web/src/features/tasks/progress-design.css`：“我的”页的属性与角色双栏布局。
 
 ## 主要测试
 
@@ -43,3 +44,4 @@ flowchart LR
 | 日期 | 变更 | 验证 |
 | --- | --- | --- |
 | 2026-12-06 | 新增“我的”页属性状态卡 | `pnpm check` |
+| 2026-12-23 | 成长属性与角色档案并列展示，单独突出累计经验 | `pnpm check` |

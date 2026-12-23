@@ -7,8 +7,9 @@ async function errorMessage(response: Response) {
   return typeof payload?.message === "string" ? payload.message : "复盘暂时没有保存成功。";
 }
 
-export async function fetchReviews(): Promise<ReviewListResponse> {
-  const response = await fetch("/api/reviews");
+export async function fetchReviews({ date, signal }: { date?: string; signal?: AbortSignal } = {}): Promise<ReviewListResponse> {
+  const url = date ? `/api/reviews?date=${encodeURIComponent(date)}` : "/api/reviews";
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new ReviewApiError(await errorMessage(response));
   const payload: unknown = await response.json();
   if (!isReviewListResponse(payload)) throw new ReviewApiError("本地服务返回了无法识别的复盘数据。");

@@ -1,4 +1,4 @@
-import { TShirt } from "@phosphor-icons/react";
+import { Check, TShirt } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import type { AvatarOutfit, Task } from "@mainline/contracts";
@@ -77,18 +77,21 @@ export function AvatarProfile({ pose }: { pose: AvatarPose }) {
       </div>
       <div className="avatar-profile__controls">
         <h2 id="avatar-heading">我的角色</h2>
+        {profile?.lifeStateTitle ? <p className="avatar-profile__phase">{profile.lifeStateTitle}</p> : null}
         <fieldset className="avatar-wardrobe">
           <legend>换装</legend>
           {outfits.map(({ id, label }) => (
             <button
               aria-disabled={saving}
               aria-pressed={selectedOutfit === id}
+              data-outfit={id}
               key={id}
               onClick={() => void selectOutfit(id)}
               type="button"
             >
               <TShirt aria-hidden="true" size={16} />
               {label}
+              {selectedOutfit === id ? <Check aria-hidden="true" className="avatar-wardrobe__picked" size={14} weight="bold" /> : null}
             </button>
           ))}
         </fieldset>

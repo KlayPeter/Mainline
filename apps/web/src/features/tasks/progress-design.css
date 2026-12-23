@@ -1,0 +1,137 @@
+.content .progress-view {
+  display: grid;
+  max-width: none;
+  gap: 18px;
+}
+
+.progress-view .progress-page-heading h1 {
+  margin: 0;
+  font-family: var(--display-font, var(--font-display));
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  line-height: 1.14;
+}
+
+.progress-character-sheet,
+.progress-logbook {
+  display: grid;
+  gap: 14px;
+}
+
+.progress-view .stats-section {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.progress-view .stats-hero {
+  align-items: center;
+  padding: 0 0 12px;
+  border: 0;
+}
+
+.progress-view .stats-hero__copy h2 {
+  margin: 0;
+  font-family: var(--display-font, var(--font-display));
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+}
+
+.progress-view .stats-hero__xp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.progress-view .stats-hero__xp svg {
+  display: block;
+}
+
+.progress-view .stats-hero__xp strong {
+  font-family: var(--mono-font, monospace);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.progress-view .stats-hero__xp span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.progress-view .stats-grid {
+  gap: 6px;
+  border: 0;
+}
+
+.progress-view .stats-grid .stat-card {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-raised);
+}
+
+.progress-view .stat-card__head {
+  font-size: 0.75rem;
+}
+
+.progress-view .stat-card__icon {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  color: var(--signal);
+  background: transparent;
+}
+
+.progress-view .stat-card__value {
+  margin-top: 3px;
+  font-family: var(--mono-font, monospace);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.progress-view .stat-card__caption,
+.progress-view .technique-row {
+  color: var(--muted);
+}
+
+.progress-view .stat-meter,
+.progress-view .technique-bar {
+  background: var(--line);
+}
+
+.progress-view .stat-card--technique {
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.progress-view .progress-logbook > section {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+@media (min-width: 850px) {
+  .progress-character-sheet {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  }
+
+  .progress-logbook {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-logbook > :first-child {
+    align-self: start;
+    grid-row: span 2;
+  }
+}

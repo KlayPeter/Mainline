@@ -11,5 +11,8 @@ describe("daily review routes", () => {
     const updated = await app.inject({ method: "PUT", url: "/reviews/2026-08-14", payload: { progress: "完成需求梳理并提交。", obstacles: "", nextStep: "明天开始 Agent 课程。", keepAsMemory: false } });
     expect(updated.json()).toMatchObject({ progress: "完成需求梳理并提交。", keepAsMemory: false });
     expect((await app.inject({ method: "GET", url: "/reviews" })).json()).toMatchObject({ reviews: [{ date: "2026-08-14", nextStep: "明天开始 Agent 课程。" }] });
+    expect((await app.inject({ method: "GET", url: "/reviews?date=2026-08-14" })).json()).toEqual({ reviews: [updated.json()] });
+    expect((await app.inject({ method: "GET", url: "/reviews?date=2026-08-15" })).json()).toEqual({ reviews: [] });
+    expect((await app.inject({ method: "GET", url: "/reviews?date=invalid" })).statusCode).toBe(400);
   });
 });

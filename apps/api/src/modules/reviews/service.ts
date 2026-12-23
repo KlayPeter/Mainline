@@ -9,7 +9,14 @@ function assertDate(value: string) {
 
 export class ReviewService {
   constructor(private readonly repository: ReviewRepository) {}
-  list(): ReviewListResponse { return { reviews: this.repository.list(30) }; }
+  list(date?: string): ReviewListResponse {
+    if (!date) {
+      return { reviews: this.repository.list(30) };
+    }
+
+    const review = this.repository.find(date);
+    return { reviews: review ? [review] : [] };
+  }
   save(date: string, input: DailyReviewInput): DailyReview {
     assertDate(date);
     const now = new Date().toISOString();

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DayState, Task } from "@mainline/contracts";
@@ -88,6 +89,20 @@ describe("TodayScreen", () => {
         return new Response(JSON.stringify(day));
       }
 
+      if (url === "/api/reviews") {
+        return new Response(JSON.stringify({
+          reviews: [{
+            date: dayState.date,
+            progress: "完成课程第一节。",
+            obstacles: "",
+            nextStep: "整理第一节的笔记",
+            keepAsMemory: false,
+            createdAt: plannedTask.createdAt,
+            updatedAt: plannedTask.updatedAt,
+          }],
+        }));
+      }
+
       if (url.endsWith("/close")) {
         day = { ...day, closed: true, mode: "sleep" };
         return new Response(JSON.stringify(day));
@@ -115,15 +130,18 @@ describe("TodayScreen", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const onAvatarPoseChange = vi.fn();
-    const page = (
-      <TodayScreen
-        avatarOutfit="black"
-        isComposerOpen={false}
-        onAvatarPoseChange={onAvatarPoseChange}
-        onComposerOpenChange={vi.fn()}
-      />
-    );
-    const current = render(page);
+    function Page() {
+      const [isComposerOpen, setComposerOpen] = useState(false);
+      return (
+        <TodayScreen
+          avatarOutfit="black"
+          isComposerOpen={isComposerOpen}
+          onAvatarPoseChange={onAvatarPoseChange}
+          onComposerOpenChange={setComposerOpen}
+        />
+      );
+    }
+    const current = render(<Page />);
     const avatarImage = () => current.container.querySelector(".player-avatar img");
 
     expect(await screen.findByRole("heading", { name: plannedTask.title })).toBeVisible();
@@ -149,6 +167,7 @@ describe("TodayScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: /准备睡了/ }));
     fireEvent.click(screen.getByRole("button", { name: "确认睡觉" }));
     expect(await screen.findByText("今天已结算")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "留一段复盘" })).toBeVisible();
     expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
     expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest");
 
@@ -159,10 +178,20 @@ describe("TodayScreen", () => {
 
     current.unmount();
     day = { ...dayState, date: "2026-08-15" };
-    const nextDay = render(page);
+    const nextDay = render(<Page />);
     await screen.findByText("待机");
     await screen.findByText("还没有主线");
     expect(nextDay.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/black-idle.png");
     expect(onAvatarPoseChange).toHaveBeenLastCalledWith("idle");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    const planButton = await screen.findByRole("button", { name: "安排为今日任务" });
+    planButton.focus();
+    fireEvent.click(planButton);
+    expect(await screen.findByRole("textbox", { name: "任务标题" })).toHaveValue("整理第一节的笔记");
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/tasks")).toBe(false);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(planButton).toHaveFocus();
   });
 });

@@ -1,0 +1,43 @@
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import type { DailyReview } from "@mainline/contracts";
+
+import { fetchReviews } from "./api";
+
+export function NextStepFromReview({ date, onPlan }: { date: string; onPlan(title: string): void }) {
+  const [review, setReview] = useState<DailyReview>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void fetchReviews({ signal: controller.signal })
+      .then(({ reviews }) => {
+        if (!controller.signal.aborted) {
+          setReview(reviews.find((item) => item.date < date && item.nextStep.trim()));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setReview(undefined);
+        }
+      });
+
+    return () => controller.abort();
+  }, [date]);
+
+  if (!review || review.date >= date) return null;
+
+  const title = review.nextStep.trim().replace(/\s+/g, " ").slice(0, 120).replace(/[\uD800-\uDBFF]$/u, "");
+
+  return (
+    <section aria-labelledby="review-next-step-heading" className="review-next-step">
+      <div>
+        <h2 id="review-next-step-heading">上次复盘的下一步</h2>
+        <p>{review.nextStep}</p>
+      </div>
+      <button className="text-button" onClick={() => onPlan(title)} type="button">
+        安排为今日任务 <ArrowUpRight aria-hidden="true" size={16} />
+      </button>
+    </section>
+  );
+}

@@ -52,7 +52,7 @@ function MainlineApp() {
   const { loadState: onboardingLoadState, profile } = useOnboardingProfile();
   const [activePage, setActivePage] = useState<NavigationKey>("today");
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
@@ -73,9 +73,15 @@ function MainlineApp() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (document.scrollingElement) {
+      document.scrollingElement.scrollTop = 0;
+    }
+  }, [activePage, isProfileEditorOpen]);
+
   if (onboardingLoadState === "loading") {
     return (
-      <div className="app-shell" data-theme="dark">
+      <div className="app-shell" data-theme={theme}>
         <main className="content onboarding-loading">
           <p className="wordmark">MAINLINE</p>
           <p className="task-state">正在读取你的本机资料…</p>
@@ -88,10 +94,36 @@ function MainlineApp() {
   return (
     <div className="app-shell" data-theme={theme}>
       <header className="topbar">
-        <div>
-          <p className="wordmark">MAINLINE</p>
-          <p className="chapter-label">{profile?.lifeStateTitle || "当前阶段"}</p>
+        <div className="topbar-brand">
+          <span aria-hidden="true" className="brand-mark"><Compass size={23} weight="duotone" /></span>
+          <div className="topbar-brand__copy">
+            <p className="wordmark">Mainline</p>
+            <p className="chapter-label">{profile?.lifeStateTitle || "当前阶段"}</p>
+          </div>
         </div>
+        <nav aria-label="主导航" className="bottom-navigation">
+          {navigationItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activePage === item.key;
+
+            return (
+              <button
+                aria-current={isActive ? "page" : undefined}
+                className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
+                key={item.key}
+                onClick={() => {
+                  setActivePage(item.key);
+                  setIsComposerOpen(false);
+                  setIsProfileEditorOpen(false);
+                }}
+                type="button"
+              >
+                <Icon aria-hidden="true" size={20} weight={isActive ? "fill" : "regular"} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
         <div className="topbar-actions">
           <button
             aria-label="记录"
@@ -114,7 +146,7 @@ function MainlineApp() {
             title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
             type="button"
           >
-            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+            {theme === "dark" ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
           </button>
         </div>
       </header>
@@ -141,29 +173,6 @@ function MainlineApp() {
           <GoalsScreen />
         )}
       </main>
-
-      <nav aria-label="主导航" className="bottom-navigation">
-        {navigationItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activePage === item.key;
-
-          return (
-            <button
-              aria-current={isActive ? "page" : undefined}
-              className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
-              key={item.key}
-              onClick={() => {
-                setActivePage(item.key);
-                setIsComposerOpen(false);
-              }}
-              type="button"
-            >
-              <Icon size={22} weight={isActive ? "fill" : "regular"} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
     </div>
   );
 }

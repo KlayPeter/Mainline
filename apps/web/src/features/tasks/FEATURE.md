@@ -20,6 +20,10 @@ flowchart LR
     Client --> Api["本地 /api/tasks"]
     Api --> Refresh["刷新 Today 事实列表"]
     Refresh --> Avatar["当前逻辑日角色姿态"]
+    Today --> Close["日常结算"]
+    Close --> Review["当天复盘"]
+    Review --> Next["下一逻辑日的行动提醒"]
+    Next -->|"手动确认安排"| Composer
     Progress --> Wardrobe["我的 · 像素角色与换装"]
 ```
 
@@ -31,12 +35,15 @@ flowchart LR
 4. 中文表单控制项必须有可见标签，提交过程不得重复提交。
 5. 完成、领取奖励、确认未完成和兑现承诺都必须有显式操作；关闭面板不形成任何任务事实。
 6. 今日主线优先展示未结算的主线任务；同日已结算的主线在其他安排中保留。
+7. 当前逻辑日结算后，用户可以直接从“今天”填写当天复盘。之后打开新的一天时，可以把先前复盘的下一步带入可编辑的任务表单；确认保存前不创建任务。
 
 ## 代码地图
 
 - `TodayScreen.tsx`：日期面板、任务列表、动作反馈，并挂载 `daily-loop` 的日常区与睡前面板；日常事实仍归该功能。
-- `ProgressScreen.tsx`：待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
+- `today-design.css`：行动日志、角色展示区和主线与日常的响应式布局。
+- `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案布局、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
 - `TaskComposer.tsx`：创建和编辑面板。
+- 创建和编辑面板支持 Esc 关闭，并将焦点还给打开面板的按钮。
 - `ResultComposer.tsx`、`IncompleteComposer.tsx`：成果提交和主动未完成结算面板。
 - `ProgressScreen.tsx`：经验、待领取奖励与待兑现承诺。
 - `ProgressScreen.tsx` 同时挂载 `reviews-and-memory` 的复盘入口；复盘事实仍归属该功能。
@@ -56,3 +63,4 @@ flowchart LR
 | 2026-08-14 | 在“我的”页挂载当前人生状态摘要与编辑入口 | `pnpm check` |
 | 2026-12-06 | Today 挂载日常清单与睡前面板；“我的”挂载属性状态卡 | `pnpm check` |
 | 2026-12-23 | 展示当前行动的角色姿态，避免已完成主线挡住当天的新主线 | `pnpm check` |
+| 2026-12-23 | 更新行动日志和成长档案布局，支持结算后直接复盘和次日复盘转任务 | `pnpm check` |

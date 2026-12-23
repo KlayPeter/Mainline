@@ -61,10 +61,7 @@ export function StatsPanel() {
     <section aria-label="成长属性" className="stats-section">
       {stats ? (
         <div className="stats-hero">
-          <div className="stats-hero__copy">
-            <p className="section-kicker">成长存档</p>
-            <p className="stats-hero__hint">只展示，不评判。你做过的事，会慢慢留在这里。</p>
-          </div>
+          <div className="stats-hero__copy"><h2>成长属性</h2></div>
           <div className="stats-hero__xp">
             <Sparkle aria-hidden="true" size={18} weight="fill" />
             <strong>{stats.experience}</strong>
@@ -106,7 +103,6 @@ export function StatsPanel() {
                 <span>健康</span>
               </div>
               <strong className="stat-card__value">{stats.health}</strong>
-              <span className="stat-card__caption">运动一点点加上来</span>
             </article>
 
             <article className="stat-card stat-card--knowledge">
@@ -117,7 +113,6 @@ export function StatsPanel() {
                 <span>知识</span>
               </div>
               <strong className="stat-card__value">{stats.knowledge}</strong>
-              <span className="stat-card__caption">学到的都算数</span>
             </article>
 
             <article className="stat-card stat-card--points">
@@ -128,7 +123,6 @@ export function StatsPanel() {
                 <span>积分</span>
               </div>
               <strong className="stat-card__value">{stats.points}</strong>
-              <span className="stat-card__caption">攒着换想要的东西</span>
             </article>
           </div>
 

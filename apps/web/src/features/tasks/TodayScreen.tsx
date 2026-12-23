@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight, Check, Gift, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
+import { CalendarBlank, CaretLeft, CaretRight, Check, FlagBanner, Gift, Pause, PencilSimple, Play, Plus, Trash, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { AvatarOutfit, DayState, Task, TaskLane } from "@mainline/contracts";
@@ -21,6 +21,8 @@ import { DailyTemplateManager } from "../daily/DailyTemplateManager";
 import { SleepPanel } from "../daily/SleepPanel";
 import { InterruptionComposer } from "../ai-proposals/InterruptionComposer";
 import { Avatar, getAvatarPose, type AvatarPose } from "../avatar/Avatar";
+import { NextStepFromReview } from "../reviews/NextStepFromReview";
+import { ReviewPanel } from "../reviews/ReviewPanel";
 import { IncompleteComposer } from "./IncompleteComposer";
 import { ResultComposer } from "./ResultComposer";
 import { TaskComposer } from "./TaskComposer";
@@ -32,6 +34,7 @@ import {
   getTaskMetadata,
   getTodayDate,
 } from "./task-presentation";
+import "./today-design.css";
 
 interface TodayScreenProps {
   avatarOutfit: AvatarOutfit;
@@ -176,7 +179,7 @@ function TaskCard({
         <div className="task-card__actions">
           {task.status !== "planned" ? <FocusDuration task={task} /> : null}
           {task.status === "planned" ? (
-            <button className="small-action" disabled={isActing} onClick={() => onStart(task)} type="button">
+            <button className={task.lane === "main" ? "small-action small-action--signal" : "small-action"} disabled={isActing} onClick={() => onStart(task)} type="button">
               <Play size={16} weight="fill" /> 开始专注
             </button>
           ) : null}
@@ -196,7 +199,7 @@ function TaskCard({
             </button>
           ) : null}
           {canCompleteDirectly ? (
-            <button className="small-action small-action--signal" disabled={isActing} onClick={() => onComplete(task)} type="button">
+            <button className={task.status === "planned" && task.lane === "main" ? "small-action" : "small-action small-action--signal"} disabled={isActing} onClick={() => onComplete(task)} type="button">
               <Check size={18} weight="bold" /> 完成
             </button>
           ) : null}
@@ -207,14 +210,14 @@ function TaskCard({
             </>
           ) : null}
           {task.status === "planned" ? (
-            <>
+            <div className="task-card__tools">
               <button aria-label={`编辑：${task.title}`} className="small-icon-action" disabled={isActing} onClick={() => onEdit(task)} type="button">
                 <PencilSimple size={18} />
               </button>
               <button aria-label={`删除：${task.title}`} className="small-icon-action" disabled={isActing} onClick={() => onDelete(task)} type="button">
                 <Trash size={18} />
               </button>
-            </>
+            </div>
           ) : null}
         </div>
       )}
@@ -233,7 +236,7 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
   const [message, setMessage] = useState<string | null>(null);
   const [actionTaskId, setActionTaskId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
-  const [draftLane, setDraftLane] = useState<TaskLane | undefined>();
+  const [draft, setDraft] = useState<{ lane?: TaskLane; title?: string }>({});
   const [isInterruptionOpen, setIsInterruptionOpen] = useState(false);
   const [resultTask, setResultTask] = useState<Task | undefined>();
   const [incompleteTask, setIncompleteTask] = useState<Task | undefined>();
@@ -331,13 +334,15 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
     return () => window.clearTimeout(timer);
   }, [dayState, isDayReady, loadTasks, selectedDate]);
 
-  const dailyTasks = tasks.filter((task) => task.kind === "daily");
-  const mainTasks = tasks.filter((task) => task.lane === "main" && task.kind !== "daily");
-  const mainTask = mainTasks.find((task) => task.status !== "completed" && task.status !== "incomplete")
-    ?? mainTasks[mainTasks.length - 1];
-  const otherTasks = tasks.filter((task) => task.kind !== "daily" && task.id !== mainTask?.id);
+  const dayTasks = tasks.filter((task) => task.scheduledDate === selectedDate);
+  const dailyTasks = dayTasks.filter((task) => task.kind === "daily");
+  const mainTasks = dayTasks.filter((task) => task.lane === "main" && task.kind !== "daily");
+  const openMainTask = mainTasks.find(({ status }) => !["completed", "incomplete", "abandoned", "closed"].includes(status));
+  const mainTask = openMainTask ?? mainTasks[mainTasks.length - 1];
+  const otherTasks = dayTasks.filter((task) => task.kind !== "daily" && task.id !== mainTask?.id);
   const isActiveDay = dayState?.date === selectedDate;
-  const avatarPose = getAvatarPose(tasks.filter((task) => task.scheduledDate === selectedDate), isActiveDay && dayState.closed);
+  const isArchiveDate = Boolean(dayState && !isActiveDay);
+  const avatarPose = getAvatarPose(dayTasks, isActiveDay && dayState.closed);
   const dailyCompleted = dailyTasks.filter((task) => task.status === "completed").length;
   const dailyTotal = dailyTasks.length;
   const dailyPercent = dailyTotal === 0 ? 0 : Math.round((dailyCompleted / dailyTotal) * 100);
@@ -433,60 +438,50 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
 
   function closeComposer() {
     setEditingTask(undefined);
-    setDraftLane(undefined);
+    setDraft({});
     onComposerOpenChange(false);
   }
 
-  function openComposer(lane?: TaskLane) {
+  function openComposer(lane: TaskLane, title?: string) {
     setEditingTask(undefined);
-    setDraftLane(lane);
+    setDraft({ lane, title });
     onComposerOpenChange(true);
   }
 
   return (
     <section aria-labelledby="today-heading" className="today-view">
-      <div className="today-hero">
-        <div className="today-hero__copy">
-          <p className="section-kicker">今天</p>
-          <h1 id="today-heading">今天，只留一条主线。</h1>
-          <p className="today-hero__status">
-            {dailyTotal === 0
-              ? "还没有日常，先加一条每天要做的小事"
-              : requiredPending > 0
-                ? `日常 ${dailyCompleted}/${dailyTotal} · 还差 ${requiredPending} 项必做`
-                : `日常 ${dailyCompleted}/${dailyTotal} · 必做都完成了`}
-          </p>
-          <div aria-hidden="true" className="today-hero__bar">
-            <span style={{ width: `${dailyPercent}%` }} />
-          </div>
-        </div>
-        {isActiveDay ? (
-          <Avatar outfit={avatarOutfit} pose={avatarPose} />
-        ) : (
-          <div
-            aria-label={`日常完成 ${dailyCompleted} / ${dailyTotal}`}
-            className="today-score"
-            role="img"
-          >
-            <strong>{dailyCompleted}</strong>
-            <span>/{dailyTotal}</span>
-            <small>日常</small>
-          </div>
-        )}
-      </div>
-
-      <div className="today-toolbar">
-        <div className="date-switcher">
+      <div className="today-log">
+        <div className="date-switcher today-log__date">
           <button aria-label="查看前一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, -1))} type="button">
-            <CaretLeft size={18} />
+            <CaretLeft size={16} />
           </button>
           <label>
             <span>{formatTaskDate(selectedDate)}</span>
-            <input aria-label="查看日期" onChange={(event) => setSelectedDate(event.target.value)} type="date" value={selectedDate} />
+            <input aria-label="查看日期" onChange={(event) => event.target.value && setSelectedDate(event.target.value)} type="date" value={selectedDate} />
           </label>
           <button aria-label="查看后一天" className="small-icon-action" onClick={() => setSelectedDate((date) => shiftDate(date, 1))} type="button">
-            <CaretRight size={18} />
+            <CaretRight size={16} />
           </button>
+        </div>
+        <div className="today-log__copy">
+          <h1 id="today-heading" aria-label={isArchiveDate ? undefined : "今天，只留一条主线。"}>
+            {isArchiveDate ? "行动记录" : <>今天，只留<span>一条主线。</span></>}
+          </h1>
+          {dailyTotal > 0 ? (
+            <div className="today-log__summary">
+              <p><span>日常进度</span><strong>{dailyCompleted} / {dailyTotal}</strong></p>
+              <div aria-hidden="true" className="today-log__meter">
+                <span style={{ width: `${dailyPercent}%` }} />
+              </div>
+              {isActiveDay && !dayState.closed && requiredPending > 0 ? <small>还有 {requiredPending} 项必做</small> : null}
+            </div>
+          ) : null}
+          {isArchiveDate && dayState ? (
+            <button className="today-log__return" onClick={() => setSelectedDate(dayState.date)} type="button">返回今天</button>
+          ) : null}
+        </div>
+        <div className="today-log__stage">
+          {isActiveDay ? <Avatar outfit={avatarOutfit} pose={avatarPose} /> : <CalendarBlank aria-hidden="true" size={44} weight="thin" />}
         </div>
       </div>
 
@@ -500,57 +495,69 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
       ) : null}
 
       {loadingState === "ready" ? (
-        <>
-          <section aria-labelledby="main-task-heading" className="task-section task-section--main">
-            <div className="section-heading">
-              <h2 id="main-task-heading">今日主线</h2>
-              <span>只能有一条</span>
-            </div>
-            {mainTask ? (
-              <>
-                <TaskCard
-                  actionTaskId={actionTaskId}
-                  onClaimReward={(task) => void runTaskAction(task, () => claimTaskReward(task.id), `已领取奖励：${task.rewardTitle}`)}
-                  onComplete={(task) => void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}，获得 ${task.experienceReward} 经验`)}
-                  onConfirmResult={(task) => void runTaskAction(task, () => confirmTaskResult(task.id), `已确认完成：${task.title}`)}
-                  onDelete={handleDelete}
-                  onEdit={setEditingTask}
-                  onFulfillPenalty={(task) => void runTaskAction(task, () => fulfillTaskPenalty(task.id), "已记录惩罚兑现。")}
-                  onMarkIncomplete={setIncompleteTask}
-                  onPause={(task) => void runTaskAction(task, () => pauseTask(task.id), `已暂停：${task.title}`)}
-                  onResume={(task) => void runTaskAction(task, () => resumeTask(task.id), `继续专注：${task.title}`)}
-                  onInterrupt={setInterruptionTask}
-                  onSubmitResult={setResultTask}
-                  onStart={(task) => void runTaskAction(task, () => startTask(task.id), `已认领：${task.title}`)}
-                  task={mainTask}
-                />
-                <button className="reality-link" onClick={() => setIsInterruptionOpen(true)} type="button">
-                  现实有变？调整一下
-                </button>
-              </>
-            ) : (
-              <div className="empty-main-task">
-                <h3>还没有主线</h3>
-                <p>把今天必须推进的一件事留在这里。其他任务不用和它争位置。</p>
-                <button className="text-button" onClick={() => openComposer("main")} type="button">
-                  安排一条主线
-                </button>
-              </div>
-            )}
-          </section>
+        <div className="today-board">
+          <div className="today-board__primary">
+            <section aria-labelledby="main-task-heading" className="task-section task-section--main today-board__main">
+              <h2 className="today-board__main-heading" id="main-task-heading">
+                <FlagBanner aria-hidden="true" size={20} weight="duotone" />
+                {isArchiveDate ? "当日主线" : "今日主线"}
+              </h2>
+              {mainTask ? (
+                <>
+                  <TaskCard
+                    actionTaskId={actionTaskId}
+                    onClaimReward={(task) => void runTaskAction(task, () => claimTaskReward(task.id), `已领取奖励：${task.rewardTitle}`)}
+                    onComplete={(task) => void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}，获得 ${task.experienceReward} 经验`)}
+                    onConfirmResult={(task) => void runTaskAction(task, () => confirmTaskResult(task.id), `已确认完成：${task.title}`)}
+                    onDelete={handleDelete}
+                    onEdit={setEditingTask}
+                    onFulfillPenalty={(task) => void runTaskAction(task, () => fulfillTaskPenalty(task.id), "已记录惩罚兑现。")}
+                    onMarkIncomplete={setIncompleteTask}
+                    onPause={(task) => void runTaskAction(task, () => pauseTask(task.id), `已暂停：${task.title}`)}
+                    onResume={(task) => void runTaskAction(task, () => resumeTask(task.id), `继续专注：${task.title}`)}
+                    onInterrupt={setInterruptionTask}
+                    onSubmitResult={setResultTask}
+                    onStart={(task) => void runTaskAction(task, () => startTask(task.id), `已认领：${task.title}`)}
+                    task={mainTask}
+                  />
+                  <button className="reality-link" onClick={() => setIsInterruptionOpen(true)} type="button">
+                    现实有变？调整一下
+                  </button>
+                </>
+              ) : (
+                <div className="empty-main-task">
+                  <h3>还没有主线</h3>
+                  <p>选一件值得优先推进的事。</p>
+                  <button className="primary-button" onClick={() => openComposer("main")} type="button">
+                    <Plus aria-hidden="true" size={16} weight="bold" />
+                    安排一条主线
+                  </button>
+                </div>
+              )}
+            </section>
+            {isActiveDay && !dayState.closed ? (
+              <NextStepFromReview
+                date={selectedDate}
+                onPlan={(title) => openComposer(openMainTask ? "side" : "main", title)}
+              />
+            ) : null}
+          </div>
 
-          <DailySection
-            dayState={dayState}
-            isActiveDay={isActiveDay}
-            isBusy={actionTaskId !== null}
-            onComplete={(task) => void handleCompleteDaily(task)}
-            onOpenSleep={() => setIsSleepOpen(true)}
-            onOpenTemplates={() => setIsTemplatesOpen(true)}
-            onUndo={() => void handleUndoDay()}
-            tasks={dailyTasks}
-          />
+          <div className="today-board__routine">
+            <DailySection
+              dayState={dayState}
+              isActiveDay={isActiveDay}
+              isBusy={actionTaskId !== null}
+              onComplete={(task) => void handleCompleteDaily(task)}
+              onOpenSleep={() => setIsSleepOpen(true)}
+              onOpenTemplates={() => setIsTemplatesOpen(true)}
+              onUndo={() => void handleUndoDay()}
+              tasks={dailyTasks}
+            />
+            {isActiveDay && dayState.closed ? <ReviewPanel date={dayState.date} /> : null}
+          </div>
 
-          <section aria-labelledby="other-tasks-heading" className="task-section">
+          <section aria-labelledby="other-tasks-heading" className="task-section today-board__other">
             <div className="section-heading">
               <h2 id="other-tasks-heading">其他安排</h2>
               <span>{otherTasks.length} 件</span>
@@ -578,15 +585,16 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
                 ))}
               </div>
             ) : (
-              <p className="task-state">没有其他安排。留一点空白，也是一种安排。</p>
+              <p className="task-state">没有其他安排。</p>
             )}
           </section>
-        </>
+        </div>
       ) : null}
 
       {isComposerOpen || editingTask ? (
         <TaskComposer
-          defaultLane={draftLane}
+          defaultLane={draft.lane}
+          initialTitle={draft.title}
           onClose={closeComposer}
           onSaved={(task) => {
             closeComposer();
@@ -640,6 +648,7 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
 
       {isSleepOpen && dayState && !dayState.closed && dayState.date === selectedDate ? (
         <SleepPanel
+          activityTasks={dayTasks}
           onChanged={refreshDay}
           onClose={() => setIsSleepOpen(false)}
           onMessage={setMessage}

@@ -1,4 +1,4 @@
-import { Gift, Warning } from "@phosphor-icons/react";
+import { Archive, Gift, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/contracts";
@@ -11,6 +11,7 @@ import { ReminderPanel } from "../reminders/ReminderPanel";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
 import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
+import "./progress-design.css";
 
 type LoadingState = "loading" | "ready" | "error";
 
@@ -72,10 +73,13 @@ export function ProgressScreen({
 
   return (
     <section aria-labelledby="progress-heading" className="progress-view">
-      <p className="section-kicker">我的</p>
-      <h1 id="progress-heading">你的成长</h1>
-      <p className="lede">经验来自已经确认完成的事；奖励和承诺由你自己领取与兑现。</p>
-      <AvatarProfile pose={avatarPose} />
+      <header className="progress-page-heading">
+        <h1 id="progress-heading">成长档案</h1>
+      </header>
+      <div className="progress-character-sheet">
+        <AvatarProfile pose={avatarPose} />
+        <StatsPanel />
+      </div>
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}
       {loadingState === "loading" ? <p className="task-state">正在读取你的存档…</p> : null}
@@ -83,10 +87,11 @@ export function ProgressScreen({
 
       {loadingState === "ready" && progress ? (
         <>
-          <StatsPanel />
-          {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
-          <ReviewPanel />
-          <ReminderPanel />
+          <div className="progress-logbook">
+            <ReviewPanel />
+            {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
+            <ReminderPanel />
+          </div>
 
           <section aria-labelledby="rewards-heading" className="task-section">
             <div className="section-heading">
@@ -139,7 +144,7 @@ export function ProgressScreen({
           <section aria-labelledby="backup-heading" className="task-section local-backup">
             <div className="section-heading"><h2 id="backup-heading">本地备份</h2><span>只在本机生成</span></div>
             <p className="task-state">下载一份完整 JSON 存档，包含人生资料、任务、章节、复盘、AI 提案和凭据图片。恢复导入会在后续版本开放。</p>
-            <a className="text-button" download href="/api/system/backup">下载本地备份</a>
+            <a className="text-button" download href="/api/system/backup"><Archive aria-hidden="true" size={16} /> 下载本地备份</a>
           </section>
         </>
       ) : null}

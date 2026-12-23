@@ -8,6 +8,7 @@ import { formatClockTime } from "./daily-presentation";
 import { useDialogFocus } from "./use-dialog-focus";
 
 interface SleepPanelProps {
+  activityTasks?: readonly Task[];
   state: DayState;
   tasks: Task[];
   onClose(): void;
@@ -17,7 +18,7 @@ interface SleepPanelProps {
 
 type LeaveMode = "leave" | "sick_leave";
 
-export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: SleepPanelProps) {
+export function SleepPanel({ activityTasks = [], state, tasks, onClose, onChanged, onMessage }: SleepPanelProps) {
   const [mode, setMode] = useState<LeaveMode | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,6 +26,8 @@ export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: Slee
   const dialogRef = useDialogFocus<HTMLElement>();
 
   const missed = tasks.filter((task) => task.status !== "completed");
+  const ordinary = activityTasks.filter((task) => task.kind !== "daily" && task.scheduledDate === state.date);
+  const completed = ordinary.filter((task) => task.status === "completed").length;
   const missedRequired = Math.max(0, state.requiredTotal - state.requiredCompleted);
   const cost = Math.min(6, missedRequired * 2);
   const leaveExhausted = state.leaveDaysUsed >= state.leaveDaysLimit;
@@ -67,7 +70,7 @@ export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: Slee
   function handleSleep() {
     void run(
       () => closeDay(state.date, { mode: "sleep" }),
-      (next) => `今天已结算：${next.dailyCompleted}/${next.dailyTotal} 完成，心情 ${next.mood}。5 分钟内可以撤销。`,
+      (next) => `今天已结算，日常完成 ${next.dailyCompleted}/${next.dailyTotal}，心情 ${next.mood}。5 分钟内可以撤销。`,
     );
   }
 
@@ -152,11 +155,14 @@ export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: Slee
             <div className="sleep-summary">
               <div className="sleep-summary__count">
                 <strong>{state.dailyCompleted}/{state.dailyTotal}</strong>
-                <span>今天完成</span>
+                <span>日常完成</span>
               </div>
               <div className="sleep-summary__meta">
                 <span>心情 {state.mood}</span>
                 <span>最晚 {formatClockTime(state.closeDueAt)} 自动结算</span>
+                {ordinary.length > 0 ? (
+                  <span>主线和支线 · 已完成 {completed} 项 · 未完成 {ordinary.length - completed} 项</span>
+                ) : null}
               </div>
             </div>
 
@@ -164,7 +170,7 @@ export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: Slee
               <div className="sleep-missed">
                 <p className="sleep-missed__title">
                   <WarningCircle size={18} aria-hidden="true" />
-                  还没完成
+                  还没完成的日常
                 </p>
                 <ul>
                   {missed.map((task) => (
@@ -176,7 +182,7 @@ export function SleepPanel({ state, tasks, onClose, onChanged, onMessage }: Slee
                 </ul>
               </div>
             ) : (
-              <p className="sleep-all-done">今天都完成了。关灯，睡觉。</p>
+              <p className="sleep-all-done">{state.dailyTotal > 0 ? "今天的日常都完成了。" : "今天没有安排日常。"}</p>
             )}
 
             {missedRequired > 0 ? (
