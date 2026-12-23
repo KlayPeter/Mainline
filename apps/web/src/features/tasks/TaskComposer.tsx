@@ -24,14 +24,17 @@ import {
 import { TaskPlanSuggestion } from "../ai-proposals/TaskPlanSuggestion";
 import { useDialogFocus } from "../daily/use-dialog-focus";
 import { fetchGoalMap } from "../goals/api";
+import { createTaskFromReview, ReviewApiError } from "../reviews/api";
 
 interface TaskComposerProps {
   defaultLane?: TaskLane;
   initialTitle?: string;
+  reviewDate?: string;
   task?: Task;
   scheduledDate: string;
   onClose(): void;
   onSaved(task: Task): void;
+  onReviewAlreadyPlanned?(reviewDate: string): void;
 }
 
 interface ComposerForm {
@@ -79,7 +82,9 @@ function getInitialForm(
   };
 }
 
-export function TaskComposer({ defaultLane, initialTitle = "", task, scheduledDate, onClose, onSaved }: TaskComposerProps) {
+export function TaskComposer({
+  defaultLane, initialTitle = "", reviewDate, task, scheduledDate, onClose, onSaved, onReviewAlreadyPlanned,
+}: TaskComposerProps) {
   const [form, setForm] = useState<ComposerForm>(() => getInitialForm(task, scheduledDate, defaultLane, initialTitle));
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -107,6 +112,7 @@ export function TaskComposer({ defaultLane, initialTitle = "", task, scheduledDa
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
     setError(null);
     setIsSaving(true);
 
@@ -133,13 +139,22 @@ export function TaskComposer({ defaultLane, initialTitle = "", task, scheduledDa
     };
 
     try {
-      const saved = task
-        ? await updateTask(task.id, taskInput)
-        : await createTask(input);
+      let saved: Task;
+      if (task) {
+        saved = await updateTask(task.id, taskInput);
+      } else if (reviewDate) {
+        saved = await createTaskFromReview(reviewDate, input);
+      } else {
+        saved = await createTask(input);
+      }
       onSaved(saved);
     } catch (caughtError) {
+      if (reviewDate && caughtError instanceof ReviewApiError && caughtError.code === "REVIEW_NEXT_STEP_ALREADY_PLANNED") {
+        onReviewAlreadyPlanned?.(reviewDate);
+      }
       setError(
-        caughtError instanceof TaskApiError ? caughtError.message : "任务没有保存成功，请稍后再试。",
+        caughtError instanceof TaskApiError || caughtError instanceof ReviewApiError
+          ? caughtError.message : "任务没有保存成功，请稍后再试。",
       );
     } finally {
       setIsSaving(false);

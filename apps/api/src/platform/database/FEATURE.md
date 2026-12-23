@@ -25,6 +25,9 @@ flowchart LR
     Progress["目标进度变更"] --> Events["目标进度事件"]
     Events --> Export["完整本机备份"]
     Replace --> Events
+    Review["确认安排复盘下一步"] --> Marker["复盘已安排标记"]
+    Marker --> Export
+    Replace --> Marker
 ```
 
 ## 能力边界
@@ -57,13 +60,14 @@ flowchart LR
 8. 恢复前先在数据库旁的 `backups/` 目录落盘安全副本。图片使用新文件名写入，业务记录在一个 SQLite 事务中替换；失败回滚，并回收本次新增的图片。
 9. JSON 导入有 32 MiB 请求上限。备份下载允许更大文件；当前存档超过可恢复的大小时，系统会拒绝替换。
 10. 目标归档时间随 `goals` 导出，进度事件随 `goalProgressEvents` 导出和恢复。旧 v1 文件省略事件时采用空历史，保留目标当前进度与默认未归档状态。
+11. 复盘已安排时间随 `dailyReviews` 导出和恢复。旧 v1 备份没有此字段时，迁移后默认为空。
 
 ## 代码地图
 
 ### 主要实现
 
 - `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`：迁移清单，包含目标归档时间、追加式进度事件和现有本地业务表。
+- `apps/api/src/platform/database/migrations.ts`：迁移清单，包含目标归档时间、追加式进度事件、复盘安排时间和现有本地业务表。
 - `apps/api/src/modules/tasks/repository.ts`：第一个领域 Repository，在此 Adapter 连接上执行任务 SQL。
 - `apps/api/src/app.ts`：应用生命周期中创建并关闭本地数据库。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
@@ -97,3 +101,4 @@ flowchart LR
 | 2026-12-23 | 本机资料迁移新增角色服装列，继续通过资料快照导出 | `pnpm check` |
 | 2026-12-23 | 备份预览与事务恢复，落盘当前安全副本 | `pnpm check` |
 | 2026-12-23 | 迁移目标归档字段和进度事件表，兼容当前与旧 v1 备份 | `pnpm check` |
+| 2026-12-23 | 增加复盘下一步安排时间，随 v1 备份导出和恢复 | `pnpm check` |

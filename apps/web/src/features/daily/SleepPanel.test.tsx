@@ -104,7 +104,7 @@ describe("SleepPanel", () => {
         activityTasks={[
           task,
           { ...task, id: "main-1", kind: "main", lane: "main" },
-          { ...plannedTask, id: "side-1", kind: "side", lane: "side" },
+          { ...plannedTask, id: "side-1", kind: "side", lane: "side", status: "in_progress" },
           { ...plannedTask, id: "other-date", kind: "side", lane: "side", scheduledDate: "2026-12-05" },
         ]}
         onChanged={onChanged}
@@ -118,6 +118,7 @@ describe("SleepPanel", () => {
     expect(screen.getByRole("heading", { name: "准备睡了？" })).toBeVisible();
     expect(screen.getByText("日常完成")).toBeVisible();
     expect(screen.getByText("主线和支线 · 已完成 1 项 · 未完成 1 项")).toBeVisible();
+    expect(screen.getByText("结算时会暂停进行中的专注。")).toBeVisible();
     expect(screen.getByText("睡前看两个知识视频")).toBeVisible();
     expect(screen.getByText("现在睡，这 1 项必做会记漏做，心情 -2。")).toBeVisible();
 

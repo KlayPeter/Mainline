@@ -45,6 +45,10 @@ function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, Math.round(value)));
 }
 
+function getUndoDeadline(day: DayRecord): number {
+  return day.closedAt ? Date.parse(day.closedAt) + UNDO_WINDOW_MS : Number.NEGATIVE_INFINITY;
+}
+
 function timeBlockFor(windowStart: string | null): Task["timeBlock"] {
   if (!windowStart) {
     return "anytime";
@@ -147,6 +151,8 @@ export class DailyService {
   }
 
   completeTask(id: string): Task {
+    const now = this.now();
+    const day = this.ensureActiveDay(now);
     const task = this.taskRepository.findById(id);
 
     if (!task || task.kind !== "daily") {
@@ -161,13 +167,11 @@ export class DailyService {
       throw new DailyDomainError("DAILY_TASK_CONFLICT", "这条日常已经结算，不能再勾选。", 409);
     }
 
-    const day = this.repository.findDay(task.scheduledDate);
-
-    if (day?.closedAt) {
+    if (day.closedAt || task.scheduledDate !== day.date) {
       throw new DailyDomainError("DAILY_DAY_CLOSED", "这一天的日常已经结算了。", 409);
     }
 
-    const nowIso = this.now().toISOString();
+    const nowIso = now.toISOString();
 
     return this.repository.transaction(() => {
       const completed = this.taskRepository.complete(id, nowIso, DAILY_EXPERIENCE, task.focusSeconds);
@@ -238,7 +242,7 @@ export class DailyService {
     }
 
     const day = this.repository.findDay(date)!;
-    this.repository.transaction(() => this.closeDayInternal(day, input.mode, reason));
+    this.closeDayInternal(day, input.mode, reason);
 
     return this.buildState(this.repository.findDay(date)!);
   }
@@ -259,23 +263,23 @@ export class DailyService {
 
     const now = this.now();
 
-    if (now.getTime() - Date.parse(day.closedAt) > UNDO_WINDOW_MS) {
+    if (now.getTime() > getUndoDeadline(day)) {
       throw new DailyDomainError("DAILY_UNDO_EXPIRED", "已经超过 5 分钟，不能撤销了。", 409);
     }
 
     const nowIso = now.toISOString();
+    const closeDueAt = new Date(Math.max(Date.parse(day.closeDueAt), now.getTime() + UNDO_WINDOW_MS)).toISOString();
 
     return this.repository.transaction(() => {
       this.taskRepository.revertDailyMissed(date, nowIso);
       this.stats.deleteBySource("day_close", date);
-      this.repository.reopenDay(date);
+      this.repository.reopenDay(date, closeDueAt);
 
       return this.buildState(this.repository.findDay(date)!);
     });
   }
 
-  private ensureActiveDay(): DayRecord {
-    const now = this.now();
+  private ensureActiveDay(now = this.now()): DayRecord {
     const nowIso = now.toISOString();
     const today = getLocalDate(now);
     let latest = this.repository.latestDay();
@@ -283,6 +287,10 @@ export class DailyService {
     if (!latest) {
       latest = this.repository.createDay(today, localDateTimeIso(today, 1), nowIso);
       this.ensureInstances(today);
+      return latest;
+    }
+
+    if (latest.mode !== "auto" && now.getTime() <= getUndoDeadline(latest)) {
       return latest;
     }
 
@@ -343,45 +351,48 @@ export class DailyService {
     const missedRequired = Math.max(0, counts.requiredTotal - counts.requiredCompleted);
     const reasonLabel = mode === "leave" ? "请假" : mode === "sick_leave" ? "病假" : "睡前未完成";
 
-    this.taskRepository.markDailyMissed(day.date, reasonLabel, nowIso);
+    return this.repository.transaction(() => {
+      this.taskRepository.pauseRunningForDate(day.date, mode === "auto" ? day.closeDueAt : nowIso);
+      this.taskRepository.markDailyMissed(day.date, reasonLabel, nowIso);
 
-    const missMood = mode === "sleep" || mode === "auto"
-      ? Math.max(MISS_MOOD_DAILY_CAP, missedRequired * MISS_MOOD_PER_ITEM)
-      : 0;
-    const allDone = counts.requiredTotal > 0 && counts.requiredCompleted === counts.requiredTotal;
-    const allDoneMood = allDone ? ALL_DONE_MOOD : 0;
-    const allDonePoints = allDone ? ALL_DONE_POINTS : 0;
-    const moodAfter = clamp(this.stats.getMood() + missMood + allDoneMood, 0, 100);
-    const drift = mode === "auto" ? 0 : Math.round((60 - moodAfter) * 0.1);
-    const totalMood = missMood + allDoneMood + drift;
+      const missMood = mode === "sleep" || mode === "auto"
+        ? Math.max(MISS_MOOD_DAILY_CAP, missedRequired * MISS_MOOD_PER_ITEM)
+        : 0;
+      const allDone = counts.requiredTotal > 0 && counts.requiredCompleted === counts.requiredTotal;
+      const allDoneMood = allDone ? ALL_DONE_MOOD : 0;
+      const allDonePoints = allDone ? ALL_DONE_POINTS : 0;
+      const moodAfter = clamp(this.stats.getMood() + missMood + allDoneMood, 0, 100);
+      const drift = mode === "auto" ? 0 : Math.round((60 - moodAfter) * 0.1);
+      const totalMood = missMood + allDoneMood + drift;
 
-    if (totalMood !== 0 || allDonePoints !== 0) {
-      this.stats.grant(
-        "day_close",
-        day.date,
-        mergeGrants([
-          ["mood", totalMood],
-          ["points", allDonePoints],
-        ]),
-        {
-          createdAt: nowIso,
-          note: allDone ? "日常全部完成" : `日常漏做 ${missedRequired} 项`,
-        },
-      );
-    }
+      if (totalMood !== 0 || allDonePoints !== 0) {
+        this.stats.grant(
+          "day_close",
+          day.date,
+          mergeGrants([
+            ["mood", totalMood],
+            ["points", allDonePoints],
+          ]),
+          {
+            createdAt: nowIso,
+            note: allDone ? "日常全部完成" : `日常漏做 ${missedRequired} 项`,
+          },
+        );
+      }
 
-    this.repository.closeDay(day.date, {
-      date: day.date,
-      mode,
-      closedAt: nowIso,
-      leaveReason: reason.trim() || null,
-      requiredTotal: counts.requiredTotal,
-      requiredCompleted: counts.requiredCompleted,
-      dailyTotal: counts.total,
-      dailyCompleted: counts.completed,
+      this.repository.closeDay(day.date, {
+        date: day.date,
+        mode,
+        closedAt: nowIso,
+        leaveReason: reason.trim() || null,
+        requiredTotal: counts.requiredTotal,
+        requiredCompleted: counts.requiredCompleted,
+        dailyTotal: counts.total,
+        dailyCompleted: counts.completed,
+      });
+
+      return missMood;
     });
-
-    return missMood;
   }
 
   private ensureInstances(date: string): void {
@@ -417,14 +428,17 @@ export class DailyService {
   private buildState(day: DayRecord): DayState {
     const counts = this.taskRepository.countDaily(day.date);
     const latest = this.repository.latestDay();
-    const canUndo = Boolean(day.closedAt)
-      && latest?.date === day.date
-      && this.now().getTime() - Date.parse(day.closedAt!) <= UNDO_WINDOW_MS;
+    const undoDeadline = getUndoDeadline(day);
+    const canUndo = latest?.date === day.date && this.now().getTime() <= undoDeadline;
+    const refreshAt = canUndo
+      ? new Date(undoDeadline).toISOString()
+      : day.closedAt ? localDateTimeIso(day.date, 1) : day.closeDueAt;
 
     return {
       date: day.date,
       closed: Boolean(day.closedAt),
       closeDueAt: day.closeDueAt,
+      refreshAt,
       extensionCount: day.extensionCount,
       mode: day.mode,
       leaveReason: day.leaveReason,

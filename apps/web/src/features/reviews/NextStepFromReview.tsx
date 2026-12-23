@@ -4,7 +4,11 @@ import type { DailyReview } from "@mainline/contracts";
 
 import { fetchReviews } from "./api";
 
-export function NextStepFromReview({ date, onPlan }: { date: string; onPlan(title: string): void }) {
+export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
+  date: string;
+  plannedReviewDate?: string;
+  onPlan(title: string, reviewDate: string): void;
+}) {
   const [review, setReview] = useState<DailyReview>();
 
   useEffect(() => {
@@ -25,7 +29,7 @@ export function NextStepFromReview({ date, onPlan }: { date: string; onPlan(titl
     return () => controller.abort();
   }, [date]);
 
-  if (!review || review.date >= date) return null;
+  if (!review || review.date >= date || review.nextStepPlannedAt || review.date === plannedReviewDate) return null;
 
   const title = review.nextStep.trim().replace(/\s+/g, " ").slice(0, 120).replace(/[\uD800-\uDBFF]$/u, "");
 
@@ -35,7 +39,7 @@ export function NextStepFromReview({ date, onPlan }: { date: string; onPlan(titl
         <h2 id="review-next-step-heading">上次复盘的下一步</h2>
         <p>{review.nextStep}</p>
       </div>
-      <button className="text-button" onClick={() => onPlan(title)} type="button">
+      <button className="text-button" onClick={() => onPlan(title, review.date)} type="button">
         安排为今日任务 <ArrowUpRight aria-hidden="true" size={16} />
       </button>
     </section>

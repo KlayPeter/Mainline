@@ -24,6 +24,8 @@ flowchart LR
     Web --> Recovery["GET /system/backup/recovery/:filename"]
     Week["周复盘装配"] --> Day["当前逻辑日"]
     Day --> Stats["GET /stats/weekly-review"]
+    Plan["POST /reviews/:date/next-step-task"] --> Review["ReviewService"]
+    Review --> Task["在同一 SQLite 连接调用 TaskService"]
 ```
 
 ## 能力边界
@@ -56,7 +58,7 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/app.ts`：Fastify 实例和路由注册。
+- `apps/api/src/app.ts`：Fastify 实例、路由注册与复盘下一步安排的任务服务装配。
 - `apps/api/src/index.ts`：本地服务启动。
 - `apps/api/src/modules/system/routes.ts`：健康检查、存储状态、备份下载、预览、恢复与安全副本下载的 HTTP 边界。
 - `apps/api/src/modules/system/service.ts`：健康检查事实数据。
@@ -81,3 +83,4 @@ flowchart LR
 | 2026-08-14 | 装配首次问卷与人生状态 API 模块 | `pnpm check` |
 | 2026-12-23 | 增加本机备份预览、恢复与安全副本下载 | `pnpm check` |
 | 2026-12-23 | 装配目标进度与周复盘的逻辑日读写 | `pnpm check` |
+| 2026-12-23 | 装配共享 SQLite 连接的复盘下一步与任务创建 | `pnpm check` |

@@ -1,4 +1,4 @@
-import type { DailyReview, DailyReviewInput, ReviewListResponse } from "@mainline/contracts";
+import type { DailyReview, DailyReviewInput, ReviewListResponse, Task, TaskCreateInput } from "@mainline/contracts";
 
 import { ReviewRepository } from "./repository.js";
 
@@ -8,7 +8,10 @@ function assertDate(value: string) {
 }
 
 export class ReviewService {
-  constructor(private readonly repository: ReviewRepository) {}
+  constructor(
+    private readonly repository: ReviewRepository,
+    private readonly createTask: (input: TaskCreateInput) => Task,
+  ) {}
   list(date?: string): ReviewListResponse {
     if (!date) {
       return { reviews: this.repository.list(30) };
@@ -22,5 +25,9 @@ export class ReviewService {
     const now = new Date().toISOString();
     const current = this.repository.find(date);
     return this.repository.save({ date, progress: input.progress.trim(), obstacles: input.obstacles.trim(), nextStep: input.nextStep.trim(), keepAsMemory: input.keepAsMemory, createdAt: current?.createdAt ?? now, updatedAt: now });
+  }
+
+  planNextStep(date: string, input: TaskCreateInput) {
+    return this.repository.planNextStep(date, () => this.createTask(input));
   }
 }

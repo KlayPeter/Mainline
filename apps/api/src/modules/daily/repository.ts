@@ -274,18 +274,18 @@ export class DailyRepository {
       );
   }
 
-  reopenDay(date: string): void {
+  reopenDay(date: string, closeDueAt: string): void {
     this.database
       .prepare(
         `
           UPDATE days
-          SET closed_at = NULL, mode = NULL, leave_reason = NULL,
+          SET close_due_at = ?, closed_at = NULL, mode = NULL, leave_reason = NULL,
               required_total = NULL, required_completed = NULL,
               daily_total = NULL, daily_completed = NULL
           WHERE date = ?
         `,
       )
-      .run(date);
+      .run(closeDueAt, date);
   }
 
   countLeaveDays(month: string): number {

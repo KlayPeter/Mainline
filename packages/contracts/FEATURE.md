@@ -45,6 +45,8 @@ flowchart LR
 - `BackupDocumentSchema`、`BackupPreviewSchema`、`BackupRestoreResultSchema`：v1 备份导入、预览计数与恢复结果。
 - `GoalEditInputSchema`、`GoalArchiveInputSchema`：目标信息编辑与归档恢复；`GoalSchema` 返回归档时间与衡量方式是否锁定。
 - `WeeklyReviewSchema`：逻辑周日期、主线安排与完成、目标进度起止值和净变化。
+- `DayStateSchema.refreshAt`：服务端给出的下次日结、撤销到期或切日的刷新时刻。
+- `DailyReviewSchema`：复盘可包含服务器记录的下一步安排时间。安排请求复用 `TaskCreateInputSchema`。
 
 ### 主要测试
 
@@ -70,3 +72,4 @@ flowchart LR
 | 2026-12-23 | 新增备份导入、预览计数与恢复结果契约 | `pnpm check` |
 | 2026-12-23 | 新增任务接续响应契约，包含涉及任务与主线降为支线的结果 | `pnpm check` |
 | 2026-12-23 | 新增周复盘契约，v1 备份可携带目标进度事件 | `pnpm check` |
+| 2026-12-23 | 每日复盘响应支持下一步安排时间，兼容省略此字段的旧数据 | `pnpm check` |

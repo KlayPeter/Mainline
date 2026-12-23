@@ -15,13 +15,16 @@ last_reviewed: 2026-12-06
 flowchart LR
     Template["日常模板 CRUD"] --> Ensure["ensureActiveDay"]
     Ensure --> Instance["tasks kind=daily 当日实例"]
-    Instance --> Complete["勾选完成"]
+    Instance --> Validate["勾选时先同步逻辑日，确认当天尚未结算"]
+    Validate --> Complete["勾选完成"]
     Complete --> Task["TaskRepository.complete +5 经验"]
     Complete --> Ledger["stat_ledger +2 积分 +2 心情 +属性"]
     Instance --> Sleep["准备睡了 / 延迟 / 请假"]
     Sleep --> Close["日结：漏做、全完成奖励、心情回落"]
     Close --> Day[("days 结算记录")]
-    Undo["5 分钟内撤销"] --> Close
+    Close --> Pause["暂停该日普通任务的专注计时"]
+    Day --> Refresh["跨午夜时保留撤销窗口"]
+    Undo["5 分钟内撤销并重开逻辑日"] --> Ensure
 ```
 
 ## 能力边界
@@ -46,12 +49,12 @@ flowchart LR
 1. `daily_task_templates` 保存模板；实例复用 `tasks`，`kind='daily'`、`template_id` 指向模板。
 2. 实例只为当前活动逻辑日生成；`template_id + scheduled_date` 唯一，重复调用不会重复生成。模板停用后不再生成未来实例，历史实例保留。
 3. 模板修改会同步当天尚未完成的实例；已结算实例不改写。
-4. 日常完成由 `/daily-tasks/:id/complete` 收口，普通 `/tasks/:id/complete` 与 `/mark-incomplete` 拒绝日常任务。
+4. 日常完成由 `/daily-tasks/:id/complete` 收口。勾选先推进到当前逻辑日，再检查任务是否属于尚未结算的当天。已完成实例可安全重试，过期的未完成实例不会入账。普通 `/tasks/:id/complete` 与 `/mark-incomplete` 拒绝日常任务。
 5. 完成一条日常：+2 积分、+5 经验、+2 心情，并按模板给属性；必做全部完成在日结时再 +2 积分、+2 心情。
 6. 日结把未完成的日常标为 `incomplete` 并写原因；必做漏做每项心情 -2、单日封顶 -6；请假/病假不扣心情。
-7. 日结的 `mode` 为 `sleep`、`auto`、`leave` 或 `sick_leave`；自动结算不做心情自然回落。
-8. 默认截止到本地 24:00；每次延迟 +30 分钟，最晚到次日 02:00。未结算前仍显示前一天，结算后才进入新一天。
-9. 撤销只允许最近一次结算且不超过 5 分钟；撤销会回滚漏做状态和该次 `day_close` 账本，已完成日常的积分/经验保留。
+7. 日结的 `mode` 为 `sleep`、`auto`、`leave` 或 `sick_leave`。同一事务暂停该日进行中的普通任务专注。手动结算按当前时刻计时，自动结算按当日截止时间计时，自动结算不做心情自然回落。
+8. 默认截止到本地 24:00，每次手动延迟 30 分钟，最晚次日 02:00。已跨午夜的手动结算在 5 分钟撤销窗口内保留刚结算的逻辑日。API 通过 `refreshAt` 告知前端下次可能发生日结、撤销到期或切日的时刻。
+9. 撤销只允许最近一次结算且不超过 5 分钟。撤销回滚漏做状态与本次 `day_close` 账本，已完成日常的积分与经验保留。重开后的截止至少比撤销时间晚 5 分钟，已暂停的专注需手动继续。
 10. 请假每月 4 天；病假不占额度但必须写原因。多日未打开时逐日补结算，跳过更早于 30 天的日期，总心情扣分封顶 -10。
 11. SQL 只出现在 Repository；路由负责 TypeBox 边界与错误映射。
 
@@ -80,3 +83,4 @@ flowchart LR
 | 日期 | 变更 | 验证 |
 | --- | --- | --- |
 | 2026-12-06 | 建立日常模板、逻辑日、睡前结算、属性账本与 Today/我的界面 | `pnpm check` |
+| 2026-12-23 | 修复午夜勾选竞态与撤销窗口，结算时暂停当天仍进行的专注 | `pnpm check` |

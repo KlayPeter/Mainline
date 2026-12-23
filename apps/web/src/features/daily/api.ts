@@ -12,7 +12,11 @@ import {
   type Task,
 } from "@mainline/contracts";
 
-export class DailyApiError extends Error {}
+export class DailyApiError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
 
 async function getMessage(response: Response): Promise<string> {
   const body = (await response.json().catch(() => undefined)) as { message?: unknown } | undefined;
@@ -24,7 +28,7 @@ async function readDayState(responsePromise: Promise<Response>): Promise<DayStat
   const response = await responsePromise;
 
   if (!response.ok) {
-    throw new DailyApiError(await getMessage(response));
+    throw new DailyApiError(await getMessage(response), response.status);
   }
 
   const payload: unknown = await response.json();
@@ -84,7 +88,7 @@ export async function completeDailyTask(id: string): Promise<Task> {
   });
 
   if (!response.ok) {
-    throw new DailyApiError(await getMessage(response));
+    throw new DailyApiError(await getMessage(response), response.status);
   }
 
   const payload: unknown = await response.json();

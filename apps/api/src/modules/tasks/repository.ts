@@ -127,6 +127,20 @@ function toTask(row: TaskRow): Task {
   };
 }
 
+export function getFocusedSeconds(task: Task, now: Date): number {
+  if (!task.activeStartedAt) {
+    return task.focusSeconds;
+  }
+
+  const activeStartedAt = new Date(task.activeStartedAt).getTime();
+
+  if (Number.isNaN(activeStartedAt)) {
+    return task.focusSeconds;
+  }
+
+  return task.focusSeconds + Math.max(0, Math.floor((now.getTime() - activeStartedAt) / 1000));
+}
+
 const openTaskStatuses = "('planned', 'in_progress', 'paused', 'interrupted', 'pending_resolution')";
 
 export class TaskRepository {
@@ -482,6 +496,21 @@ export class TaskRepository {
       .run(focusSeconds, pausedAt, id);
     this.addExecutionEvent(id, "paused", null, pausedAt);
     return this.findById(id)!;
+  }
+
+  pauseRunningForDate(scheduledDate: string, pausedAt: string): void {
+    const rows = this.database
+      .prepare("SELECT * FROM tasks WHERE scheduled_date = ? AND kind != 'daily' AND status = 'in_progress'")
+      .all(scheduledDate) as unknown as TaskRow[];
+    const cutoff = new Date(pausedAt);
+
+    for (const row of rows) {
+      const task = toTask(row);
+      const eventAt = task.activeStartedAt && Date.parse(task.activeStartedAt) > cutoff.getTime()
+        ? task.activeStartedAt
+        : pausedAt;
+      this.pause(task.id, getFocusedSeconds(task, cutoff), eventAt);
+    }
   }
 
   resume(id: string, resumedAt: string): Task {

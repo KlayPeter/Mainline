@@ -16,7 +16,7 @@ import type {
 
 import { addDays } from "../daily/time.js";
 import { TaskDomainError } from "./errors.js";
-import { TaskRepository } from "./repository.js";
+import { getFocusedSeconds, TaskRepository } from "./repository.js";
 import { GoalRepository } from "../goals/repository.js";
 
 function getLocalDate(): string {
@@ -185,7 +185,7 @@ export class TaskService {
     }
 
     const now = new Date();
-    return this.repository.pause(id, this.getFocusedSeconds(existing, now), now.toISOString());
+    return this.repository.pause(id, getFocusedSeconds(existing, now), now.toISOString());
   }
 
   resume(id: string): Task {
@@ -212,7 +212,7 @@ export class TaskService {
     }
 
     const now = new Date();
-    return this.repository.interrupt(id, reason, this.getFocusedSeconds(existing, now), now.toISOString());
+    return this.repository.interrupt(id, reason, getFocusedSeconds(existing, now), now.toISOString());
   }
 
   complete(id: string): Task {
@@ -235,7 +235,7 @@ export class TaskService {
     }
 
     const now = new Date().toISOString();
-    return this.repository.complete(id, now, existing.experienceReward, this.getFocusedSeconds(existing, new Date(now)));
+    return this.repository.complete(id, now, existing.experienceReward, getFocusedSeconds(existing, new Date(now)));
   }
 
   submitResult(id: string, input: TaskResultSubmissionInput): Task {
@@ -256,7 +256,7 @@ export class TaskService {
     }
 
     const now = new Date();
-    return this.repository.submitResult(id, summary, input.selfAssessment, now.toISOString(), this.getFocusedSeconds(existing, now));
+    return this.repository.submitResult(id, summary, input.selfAssessment, now.toISOString(), getFocusedSeconds(existing, now));
   }
 
   confirmResult(id: string): Task {
@@ -274,7 +274,7 @@ export class TaskService {
       id,
       new Date().toISOString(),
       this.getExperienceForAssessment(existing.experienceReward, existing.selfAssessment),
-      this.getFocusedSeconds(existing, new Date()),
+      getFocusedSeconds(existing, new Date()),
     );
   }
 
@@ -295,7 +295,7 @@ export class TaskService {
       ? new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString()
       : null;
 
-    return this.repository.markIncomplete(id, reason, penaltyDueAt, now.toISOString(), this.getFocusedSeconds(existing, now));
+    return this.repository.markIncomplete(id, reason, penaltyDueAt, now.toISOString(), getFocusedSeconds(existing, now));
   }
 
   claimReward(id: string): Task {
@@ -395,19 +395,5 @@ export class TaskService {
 
   private canSettleExecution(status: Task["status"]): boolean {
     return ["planned", "in_progress", "paused", "interrupted"].includes(status);
-  }
-
-  private getFocusedSeconds(task: Task, now: Date): number {
-    if (!task.activeStartedAt) {
-      return task.focusSeconds;
-    }
-
-    const activeStartedAt = new Date(task.activeStartedAt).getTime();
-
-    if (Number.isNaN(activeStartedAt)) {
-      return task.focusSeconds;
-    }
-
-    return task.focusSeconds + Math.max(0, Math.floor((now.getTime() - activeStartedAt) / 1000));
   }
 }

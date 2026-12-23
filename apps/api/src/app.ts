@@ -56,7 +56,7 @@ export function createApp(options: MainlineAppOptions = {}) {
   const goalService = new GoalService(goalRepository);
   const onboardingService = new OnboardingService(new OnboardingRepository(database.getConnection()));
   const reminderService = new ReminderService(new ReminderRepository(database.getConnection()));
-  const reviewService = new ReviewService(new ReviewRepository(database.getConnection()));
+  const reviewService = new ReviewService(new ReviewRepository(database.getConnection()), (input) => taskService.create(input));
   const aiProposalService = new AiProposalService(
     new AiProposalRepository(database.getConnection()),
     options.aiProvider ?? createDeepSeekPlanner(),

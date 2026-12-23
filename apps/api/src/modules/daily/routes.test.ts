@@ -215,6 +215,89 @@ describe("daily routes", () => {
     expect(yesterdayTasks[0]).toMatchObject({ status: "incomplete", incompleteReason: "睡前未完成" });
   });
 
+  it.each([
+    {
+      label: "close just before midnight",
+      extend: false,
+      closeAt: "2026-12-06T23:58:00+08:00",
+      undoAt: "2026-12-07T00:02:00+08:00",
+      reopenedUntil: "2026-12-06T16:07:00.000Z",
+    },
+    {
+      label: "close after midnight with an extension",
+      extend: true,
+      closeAt: "2026-12-07T00:28:00+08:00",
+      undoAt: "2026-12-07T00:31:00+08:00",
+      reopenedUntil: "2026-12-06T16:36:00.000Z",
+    },
+  ])("preserves the undo window across midnight for $label", async ({ extend, closeAt, undoAt, reopenedUntil }) => {
+    const date = "2026-12-06";
+    const nextDate = "2026-12-07";
+    const clock = { now: "2026-12-06T23:50:00+08:00" };
+    const app = createTestApp(clock);
+    await createTemplate(app);
+    const [task] = await listTasks(app, date);
+
+    if (extend) {
+      const extended = await app.inject({ method: "POST", url: `/days/${date}/extend` });
+      expect(extended.statusCode).toBe(200);
+    }
+
+    clock.now = closeAt;
+    const close = () => app.inject({ method: "POST", url: `/days/${date}/close`, payload: { mode: "sleep" } });
+    const closed = await close();
+    expect(closed.statusCode).toBe(200);
+    expect(closed.json()).toMatchObject({
+      date,
+      closed: true,
+      canUndo: true,
+      refreshAt: new Date(Date.parse(closeAt) + 300_000).toISOString(),
+    });
+
+    clock.now = undoAt;
+    const stillClosed = await app.inject({ method: "GET", url: "/days/state" });
+    expect(stillClosed.json()).toMatchObject({ date, closed: true, canUndo: true });
+    expect(await listTasks(app, nextDate)).toEqual([]);
+    expect(await stats(app)).toMatchObject({ points: 0, mood: 58 });
+
+    const undone = await app.inject({ method: "POST", url: `/days/${date}/undo` });
+    expect(undone.statusCode).toBe(200);
+    expect(undone.json()).toMatchObject({ date, closed: false, closeDueAt: reopenedUntil, refreshAt: reopenedUntil });
+    expect((await listTasks(app, date))[0]).toMatchObject({ id: task.id, status: "planned" });
+    expect(await stats(app)).toMatchObject({ points: 0, mood: 60 });
+
+    const complete = () => app.inject({ method: "POST", url: `/daily-tasks/${task.id}/complete` });
+    expect((await complete()).statusCode).toBe(200);
+    const reclosed = await close();
+    expect(reclosed.statusCode).toBe(200);
+    expect(await stats(app)).toMatchObject({ points: 4, experience: 5 });
+
+    clock.now = new Date(Date.parse(reclosed.json().refreshAt) + 1).toISOString();
+    const advanced = await app.inject({ method: "GET", url: "/days/state" });
+    expect(advanced.json()).toMatchObject({ date: nextDate, closed: false });
+    expect((await complete()).statusCode).toBe(200);
+    expect(await stats(app)).toMatchObject({ points: 4, experience: 5 });
+  });
+
+  it.each([false, true])("rejects a stale check after the deadline with a prior refresh of %s", async (refreshFirst) => {
+    const date = "2026-12-06";
+    const clock = { now: "2026-12-06T23:59:50+08:00" };
+    const app = createTestApp(clock);
+    await createTemplate(app);
+    const [task] = await listTasks(app, date);
+
+    clock.now = "2026-12-07T00:00:10+08:00";
+    if (refreshFirst) {
+      expect((await app.inject({ method: "GET", url: "/days/state" })).json().date).toBe("2026-12-07");
+    }
+
+    const rejected = await app.inject({ method: "POST", url: `/daily-tasks/${task.id}/complete` });
+    expect(rejected.statusCode).toBe(409);
+    expect((await listTasks(app, date))[0]).toMatchObject({ id: task.id, status: "incomplete" });
+    expect((await app.inject({ method: "GET", url: "/days/state" })).json().date).toBe("2026-12-07");
+    expect(await stats(app)).toMatchObject({ points: 0, experience: 0, mood: 58 });
+  });
+
   it("records leave without a mood penalty and requires a reason for sick leave", async () => {
     const clock = { now: "2026-12-06T12:00:00+08:00" };
     const app = createTestApp(clock);

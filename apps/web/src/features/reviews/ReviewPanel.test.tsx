@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DailyReview, DayState } from "@mainline/contracts";
 
@@ -126,6 +126,27 @@ describe("NextStepFromReview", () => {
     expect(onPlan).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "安排为今日任务" }));
-    expect(onPlan).toHaveBeenCalledWith(review.nextStep);
+    expect(onPlan).toHaveBeenCalledWith(review.nextStep, review.date);
+  });
+
+  it("hides the latest planned step without substituting an older review", async () => {
+    const earlierReview = { ...review, date: "2026-08-13", nextStep: "较早的下一步" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json({ reviews: [review, earlierReview] }))
+      .mockResolvedValueOnce(json({ reviews: [{ ...review, nextStepPlannedAt: review.updatedAt }, earlierReview] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const onPlan = vi.fn();
+    const { rerender, unmount } = render(<NextStepFromReview date="2026-08-15" onPlan={onPlan} />);
+    expect(await screen.findByRole("button", { name: "安排为今日任务" })).toBeVisible();
+
+    rerender(<NextStepFromReview date="2026-08-15" plannedReviewDate={review.date} onPlan={onPlan} />);
+    expect(screen.queryByRole("button", { name: "安排为今日任务" })).not.toBeInTheDocument();
+    unmount();
+
+    await act(async () => {
+      render(<NextStepFromReview date="2026-08-15" onPlan={onPlan} />);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("button", { name: "安排为今日任务" })).not.toBeInTheDocument();
   });
 });

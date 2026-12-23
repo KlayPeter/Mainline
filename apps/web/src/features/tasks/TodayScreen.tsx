@@ -241,7 +241,8 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
   const [message, setMessage] = useState<string | null>(null);
   const [actionTaskId, setActionTaskId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
-  const [draft, setDraft] = useState<{ lane?: TaskLane; title?: string }>({});
+  const [draft, setDraft] = useState<{ lane?: TaskLane; title?: string; reviewDate?: string }>({});
+  const [plannedReviewDate, setPlannedReviewDate] = useState<string>();
   const [isInterruptionOpen, setIsInterruptionOpen] = useState(false);
   const [resultTask, setResultTask] = useState<Task | undefined>();
   const [incompleteTask, setIncompleteTask] = useState<Task | undefined>();
@@ -316,7 +317,7 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
       return;
     }
 
-    const due = dayState ? Date.parse(dayState.closeDueAt) : Date.now() + 60_000;
+    const due = dayState ? Date.parse(dayState.refreshAt ?? dayState.closeDueAt) : Date.now() + 60_000;
     const delay = Math.max(1_000, due - Date.now() + 1_000);
     const wasActiveDate = selectedDate === dayState?.date;
     const timer = window.setTimeout(() => {
@@ -399,6 +400,9 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
       await refreshDay();
       setMessage(`已完成：${task.title}，+2 积分。`);
     } catch (error) {
+      if (error instanceof DailyApiError && error.status === 409) {
+        await refreshDay();
+      }
       setMessage(error instanceof DailyApiError ? error.message : "这条日常没有勾上，请稍后再试。");
     } finally {
       setActionTaskId(null);
@@ -415,6 +419,9 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
       await refreshDay();
       setMessage("已撤销今天的结算。");
     } catch (error) {
+      if (error instanceof DailyApiError && error.status === 409) {
+        await refreshDay();
+      }
       setMessage(error instanceof DailyApiError ? error.message : "撤销没有完成，请稍后再试。");
     }
   }
@@ -447,9 +454,9 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
     onComposerOpenChange(false);
   }
 
-  function openComposer(lane: TaskLane, title?: string) {
+  function openComposer(lane: TaskLane, title?: string, reviewDate?: string) {
     setEditingTask(undefined);
-    setDraft({ lane, title });
+    setDraft({ lane, title, reviewDate });
     onComposerOpenChange(true);
   }
 
@@ -549,7 +556,8 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
             {isActiveDay && !dayState.closed ? (
               <NextStepFromReview
                 date={selectedDate}
-                onPlan={(title) => openComposer(openMainTask ? "side" : "main", title)}
+                onPlan={(title, reviewDate) => openComposer(openMainTask ? "side" : "main", title, reviewDate)}
+                plannedReviewDate={plannedReviewDate}
               />
             ) : null}
           </div>
@@ -609,10 +617,15 @@ export function TodayScreen({ avatarOutfit, isComposerOpen, onAvatarPoseChange, 
           defaultLane={draft.lane}
           initialTitle={draft.title}
           onClose={closeComposer}
+          onReviewAlreadyPlanned={setPlannedReviewDate}
           onSaved={(task) => {
+            if (!editingTask && draft.reviewDate) {
+              setPlannedReviewDate(draft.reviewDate);
+            }
             closeComposer();
             void refreshWithMessage(`已安排：${task.title}`);
           }}
+          reviewDate={editingTask ? undefined : draft.reviewDate}
           scheduledDate={selectedDate}
           task={editingTask}
         />

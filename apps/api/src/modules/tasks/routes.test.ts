@@ -166,7 +166,7 @@ describe("task routes", () => {
       method: "POST", url: `/tasks/${yesterdayMain}/interrupt`, payload: { reason: "临时会议" },
     })).json();
     const active = await create("仍在专注", { lane: "side" });
-    const running = (await app.inject({ method: "POST", url: `/tasks/${active}/start` })).json();
+    expect((await app.inject({ method: "POST", url: `/tasks/${active}/start` })).statusCode).toBe(200);
     const report = await create("等待确认的成果", { lane: "growth", completionMode: "result_report" });
     const submitted = { summary: "完成一版草稿", selfAssessment: "excellent" };
     await app.inject({ method: "POST", url: `/tasks/${report}/submit-result`, payload: submitted });
@@ -203,7 +203,7 @@ describe("task routes", () => {
           lane: "side",
           updatedAt: expect.any(String),
         },
-        expect.objectContaining({ id: active, status: "in_progress", activeStartedAt: running.activeStartedAt }),
+        expect.objectContaining({ id: active, status: "paused", activeStartedAt: null }),
         expect.objectContaining({ id: report, status: "pending_resolution", resultSummary: submitted.summary, selfAssessment: submitted.selfAssessment }),
       ]),
     });
@@ -220,7 +220,11 @@ describe("task routes", () => {
     const earlierList = (await app.inject({ method: "GET", url: "/tasks?date=2026-08-13" })).json().tasks;
     expect(earlierList).toMatchObject([{ id: earlier, scheduledDate: "2026-08-13" }]);
     const backup = (await app.inject({ method: "GET", url: "/system/backup" })).json();
-    expect(backup.data.taskExecutionEvents).toMatchObject([{ task_id: yesterdayMain, kind: "interrupted", reason: "临时会议" }]);
+    expect(backup.data.taskExecutionEvents).toHaveLength(2);
+    expect(backup.data.taskExecutionEvents).toEqual(expect.arrayContaining([
+      expect.objectContaining({ task_id: yesterdayMain, kind: "interrupted", reason: "临时会议" }),
+      expect.objectContaining({ task_id: active, kind: "paused" }),
+    ]));
   });
 
   it("keeps yesterday's main as main when open, and disallows carryover after today's closing", async () => {

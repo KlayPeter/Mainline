@@ -438,6 +438,12 @@ const migrations: readonly Migration[] = [
       `);
     },
   },
+  {
+    id: "20261223_018_review_next_step_task",
+    apply(database) {
+      database.exec("ALTER TABLE daily_reviews ADD COLUMN next_step_planned_at TEXT");
+    },
+  },
 ];
 
 export function applyMigrations(database: DatabaseSync): number {

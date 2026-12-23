@@ -81,8 +81,10 @@ describe("TodayScreen", () => {
     };
     let task: Task = plannedTask;
     let day: DayState = dayState;
+    let nextTask: Task | undefined;
+    const planEndpoint = `/api/reviews/${dayState.date}/next-step-task`;
 
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
 
       if (url.includes("/days/state")) {
@@ -103,6 +105,12 @@ describe("TodayScreen", () => {
         }));
       }
 
+      if (url === planEndpoint && init?.method === "POST") {
+        const { title } = JSON.parse(String(init.body)) as { title: string };
+        nextTask = { ...plannedTask, id: "review-task", scheduledDate: day.date, title };
+        return Response.json(nextTask, { status: 201 });
+      }
+
       if (url.endsWith("/close")) {
         day = { ...day, closed: true, mode: "sleep" };
         return new Response(JSON.stringify(day));
@@ -116,7 +124,7 @@ describe("TodayScreen", () => {
         const tasks = task.status === "completed"
           ? [task, { ...plannedTask, id: "task-2", title: "第二条主线" }]
           : [task];
-        return new Response(JSON.stringify({ tasks: url.includes(plannedTask.scheduledDate) ? tasks : [] }));
+        return new Response(JSON.stringify({ tasks: url.includes(plannedTask.scheduledDate) ? tasks : nextTask ? [nextTask] : [] }));
       }
 
       if (url.endsWith("/start") || url.endsWith("/resume")) {
@@ -194,9 +202,16 @@ describe("TodayScreen", () => {
     fireEvent.click(planButton);
     expect(await screen.findByRole("textbox", { name: "任务标题" })).toHaveValue("整理第一节的笔记");
     expect(fetchMock.mock.calls.some(([url]) => url === "/api/tasks")).toBe(false);
+    expect(fetchMock.mock.calls.some(([url]) => url === planEndpoint)).toBe(false);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(planButton).toHaveFocus();
+
+    fireEvent.click(planButton);
+    fireEvent.change(await screen.findByRole("textbox", { name: "任务标题" }), { target: { value: "编辑过的行动" } });
+    fireEvent.click(screen.getByRole("button", { name: "安排任务" }));
+    expect(await screen.findByRole("heading", { name: "编辑过的行动" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "安排为今日任务" })).not.toBeInTheDocument();
   });
 
   it("previews yesterday's work and refreshes today's tasks after an explicit one-click carryover", async () => {
@@ -244,5 +259,46 @@ describe("TodayScreen", () => {
     expect(within(todayMain).getByRole("heading", { name: plannedTask.title })).toBeVisible();
     const other = screen.getByRole("region", { name: "其他安排" });
     expect(within(other).getByRole("heading", { name: yesterday.title })).toBeVisible();
+  });
+
+  it("refreshes to the new logical day when a stale daily checkbox is rejected", async () => {
+    const daily: Task = {
+      ...plannedTask,
+      id: "expired-daily",
+      title: "昨日的日常",
+      kind: "daily",
+      lane: "routine",
+      templateId: "routine-1",
+    };
+    let expired = false;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "/api/days/state") {
+        return Response.json(expired ? { ...dayState, date: "2026-08-15" } : dayState);
+      }
+      if (url.startsWith("/api/tasks/carryover?")) return Response.json({ tasks: [], mainBecomesSide: false });
+      if (url === "/api/reviews") return Response.json({ reviews: [] });
+      if (url === `/api/daily-tasks/${daily.id}/complete`) {
+        expired = true;
+        return Response.json({ code: "DAILY_TASK_CONFLICT", message: "这条日常已经结算，不能再勾选。" }, { status: 409 });
+      }
+      if (url.startsWith("/api/tasks?")) return Response.json({ tasks: url.includes(dayState.date) ? [daily] : [] });
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <TodayScreen
+        avatarOutfit="black"
+        isComposerOpen={false}
+        onAvatarPoseChange={vi.fn()}
+        onComposerOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "完成日常：昨日的日常" }));
+    expect(await screen.findByText("这条日常已经结算，不能再勾选。")).toBeVisible();
+    expect(screen.getByLabelText("查看日期")).toHaveValue("2026-08-15");
+    expect(screen.queryByRole("checkbox", { name: "完成日常：昨日的日常" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/已完成：昨日的日常/)).not.toBeInTheDocument();
   });
 });

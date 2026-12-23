@@ -163,6 +163,9 @@ export function SleepPanel({ activityTasks = [], state, tasks, onClose, onChange
                 {ordinary.length > 0 ? (
                   <span>主线和支线 · 已完成 {completed} 项 · 未完成 {ordinary.length - completed} 项</span>
                 ) : null}
+                {ordinary.some((task) => task.status === "in_progress") ? (
+                  <span>结算时会暂停进行中的专注。</span>
+                ) : null}
               </div>
             </div>
 
