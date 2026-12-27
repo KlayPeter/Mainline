@@ -67,7 +67,7 @@ export function GameHudBar({ activePage }: { activePage: string }) {
 
   return (
     <div aria-label="角色实时状态" className="hud-telemetry">
-      <div className="hud-chip hud-chip--level" title={`等级 Lv.${level.level} · 经验 ${level.current} / ${level.next}`}>
+      <div className="hud-segment hud-segment--level" title={`等级 Lv.${level.level} · 经验 ${level.current} / ${level.next}`}>
         <span className="hud-level-badge">LV.{level.level}</span>
         <div className="hud-xp-stack">
           <div className="hud-xp-labels">
@@ -80,8 +80,9 @@ export function GameHudBar({ activePage }: { activePage: string }) {
         </div>
       </div>
 
-      <div className="hud-chip hud-chip--stars" title={`状态评分：心情 ${stats.mood}`}>
-        <GameIcon name="stars-stack" size={16} tone="gold" />
+      <span aria-hidden="true" className="hud-divider" />
+
+      <div className="hud-segment hud-segment--stars" title={`状态评分：心情 ${stats.mood}`}>
         <div aria-label={`状态 ${starCount} 星`} className="hud-stars">
           {Array.from({ length: 5 }, (_, idx) => (
             <span
@@ -93,8 +94,10 @@ export function GameHudBar({ activePage }: { activePage: string }) {
         </div>
       </div>
 
-      <div className="hud-chip hud-chip--credits" title={`当前可用积分：${stats.points}`}>
-        <GameIcon name="coins" size={16} tone="emerald" />
+      <span aria-hidden="true" className="hud-divider hud-divider--stars" />
+
+      <div className="hud-segment hud-segment--credits" title={`当前可用积分：${stats.points}`}>
+        <GameIcon name="coins" size={15} tone="gold" />
         <strong className="hud-credits-value">{stats.points} 积分</strong>
       </div>
     </div>

@@ -6,80 +6,109 @@
   src: url("./fonts/smiley-sans-oblique.woff2") format("woff2");
 }
 
-/* GTA VI x Waterfront Twilight 3D Design Tokens */
+/* ============================================================================
+   Mainline — Disciplined 60-30-10 Twilight Obsidian & Champagne Sunset Tokens
+   60% Warm-Neutral Obsidian Canvas | 30% Smoked Architectural Glass | 10% Champagne Gold
+   ============================================================================ */
+
 .app-shell,
 .onboarding-shell {
-  --canvas: #080c15;
-  --surface: rgba(14, 21, 36, 0.86);
-  --surface-raised: rgba(22, 32, 54, 0.92);
-  --surface-glass: linear-gradient(145deg, rgba(18, 26, 46, 0.84), rgba(10, 15, 28, 0.92));
-  --surface-hero: linear-gradient(135deg, rgba(38, 25, 36, 0.86), rgba(14, 19, 34, 0.92));
-  --line: rgba(125, 211, 252, 0.22);
-  --line-strong: rgba(251, 146, 60, 0.52);
-  --text: #f5f7fb;
-  --muted: #b6c2d6;
-  --faint: #8494ae;
-  --signal: #fb923c;
-  --signal-gold: #fde047;
-  --signal-cyan: #38bdf8;
-  --signal-emerald: #4ade80;
-  --signal-rose: #f43f5e;
-  --signal-soft: rgba(251, 146, 60, 0.16);
-  --on-signal: #160c08;
-  --offline: #fb7185;
-  --ok: #4ade80;
-  --blue: #38bdf8;
-  --violet: #c084fc;
-  --amber: #fde047;
-  --radius-card: 12px;
-  --display-font: "SmileySans", "Barlow Condensed", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-display: var(--display-font);
-  --shadow-3d: 0 7px 0 rgba(4, 7, 15, 0.85), 0 18px 36px rgba(2, 6, 16, 0.56);
-  --shadow-3d-hover: 0 10px 0 rgba(4, 7, 15, 0.88), 0 24px 44px rgba(2, 6, 16, 0.66);
-  --kenney-notches: url("/game-assets/kenney/glass-notches.png");
-  --kenney-screws: url("/game-assets/kenney/glass-screws.png");
+  --canvas: #0b0d12;
+  --surface: #13161f;
+  --surface-raised: #1a1e2a;
+  --surface-glass: linear-gradient(165deg, rgba(24, 28, 39, 0.84) 0%, rgba(16, 19, 27, 0.92) 100%);
+  --surface-inset: rgba(255, 255, 255, 0.032);
+  --surface-inset-hover: rgba(255, 255, 255, 0.062);
+
+  --line: rgba(255, 255, 255, 0.085);
+  --line-subtle: rgba(255, 255, 255, 0.055);
+  --line-strong: rgba(240, 184, 108, 0.38);
+  --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  --text: #f2f4f8;
+  --muted: #98a0b2;
+  --faint: #6c7486;
+
+  /* ONE Signature Accent: Warm Champagne Sunset sampled from the 3D skyline */
+  --signal: #ebb060;
+  --signal-gold: #f5cd85;
+  --signal-deep: #d6853c;
+  --signal-soft: rgba(235, 176, 96, 0.13);
+  --on-signal: #1a1209;
+
+  /* Restrained Harmonized Secondary & Semantic Accents */
+  --signal-cyan: #8ab8d6;
+  --signal-emerald: #65cfa3;
+  --signal-rose: #e37b80;
+  --offline: #e37b80;
+  --ok: #65cfa3;
+  --blue: #8ab8d6;
+  --violet: #b69cd8;
+  --amber: #f0be6e;
+
+  --radius-card: 16px;
+  --radius-item: 12px;
+  --ui-font: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --display-font: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: var(--ui-font);
+  --game-num-font: "SmileySans", "Barlow Condensed", system-ui, sans-serif;
+  --mono-font: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.24);
+  --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.30);
+
+  font-family: var(--ui-font);
   background:
-    radial-gradient(ellipse 68% 42% at 88% 0%, rgba(251, 146, 60, 0.14), transparent 55%),
-    radial-gradient(ellipse 58% 46% at 8% 18%, rgba(56, 189, 248, 0.12), transparent 58%),
-    radial-gradient(ellipse 46% 36% at 50% 100%, rgba(244, 63, 94, 0.08), transparent 60%),
+    radial-gradient(ellipse 65% 38% at 78% -6%, rgba(235, 176, 96, 0.09), transparent 58%),
+    radial-gradient(ellipse 55% 40% at 15% 12%, rgba(114, 152, 196, 0.08), transparent 60%),
     var(--canvas);
   background-attachment: fixed;
 }
 
 .app-shell[data-theme="light"],
 .onboarding-shell[data-theme="light"] {
-  --canvas: #f3ede4;
-  --surface: rgba(255, 252, 246, 0.9);
-  --surface-raised: rgba(246, 239, 229, 0.96);
-  --surface-glass: linear-gradient(145deg, rgba(255, 253, 249, 0.92), rgba(244, 237, 227, 0.96));
-  --surface-hero: linear-gradient(135deg, rgba(255, 248, 238, 0.95), rgba(246, 237, 228, 0.96));
-  --line: rgba(30, 58, 86, 0.18);
-  --line-strong: rgba(217, 119, 6, 0.48);
-  --text: #162231;
-  --muted: #46586b;
-  --faint: #64748b;
-  --signal: #c2410c;
-  --signal-gold: #b45309;
-  --signal-cyan: #0369a1;
-  --signal-emerald: #15803d;
-  --signal-rose: #be123c;
-  --signal-soft: rgba(194, 65, 12, 0.12);
+  --canvas: #f4f1eb;
+  --surface: #fcfaf6;
+  --surface-raised: #ffffff;
+  --surface-glass: linear-gradient(165deg, rgba(255, 254, 251, 0.94) 0%, rgba(248, 244, 237, 0.96) 100%);
+  --surface-inset: rgba(20, 26, 38, 0.032);
+  --surface-inset-hover: rgba(20, 26, 38, 0.06);
+
+  --line: rgba(24, 32, 46, 0.10);
+  --line-subtle: rgba(24, 32, 46, 0.06);
+  --line-strong: rgba(196, 114, 36, 0.42);
+  --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --text: #181c24;
+  --muted: #586173;
+  --faint: #848d9e;
+
+  --signal: #c97728;
+  --signal-gold: #b8661d;
+  --signal-deep: #a55615;
+  --signal-soft: rgba(201, 119, 40, 0.11);
   --on-signal: #fffaf3;
-  --offline: #b91c1c;
-  --ok: #15803d;
-  --blue: #0369a1;
-  --violet: #7e22ce;
-  --amber: #b45309;
-  --shadow-3d: 0 5px 0 rgba(164, 146, 124, 0.42), 0 14px 28px rgba(38, 45, 58, 0.12);
-  --shadow-3d-hover: 0 7px 0 rgba(164, 146, 124, 0.48), 0 18px 34px rgba(38, 45, 58, 0.16);
+
+  --signal-cyan: #2b6f96;
+  --signal-emerald: #1f8a5e;
+  --signal-rose: #c24b53;
+  --offline: #c24b53;
+  --ok: #1f8a5e;
+  --blue: #2b6f96;
+  --violet: #7653a3;
+  --amber: #b8661d;
+
+  --shadow-elevated: 0 16px 38px rgba(24, 32, 46, 0.09), 0 2px 8px rgba(24, 32, 46, 0.05);
+  --shadow-soft: 0 6px 18px rgba(24, 32, 46, 0.06);
+
   background:
-    radial-gradient(ellipse 64% 40% at 88% 0%, rgba(251, 146, 60, 0.18), transparent 55%),
-    radial-gradient(ellipse 56% 40% at 12% 16%, rgba(56, 189, 248, 0.14), transparent 56%),
+    radial-gradient(ellipse 64% 38% at 84% -6%, rgba(235, 176, 96, 0.16), transparent 56%),
+    radial-gradient(ellipse 52% 38% at 12% 14%, rgba(138, 184, 214, 0.14), transparent 58%),
     var(--canvas);
   background-attachment: fixed;
 }
 
-/* Studio Vector Game Icons (Game-Icons.net via CSS Mask + Gradients) */
+/* Harmonized Vector Game Icons (Game-Icons.net via CSS Mask) */
 .game-icon {
   display: inline-block;
   flex: 0 0 auto;
@@ -90,77 +119,45 @@
   mask: var(--gi-url) center / contain no-repeat;
 }
 
-.game-icon--sunset {
-  background: linear-gradient(135deg, #fef08a 0%, #fb923c 55%, #fb7185 100%);
-  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.42));
-}
-
+.game-icon--sunset,
 .game-icon--gold {
-  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
-  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.38));
+  background: linear-gradient(180deg, #fff1c7 0%, #eca452 100%);
 }
 
 .game-icon--cyan {
-  background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 100%);
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));
+  background: linear-gradient(180deg, #cce4f4 0%, #7daed0 100%);
 }
 
 .game-icon--emerald {
-  background: linear-gradient(180deg, #dcfce7 0%, #4ade80 100%);
-  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.42));
+  background: linear-gradient(180deg, #a8edd0 0%, #56c294 100%);
 }
 
 .game-icon--rose {
-  background: linear-gradient(180deg, #ffe4e6 0%, #fb7185 100%);
+  background: linear-gradient(180deg, #f7b6ba 0%, #df6e75 100%);
 }
 
+[data-theme="light"] .game-icon--sunset,
 [data-theme="light"] .game-icon--gold {
-  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  background: linear-gradient(180deg, #d8832f 0%, #a55817 100%);
 }
 
 [data-theme="light"] .game-icon--cyan {
-  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  background: linear-gradient(180deg, #3b82ac 0%, #245c7d 100%);
 }
 
 [data-theme="light"] .game-icon--emerald {
-  background: linear-gradient(180deg, #16a34a 0%, #166534 100%);
+  background: linear-gradient(180deg, #279d6c 0%, #19744f 100%);
 }
 
-/* Reusable Kenney CC0 9-Slice Notched Glass Frame */
-.kenney-glass {
-  position: relative;
-  border-radius: var(--radius-card);
-  background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-3d);
-}
-
-.kenney-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border: 12px solid transparent;
-  border-image: var(--kenney-notches) 24 stretch;
-  filter: brightness(1.3) sepia(0.24) hue-rotate(174deg) saturate(2.1);
-  opacity: 0.42;
-  transition: opacity 180ms ease;
-}
-
-[data-theme="light"] .kenney-glass::before {
-  filter: brightness(0.65) sepia(0.35) hue-rotate(174deg) saturate(1.8);
-  opacity: 0.34;
-}
-
-/* 3D Perspective Stage Helper */
+/* Smooth Spatial 3D Perspective Stage */
 .tilt-stage-3d {
-  perspective: 1200px;
+  perspective: 1400px;
 }
 
 .tilt-plane-3d {
   transform: rotateY(var(--tilt-ry, 0deg)) rotateX(var(--tilt-rx, 0deg));
   transform-style: preserve-3d;
-  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 

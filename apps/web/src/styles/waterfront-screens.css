@@ -1,71 +1,93 @@
-/* GTA VI x Waterfront Twilight 3D Feature Surfaces (Today, Goals, Progress, Shop, Avatar) */
+/* Sleek Spatial 3D Waterfront Hero, Goals Banner, Character Rooftop, and Modals */
 
-/* === 1. Today Opening Stage: 3D Waterfront Skyline + Stylized 3D Protagonist === */
-.today-opening {
+/* === 1. Today Opening Hero: Cinematic 3D Waterfront + Grounded 3D Character === */
+.app-shell .today-opening {
   --scene-art: url("../features/avatar/assets/waterfront-night.jpg");
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 20px;
   margin-inline: 0;
-  border: 1px solid rgba(251, 146, 60, 0.34);
-  box-shadow: 0 24px 56px rgba(2, 6, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: var(--shadow-elevated), var(--rim-highlight);
   background:
-    linear-gradient(108deg, rgba(9, 14, 26, 0.84) 0%, rgba(11, 17, 32, 0.44) 48%, rgba(12, 16, 30, 0.78) 100%),
-    linear-gradient(0deg, rgba(8, 12, 22, 0.90) 0%, transparent 45%),
+    linear-gradient(100deg, rgba(11, 13, 18, 0.80) 0%, rgba(11, 13, 18, 0.24) 48%, rgba(11, 13, 18, 0.72) 100%),
+    linear-gradient(0deg, rgba(11, 13, 18, 0.92) 0%, rgba(11, 13, 18, 0.16) 44%, transparent 72%),
     var(--scene-art) center / cover no-repeat;
 }
 
-[data-theme="light"] .today-opening {
+.app-shell[data-theme="light"] .today-opening {
   --scene-art: url("../features/avatar/assets/waterfront-day.jpg");
-  border-color: rgba(194, 65, 12, 0.28);
-  box-shadow: 0 18px 42px rgba(28, 38, 54, 0.16);
+  border-color: rgba(24, 32, 46, 0.14);
   background:
-    linear-gradient(108deg, rgba(22, 34, 52, 0.68) 0%, rgba(22, 34, 52, 0.26) 48%, rgba(16, 26, 42, 0.76) 100%),
-    linear-gradient(0deg, rgba(14, 24, 38, 0.78) 0%, transparent 48%),
+    linear-gradient(100deg, rgba(18, 24, 34, 0.70) 0%, rgba(18, 24, 34, 0.16) 48%, rgba(16, 22, 32, 0.68) 100%),
+    linear-gradient(0deg, rgba(16, 22, 32, 0.82) 0%, rgba(16, 22, 32, 0.10) 48%, transparent 72%),
     var(--scene-art) center / cover no-repeat;
 }
 
-.today-opening .today-log {
+.app-shell .today-opening .today-log {
   background: transparent;
+  padding-bottom: 20px;
 }
 
-.today-opening .today-log h1 {
-  font-family: var(--display-font);
+.app-shell .today-opening .today-log__date {
+  border-radius: 10px;
+  background: rgba(11, 13, 18, 0.64);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.app-shell .today-opening .today-log h1 {
+  font-family: var(--ui-font);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  color: #f8f9fc;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+.app-shell .today-opening .today-log__summary strong {
+  font-family: var(--game-num-font);
+  font-size: 0.98rem;
   letter-spacing: 0.04em;
-  text-shadow: 0 6px 24px rgba(4, 8, 18, 0.7);
+  color: #f5cd85;
 }
 
-.today-opening .today-log__meter {
-  height: 6px;
+.app-shell .today-opening .today-log__meter {
+  height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
 }
 
-.today-opening .today-log__meter span {
+.app-shell .today-opening .today-log__meter span {
   border-radius: inherit;
-  background: linear-gradient(90deg, #38bdf8 0%, #fde047 65%, #fb923c 100%);
+  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
 }
 
-/* Stylized 3D Protagonist Rendering (NO pixelation!) */
+/* Grounded 3D Protagonist with Natural Ambient Contact Shadow */
 .player-avatar img {
   image-rendering: auto;
-  filter: drop-shadow(0 18px 18px rgba(4, 8, 18, 0.68)) drop-shadow(0 0 14px rgba(251, 146, 60, 0.18));
-  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.62));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.today-log__stage {
+  align-self: end;
 }
 
 .today-log__stage .player-avatar {
   position: relative;
+  gap: 6px;
 }
 
 .today-log__stage .player-avatar::after {
   content: "";
   position: absolute;
-  bottom: 24px;
-  width: 120px;
-  height: 18px;
+  bottom: 30px;
+  width: 112px;
+  height: 16px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.38), rgba(56, 189, 248, 0.16) 55%, transparent 74%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 55%, transparent 75%);
   pointer-events: none;
   z-index: 0;
 }
@@ -73,259 +95,204 @@
 .today-log__stage .player-avatar img {
   position: relative;
   z-index: 1;
-  width: min(100%, clamp(148px, 24vw, 248px));
+  width: min(100%, clamp(162px, 24vw, 256px));
 }
 
-.today-log__stage .player-avatar figcaption {
+.today-log__stage .player-avatar figcaption,
+.avatar-profile__portrait .player-avatar[data-pose] figcaption {
   position: relative;
   z-index: 2;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(9, 14, 26, 0.86);
-  border: 1px solid rgba(251, 146, 60, 0.45);
-  backdrop-filter: blur(8px);
+  background: rgba(11, 13, 18, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: #e6e9f2;
+  font-size: 0.74rem;
 }
 
-/* Featured Mainline Mission Card framed with Sleek Glass Rim + Delicate Kenney Etched Corners */
-.today-mission {
+.today-log__stage .player-avatar figcaption::before {
+  border-radius: 50%;
+  background: var(--signal-gold);
+}
+
+/* Sleek Smoked-Glass Mainline Mission Card (Zero Thick Colored Walls!) */
+.app-shell .today-mission {
   position: relative;
   align-self: center;
-  margin: 18px;
-  padding: clamp(20px, 2.8vw, 32px);
+  margin: 22px;
+  padding: clamp(22px, 2.8vw, 32px);
   border-radius: 16px;
-  border: 1px solid rgba(253, 224, 71, 0.42);
-  border-top: 2px solid #fde047;
-  background: linear-gradient(135deg, rgba(24, 18, 32, 0.84), rgba(10, 15, 28, 0.92));
-  backdrop-filter: blur(18px);
-  box-shadow: 0 22px 48px rgba(2, 6, 16, 0.62), inset 0 1px 0 rgba(254, 240, 138, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(155deg, rgba(20, 23, 33, 0.80) 0%, rgba(13, 15, 22, 0.90) 100%);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f4f6fa;
+  --text: #f4f6fa;
+  --muted: #a6aec0;
+  --line: rgba(255, 255, 255, 0.12);
 }
 
-.today-mission::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  pointer-events: none;
-  border: 6px solid transparent;
-  border-image: url("/game-assets/kenney/border-010.png") 34 stretch;
-  filter: brightness(0) saturate(100%) invert(86%) sepia(42%) saturate(740%) hue-rotate(3deg) brightness(102%);
-  opacity: 0.48;
+.app-shell .today-mission::before {
+  content: none;
 }
 
-.today-board {
-  align-items: start;
+.app-shell .today-mission__heading {
+  font-family: var(--ui-font);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--signal-gold);
 }
 
-.today-mission__heading {
-  font-family: var(--display-font);
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  color: #fde047;
+.app-shell .today-mission .empty-main-task h3,
+.app-shell .today-mission .task-card h3 {
+  font-family: var(--ui-font);
+  font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
 }
 
-.today-mission .reality-link {
-  color: #7dd3fc;
+.app-shell .today-mission .empty-main-task p {
+  color: #a6aec0;
+  font-size: 0.88rem;
 }
 
-/* === 2. Elevated 3D Board Cards (Daily, Other Tasks, Handoffs) === */
-.today-handoffs {
-  gap: 12px;
-  background: transparent;
-  border: 0;
+.app-shell .today-mission .reality-link {
+  color: #c2cad8;
+  font-size: 0.82rem;
 }
 
-.today-handoffs > section {
+.app-shell .today-mission .reality-link:hover {
+  color: var(--signal-gold);
+}
+
+/* === 2. Goals Map Banner === */
+.app-shell .goal-map-banner {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-elevated);
+  background: linear-gradient(105deg, rgba(13, 16, 24, 0.94) 0%, rgba(17, 21, 31, 0.78) 100%);
+  color: #f4f6fa;
+}
+
+.app-shell .goals-view .goal-map-banner h1 {
+  font-family: var(--ui-font);
+  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.app-shell .goal-map-banner__totals dt {
+  color: #9fa7b8;
+}
+
+.app-shell .goal-map-banner__totals dd {
+  color: var(--signal-gold);
+  font-family: var(--game-num-font);
+  font-size: 1.25rem;
+}
+
+.app-shell .goal-map-chapter,
+.app-shell .goal-map-chapter-list,
+.app-shell .goal-map-filters,
+.app-shell .goal-map-empty {
   border-radius: var(--radius-card);
   border: 1px solid var(--line);
   background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-soft), var(--rim-highlight);
 }
 
-.today-board .daily-section,
-.today-board .review-panel,
-.today-board .today-board__other {
-  position: relative;
-  padding: 18px 20px;
-  border-radius: 14px;
+/* === 3. Me / Character Rooftop Terrace Stage + Shop + Archive Panels === */
+.app-shell .avatar-profile {
+  border-radius: 20px;
   border: 1px solid var(--line);
   background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-elevated), var(--rim-highlight);
 }
 
-.today-board .section-heading h2 {
-  font-family: var(--display-font);
-  letter-spacing: 0.05em;
-  font-size: 1.32rem;
-}
-
-.task-card {
-  border-radius: 10px;
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.today-board__other .task-card {
-  padding: 14px 16px;
-  margin-bottom: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-[data-theme="light"] .today-board__other .task-card {
-  background: rgba(255, 255, 255, 0.65);
-}
-
-.today-board__other .task-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-
-.small-action--signal {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
-  color: #160c08;
-  border-color: rgba(254, 240, 138, 0.7);
-  font-weight: 700;
-  box-shadow: 0 3px 0 #9a3412;
-}
-
-.small-action--signal:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-
-/* === 3. Goals Map Banner (3D Aerial Waterfront District Map) === */
-.goal-map-banner {
-  border-radius: 16px;
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-3d);
-  background: linear-gradient(105deg, rgba(10, 16, 28, 0.94), rgba(14, 21, 36, 0.8));
-  color: #f5f7fb;
-}
-
-[data-theme="light"] .goal-map-banner {
-  background: linear-gradient(105deg, rgba(18, 28, 44, 0.92), rgba(22, 34, 52, 0.72));
-  color: #f8fafc;
-}
-
-.goal-map-banner__totals dt {
-  color: #cbd5e1;
-}
-
-.goal-map-banner__totals dd {
-  color: #fde047;
-  font-family: var(--display-font);
-  font-size: 1.3rem;
-}
-
-.goal-map-chapter,
-.goal-map-chapter-list,
-.goal-map-filters,
-.goal-map-empty {
-  border-radius: 14px;
-  background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-3d);
-}
-
-/* === 4. Me / Character Rooftop Terrace Stage + Stats + Shop === */
-.avatar-profile {
-  border-radius: 16px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-3d);
-}
-
-.avatar-profile__portrait {
+.app-shell .avatar-profile__portrait {
   position: relative;
-  min-height: 290px;
+  min-height: 300px;
   background:
-    linear-gradient(180deg, rgba(10, 14, 26, 0.14) 0%, rgba(10, 14, 26, 0.68) 100%),
+    linear-gradient(180deg, rgba(11, 13, 18, 0.10) 0%, rgba(11, 13, 18, 0.62) 100%),
     url("../features/avatar/assets/waterfront-terrace.jpg") center / cover no-repeat;
 }
 
-.avatar-profile__portrait .player-avatar img {
+.app-shell .avatar-profile__portrait .player-avatar img {
   width: min(100%, clamp(210px, 28vw, 300px));
-  filter: drop-shadow(0 20px 22px rgba(4, 8, 18, 0.75)) drop-shadow(0 0 18px rgba(251, 146, 60, 0.24));
+  filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.68));
 }
 
-.avatar-profile__portrait .player-avatar[data-pose] figcaption {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(9, 14, 26, 0.86);
-  border: 1px solid rgba(251, 146, 60, 0.45);
-  backdrop-filter: blur(8px);
-}
-
-.avatar-wardrobe button {
+.app-shell .avatar-wardrobe button {
   border-radius: 10px;
-  transition: transform 140ms ease, border-color 140ms ease;
+  border: 1px solid var(--line);
+  background: var(--surface-inset);
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.avatar-wardrobe button[aria-pressed="true"] {
-  border-color: var(--signal);
-  box-shadow: 0 3px 0 rgba(194, 65, 12, 0.45);
+.app-shell .avatar-wardrobe button[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--signal-soft);
+  box-shadow: none;
 }
 
-.dossier-panel > :is(.profile-panel, .review-panel, .shop-panel, .ai-status-card, .backup-panel, .reminder-panel, .weekly-review-panel),
-.dossier-operations > .task-section {
-  padding: 18px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(125, 211, 252, 0.24);
-  border-top: 2px solid rgba(56, 189, 248, 0.55);
+.app-shell .dossier-panel > :is(.profile-panel, .review-panel, .shop-panel, .ai-status-card, .backup-panel, .reminder-panel, .weekly-review-panel),
+.app-shell .dossier-operations > .task-section {
+  padding: 20px 22px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
   background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-soft), var(--rim-highlight);
 }
 
-.shop-panel .section-heading {
+.app-shell .shop-panel .section-heading {
   margin-bottom: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-subtle);
 }
 
-.shop-panel .task-state {
+.app-shell .shop-panel .task-state {
   margin: 0;
 }
 
-.shop-item-card {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--line);
-  transition: transform 160ms ease, border-color 160ms ease;
+.app-shell .shop-item-card {
+  border-radius: var(--radius-item);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-subtle);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-[data-theme="light"] .shop-item-card {
-  background: rgba(255, 255, 255, 0.72);
+.app-shell .shop-item-card:hover {
+  background: var(--surface-inset-hover);
+  border-color: var(--line);
 }
 
-.shop-item-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
+.app-shell .shop-points-badge {
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(235, 176, 96, 0.12);
+  color: var(--signal-gold);
+  border: 1px solid rgba(235, 176, 96, 0.28);
 }
 
-.shop-points-badge {
-  font-family: var(--display-font);
-  font-size: 0.96rem;
-  letter-spacing: 0.04em;
-  background: rgba(74, 222, 128, 0.16);
-  color: var(--signal-emerald);
-  border: 1px solid rgba(74, 222, 128, 0.4);
-}
-
-/* Modal Dialogs framed with Frosted Glass */
+/* Modal Dialogs */
 .modal-dialog__panel {
-  border-radius: 16px;
-  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  border: 1px solid var(--line);
   background: var(--surface-raised);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 28px 68px rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-elevated), var(--rim-highlight);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .player-avatar[data-pose="idle"] img {
-    animation: avatar-3d-float 3.8s ease-in-out infinite;
+    animation: avatar-3d-float 4.2s ease-in-out infinite;
   }
 
   @keyframes avatar-3d-float {

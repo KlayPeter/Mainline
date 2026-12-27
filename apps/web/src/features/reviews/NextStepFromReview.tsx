@@ -38,7 +38,7 @@ export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
     <section aria-labelledby="review-next-step-heading" className="review-next-step">
       <div className="review-next-step__head">
         <h2 id="review-next-step-heading">
-          <GameIcon name="radar-sweep" size={18} tone="cyan" />
+          <GameIcon name="radar-sweep" size={17} tone="gold" />
           上次复盘的下一步
         </h2>
         <span className="review-next-step__date">{review.date.slice(5)}</span>

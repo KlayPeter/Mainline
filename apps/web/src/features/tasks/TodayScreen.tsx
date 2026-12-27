@@ -157,24 +157,15 @@ export function TodayScreen({
 
       {today.loadingState === "ready" ? (
         <>
-          <div className="today-handoffs">
-            {activeDayState && !activeDayState.closed ? (
-              <>
-                <TaskCarryoverPanel
-                  date={today.selectedDate}
-                  hasTodayMain={Boolean(today.openMainTask)}
-                  key={`${today.selectedDate}-${carryoverKey}`}
-                  onMarkIncomplete={setIncompleteTask}
-                  onMoved={today.refreshWithMessage}
-                />
-                <NextStepFromReview
-                  date={today.selectedDate}
-                  onPlan={(title, reviewDate) => openComposer(today.openMainTask ? "side" : "main", title, reviewDate)}
-                  plannedReviewDate={plannedReviewDate}
-                />
-              </>
-            ) : null}
-          </div>
+          {activeDayState && !activeDayState.closed ? (
+            <div className="today-review-strip">
+              <NextStepFromReview
+                date={today.selectedDate}
+                onPlan={(title, reviewDate) => openComposer(today.openMainTask ? "side" : "main", title, reviewDate)}
+                plannedReviewDate={plannedReviewDate}
+              />
+            </div>
+          ) : null}
 
           <div className="today-board">
             <div className="today-board__routine">
@@ -191,29 +182,41 @@ export function TodayScreen({
               {activeDayState && activeDayState.closed ? <ReviewPanel date={activeDayState.date} /> : null}
             </div>
 
-            <section aria-labelledby="other-tasks-heading" className="task-section today-board__other">
-              <div className="section-heading">
-                <h2 id="other-tasks-heading">
-                  <GameIcon name="crossed-swords" size={19} tone="sunset" />
-                  其他安排
-                </h2>
-                <span className="board-count-pill">{today.otherTasks.length} 件</span>
-              </div>
-              {today.otherTasks.length ? (
-                <div className="task-list">
-                  {today.otherTasks.map((task) => (
-                    <TaskCard
-                      {...sharedCardHandlers}
-                      key={task.id}
-                      onComplete={today.handleCompleteOther}
-                      task={task}
-                    />
-                  ))}
+            <div className="today-board__side-stack">
+              {activeDayState && !activeDayState.closed ? (
+                <TaskCarryoverPanel
+                  date={today.selectedDate}
+                  hasTodayMain={Boolean(today.openMainTask)}
+                  key={`${today.selectedDate}-${carryoverKey}`}
+                  onMarkIncomplete={setIncompleteTask}
+                  onMoved={today.refreshWithMessage}
+                />
+              ) : null}
+
+              <section aria-labelledby="other-tasks-heading" className="task-section today-board__other">
+                <div className="section-heading">
+                  <h2 id="other-tasks-heading">
+                    <GameIcon name="crossed-swords" size={18} tone="gold" />
+                    其他安排
+                  </h2>
+                  <span className="board-count-pill">{today.otherTasks.length} 件</span>
                 </div>
-              ) : (
-                <p className="task-state">没有其他安排。</p>
-              )}
-            </section>
+                {today.otherTasks.length ? (
+                  <div className="task-list">
+                    {today.otherTasks.map((task) => (
+                      <TaskCard
+                        {...sharedCardHandlers}
+                        key={task.id}
+                        onComplete={today.handleCompleteOther}
+                        task={task}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="task-state">没有其他安排。</p>
+                )}
+              </section>
+            </div>
           </div>
         </>
       ) : null}

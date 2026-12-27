@@ -43,7 +43,7 @@ export function DailySection({
     <section aria-labelledby="daily-heading" className="daily-section">
       <div className="section-heading daily-heading">
         <h2 id="daily-heading">
-          <GameIcon name="orbital" size={20} tone="cyan" />
+          <GameIcon name="orbital" size={18} tone="gold" />
           日常
         </h2>
         <div className="daily-heading__side">

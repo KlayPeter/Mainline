@@ -1,24 +1,24 @@
-/* GTA VI x Waterfront 3D: Stats Grid, Goals Milestones, Nav Active Override, and Form Depth */
+/* Refined Task Cards, Stats Attributes Grid, Goal Milestones & Glass Inputs */
 
-/* === 1. Desktop & Mobile Navigation Active Override (supersedes quiet.css) === */
-.app-shell .app-navigation .navigation-item--active,
-.app-shell .app-navigation .navigation-item--active:hover {
-  color: #ffffff;
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.26), rgba(56, 189, 248, 0.16));
-  border: 1px solid rgba(251, 146, 60, 0.58);
-  border-inline-start: 3px solid #fde047;
-  box-shadow: 0 4px 18px rgba(251, 146, 60, 0.22);
+/* === 1. Task Card Metadata & Clean Action Buttons === */
+.app-shell .today-board__other .task-card {
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-item);
+  background: var(--surface-inset);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.app-shell[data-theme="light"] .app-navigation .navigation-item--active,
-.app-shell[data-theme="light"] .app-navigation .navigation-item--active:hover {
-  color: #9a3412;
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.2), rgba(56, 189, 248, 0.12));
-  border-color: rgba(194, 65, 12, 0.45);
-  border-inline-start-color: #c2410c;
+.app-shell .today-board__other .task-card:last-child {
+  margin-bottom: 0;
 }
 
-/* === 2. Task Card Badges & Tactile 3D Buttons === */
+.app-shell .today-board__other .task-card:hover {
+  background: var(--surface-inset-hover);
+  border-color: var(--line);
+}
+
 .app-shell .task-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -27,53 +27,57 @@
 }
 
 .app-shell .task-card__meta span:first-child {
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  color: var(--signal-cyan);
-  font-weight: 600;
+  background: var(--surface-inset);
+  border: 1px solid var(--line-subtle);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
 .app-shell .task-card--main .task-card__meta span:first-child {
-  background: rgba(253, 224, 71, 0.16);
-  border-color: rgba(253, 224, 71, 0.45);
-  color: #fde047;
+  background: rgba(235, 176, 96, 0.14);
+  border-color: rgba(235, 176, 96, 0.34);
+  color: var(--signal-gold);
 }
 
 .app-shell .small-action {
+  min-height: 36px;
+  padding: 6px 13px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: rgba(18, 28, 48, 0.78);
-  box-shadow: 0 3px 0 rgba(4, 8, 18, 0.65);
-  transition: transform 130ms ease, border-color 130ms ease, filter 130ms ease;
-}
-
-.app-shell[data-theme="light"] .small-action {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 3px 0 rgba(164, 146, 124, 0.35);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .app-shell .small-action:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: var(--signal);
+  background: var(--surface-inset-hover);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .app-shell .small-action--signal {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
-  color: #160c08;
-  border-color: rgba(254, 240, 138, 0.75);
-  font-weight: 750;
-  box-shadow: 0 3px 0 #9a3412, 0 8px 18px rgba(251, 146, 60, 0.28);
+  background: linear-gradient(135deg, #f3c478 0%, #de8e43 100%);
+  color: #1a1209;
+  border-color: rgba(250, 224, 165, 0.48);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(222, 142, 67, 0.24);
+}
+
+.app-shell .small-action--signal:hover:not(:disabled) {
+  filter: brightness(1.05);
 }
 
 .app-shell .small-icon-action {
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: rgba(18, 28, 48, 0.65);
+  border: 1px solid var(--line-subtle);
+  background: var(--surface-inset);
 }
 
-/* === 3. Stats Panel: 3D Attribute Cards + Restore Game Icons === */
+/* === 2. Stats Panel: Clean Architectural Attribute Cards === */
 .app-shell .progress-view .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,42 +87,40 @@
 }
 
 .app-shell .progress-view .stats-grid .stat-card {
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: rgba(9, 14, 26, 0.58);
-  box-shadow: 0 4px 0 rgba(4, 7, 15, 0.72);
-}
-
-.app-shell[data-theme="light"] .progress-view .stats-grid .stat-card {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 3px 0 rgba(164, 146, 124, 0.32);
+  padding: 13px 15px;
+  border-radius: var(--radius-item);
+  border: 1px solid var(--line-subtle);
+  background: var(--surface-inset);
 }
 
 .app-shell .stat-card__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--line-subtle);
 }
 
 .app-shell .stat-card__value {
-  font-family: var(--display-font);
-  font-size: 1.65rem;
-  letter-spacing: 0.03em;
+  font-family: var(--game-num-font);
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
 }
 
 .app-shell .stat-meter,
 .app-shell .technique-bar {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(8, 13, 24, 0.82);
-  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
+}
+
+.app-shell[data-theme="light"] .stat-meter,
+.app-shell[data-theme="light"] .technique-bar {
+  background: rgba(24, 32, 46, 0.09);
 }
 
 .app-shell .stat-meter > span,
@@ -126,91 +128,80 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #38bdf8 0%, #fde047 65%, #fb923c 100%);
+  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
 }
 
 .app-shell .stats-hero__level-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #fde047, #fb923c);
-  color: #160c08;
-  font-family: var(--display-font);
-  font-size: 0.96rem;
+  background: var(--signal-soft);
+  border: 1px solid rgba(235, 176, 96, 0.34);
+  color: var(--signal-gold);
+  font-family: var(--game-num-font);
+  font-size: 0.92rem;
 }
 
-/* === 4. Goals Milestones: Thick Neon Progress Bars & Elevated Cards === */
+/* === 3. Goals Milestones: Calm Elevated Rows & Champagne Progress === */
 .app-shell .goal-map-milestone {
-  margin: 10px 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  border-inline-start: 3px solid var(--signal-cyan);
-  background: rgba(9, 14, 26, 0.52);
-  box-shadow: 0 4px 0 rgba(4, 7, 15, 0.65);
+  margin: 10px 18px;
+  padding: 15px 18px;
+  border-radius: var(--radius-item);
+  border: 1px solid var(--line-subtle);
+  background: var(--surface-inset);
 }
 
-.app-shell[data-theme="light"] .goal-map-milestone {
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow: 0 3px 0 rgba(164, 146, 124, 0.3);
+.app-shell .goal-map-milestone:last-child {
+  margin-bottom: 18px;
 }
 
 .app-shell .goal-map-milestone progress {
   appearance: none;
-  height: 9px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(8, 13, 24, 0.8);
-  border: 1px solid rgba(125, 211, 252, 0.25);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .app-shell .goal-map-milestone progress::-webkit-progress-bar {
-  background: rgba(8, 13, 24, 0.8);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .app-shell .goal-map-milestone progress::-webkit-progress-value {
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8 0%, #fde047 65%, #fb923c 100%);
+  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
 }
 
 .app-shell .goal-map-milestone input {
   border-radius: 9px;
-  border: 1px solid rgba(125, 211, 252, 0.34);
-  background: rgba(8, 14, 26, 0.82);
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--text);
-  font-family: var(--display-font);
-  font-size: 1.05rem;
+  font-family: var(--mono-font);
+  font-size: 0.92rem;
   font-weight: 700;
   text-align: center;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .app-shell[data-theme="light"] .goal-map-milestone input {
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: none;
+  background: #ffffff;
 }
 
-/* === 5. Forms, Composers & Sleep Sheet Glass Polish === */
+/* === 4. Forms, Composers & Sleep Sheet Glass Polish === */
 .app-shell .task-composer,
 .app-shell .sleep-sheet {
-  border-radius: 16px;
-  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  border: 1px solid var(--line);
   background: var(--surface-raised);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 28px 68px rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-elevated), var(--rim-highlight);
 }
 
 .app-shell .task-form input,
 .app-shell .task-form textarea,
 .app-shell .task-form select {
-  border-radius: 8px;
-  background: rgba(8, 13, 24, 0.55);
+  border-radius: 9px;
+  background: var(--surface-inset);
   border: 1px solid var(--line);
-}
-
-.app-shell[data-theme="light"] .task-form input,
-.app-shell[data-theme="light"] .task-form textarea,
-.app-shell[data-theme="light"] .task-form select {
-  background: rgba(255, 255, 255, 0.92);
 }

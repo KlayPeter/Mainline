@@ -1,126 +1,138 @@
-/* GTA VI x Waterfront Twilight Shell, Navigation, Game HUD Bar, and Mission Toast */
+/* Sleek Smoked-Glass Shell, Unified HUD Capsule, Refined CTA & Toast */
 
 .app-shell .workspace-bar {
-  background: rgba(9, 14, 25, 0.78);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(125, 211, 252, 0.2);
-  box-shadow: 0 8px 28px rgba(2, 6, 16, 0.36);
+  background: rgba(11, 13, 18, 0.86);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .app-shell[data-theme="light"] .workspace-bar {
-  background: rgba(250, 245, 238, 0.84);
-  border-bottom-color: rgba(30, 58, 86, 0.14);
-  box-shadow: 0 8px 24px rgba(38, 45, 58, 0.08);
+  background: rgba(244, 241, 235, 0.88);
+  box-shadow: 0 6px 18px rgba(24, 32, 46, 0.06);
+}
+
+.app-shell .workspace-page {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .app-shell .brand-mark {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 55%, #f43f5e 100%);
-  color: #160c08;
-  box-shadow: 0 4px 18px rgba(251, 146, 60, 0.38);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  clip-path: none;
+  background: linear-gradient(145deg, #f3c478 0%, #d8853c 100%);
+  color: #1a1209;
+  box-shadow: 0 6px 20px rgba(235, 176, 96, 0.28);
 }
 
 .app-shell .wordmark {
-  font-family: var(--display-font);
-  letter-spacing: 0.07em;
-  background: linear-gradient(90deg, #fff9ec 0%, #fde68a 60%, #fdba74 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.app-shell[data-theme="light"] .wordmark {
-  background: linear-gradient(90deg, #162231 0%, #9a3412 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--game-num-font);
+  font-size: 1.48rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
 }
 
 /* Desktop Sidebar Rail */
 @media (min-width: 860px) {
   .app-shell .app-rail {
-    background: linear-gradient(180deg, rgba(11, 17, 30, 0.94), rgba(8, 12, 22, 0.98));
-    border-inline-end: 1px solid rgba(125, 211, 252, 0.18);
-    box-shadow: 8px 0 32px rgba(2, 6, 16, 0.42);
+    background: rgba(13, 16, 23, 0.86);
+    backdrop-filter: blur(20px);
+    border-inline-end: 1px solid var(--line);
   }
 
   .app-shell[data-theme="light"] .app-rail {
-    background: linear-gradient(180deg, rgba(255, 251, 245, 0.96), rgba(242, 234, 223, 0.98));
-    border-inline-end-color: rgba(30, 58, 86, 0.14);
-    box-shadow: 6px 0 24px rgba(38, 45, 58, 0.08);
+    background: rgba(252, 250, 246, 0.88);
   }
 }
 
 /* Mobile Floating Glass Dock */
 @media (max-width: 859px) {
   .app-shell .app-navigation {
-    background: rgba(10, 15, 26, 0.9);
-    backdrop-filter: blur(18px);
-    border-top: 1px solid rgba(125, 211, 252, 0.24);
+    background: rgba(16, 19, 27, 0.90);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-elevated);
   }
 
   .app-shell[data-theme="light"] .app-navigation {
-    background: rgba(252, 248, 242, 0.94);
-    border-top-color: rgba(30, 58, 86, 0.15);
+    background: rgba(255, 253, 249, 0.94);
   }
 }
 
-.app-shell .navigation-item {
+.app-shell .app-navigation .navigation-item {
   border-radius: 10px;
-  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
-.app-shell .navigation-item--active {
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.2), rgba(56, 189, 248, 0.12));
-  border: 1px solid rgba(251, 146, 60, 0.45);
+.app-shell .app-navigation .navigation-item:hover {
   color: var(--text);
-  box-shadow: 0 4px 16px rgba(251, 146, 60, 0.16);
+  background: var(--surface-inset);
 }
 
-/* Live Game HUD Telemetry Strip */
+.app-shell .app-navigation .navigation-item--active,
+.app-shell .app-navigation .navigation-item--active:hover {
+  color: var(--text);
+  font-weight: 600;
+  background: linear-gradient(90deg, rgba(235, 176, 96, 0.14) 0%, rgba(235, 176, 96, 0.03) 100%);
+  border: 1px solid rgba(235, 176, 96, 0.28);
+  border-inline-start: 2px solid var(--signal);
+  box-shadow: none;
+}
+
+/* Unified Single Smoked-Glass HUD Capsule (Zero Rainbow Boxes!) */
 .hud-telemetry {
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  min-height: 40px;
+  padding: 5px 14px 5px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: var(--rim-highlight);
 }
 
-.hud-chip {
+.app-shell[data-theme="light"] .hud-telemetry {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.hud-segment {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 5px 11px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: rgba(12, 19, 34, 0.78);
-  backdrop-filter: blur(10px);
-  font-size: 0.78rem;
-  box-shadow: 0 3px 0 rgba(3, 6, 14, 0.58);
 }
 
-.app-shell[data-theme="light"] .hud-chip {
-  background: rgba(255, 252, 247, 0.92);
-  box-shadow: 0 3px 0 rgba(164, 146, 124, 0.34);
+.hud-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
 }
 
 .hud-level-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
-  color: #160c08;
-  font-family: var(--display-font);
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(235, 176, 96, 0.16);
+  border: 1px solid rgba(235, 176, 96, 0.34);
+  color: var(--signal-gold);
+  font-family: var(--game-num-font);
+  font-size: 0.92rem;
+  letter-spacing: 0.05em;
   line-height: 1.1;
 }
 
 .hud-xp-stack {
   display: grid;
   gap: 3px;
-  min-width: 72px;
+  min-width: 70px;
 }
 
 .hud-xp-labels {
@@ -135,146 +147,138 @@
 
 .hud-xp-labels strong {
   color: var(--text);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .hud-xp-track {
-  height: 5px;
+  height: 4px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.10);
   overflow: hidden;
+}
+
+.app-shell[data-theme="light"] .hud-xp-track {
+  background: rgba(24, 32, 46, 0.10);
 }
 
 .hud-xp-track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #38bdf8 0%, #fde047 65%, #fb923c 100%);
+  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
   transition: width 320ms ease;
-}
-
-.hud-chip--stars {
-  border-color: rgba(253, 224, 71, 0.34);
 }
 
 .hud-stars {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .hud-star-pip {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   transform: rotate(45deg);
-  border-radius: 1.5px;
-  background: rgba(148, 163, 184, 0.28);
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.app-shell[data-theme="light"] .hud-star-pip {
+  background: rgba(24, 32, 46, 0.14);
 }
 
 .hud-star-pip--lit {
-  background: linear-gradient(135deg, #fef08a, #f59e0b);
-  box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
-}
-
-.hud-chip--credits {
-  border-color: rgba(74, 222, 128, 0.42);
-  background: rgba(10, 28, 22, 0.8);
-}
-
-.app-shell[data-theme="light"] .hud-chip--credits {
-  background: rgba(236, 253, 245, 0.94);
-  border-color: rgba(21, 128, 61, 0.35);
+  background: var(--signal-gold);
+  box-shadow: 0 0 8px rgba(245, 205, 133, 0.48);
 }
 
 .hud-credits-value {
-  font-family: var(--display-font);
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: var(--signal-emerald);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* Primary Sunset 3D CTA & Action Buttons */
+/* Refined Champagne Primary CTA (Clean Luxury Lighting — Zero Cartoon Slab) */
 .app-shell .record-button,
 .app-shell .primary-button {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 55%, #f43f5e 100%);
-  color: #160c08;
-  border: 1px solid rgba(254, 240, 138, 0.65);
+  min-height: 40px;
+  padding: 0 18px;
   border-radius: 10px;
-  font-family: var(--display-font);
-  font-size: 1.02rem;
-  letter-spacing: 0.05em;
-  box-shadow: 0 4px 0 #9a3412, 0 10px 22px rgba(251, 146, 60, 0.34);
-  transition: transform 130ms ease, box-shadow 130ms ease, filter 130ms ease;
+  border: 1px solid rgba(250, 224, 165, 0.45);
+  background: linear-gradient(135deg, #f3c478 0%, #de8e43 100%);
+  color: #1a1209;
+  font-family: var(--ui-font);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(222, 142, 67, 0.28);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
 }
 
 .app-shell .record-button:hover:not(:disabled),
 .app-shell .primary-button:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
   transform: translateY(-1px);
-  box-shadow: 0 5px 0 #9a3412, 0 14px 26px rgba(251, 146, 60, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 12px 28px rgba(222, 142, 67, 0.36);
 }
 
 .app-shell .record-button:active:not(:disabled),
 .app-shell .primary-button:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #9a3412;
+  transform: translateY(0);
 }
 
 .app-shell .icon-button {
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: rgba(16, 24, 42, 0.72);
-  transition: border-color 150ms ease, transform 150ms ease;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .app-shell[data-theme="light"] .icon-button {
-  background: rgba(255, 252, 247, 0.9);
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .app-shell .icon-button:hover {
-  border-color: var(--signal);
-  transform: translateY(-1px);
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--surface-inset-hover);
 }
 
-/* GTA MISSION PASSED Celebration Toast */
+/* Celebratory Toast */
 .mission-toast {
   position: fixed;
   left: 50%;
-  top: 84px;
+  top: 82px;
   z-index: 95;
   pointer-events: none;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-width: min(92vw, 320px);
-  padding: 14px 22px;
+  min-width: min(92vw, 310px);
+  padding: 14px 20px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(12, 18, 32, 0.95), rgba(20, 14, 28, 0.96));
-  border: 1.5px solid rgba(253, 224, 71, 0.7);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 32px rgba(251, 146, 60, 0.34);
+  background: rgba(18, 21, 30, 0.94);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(235, 176, 96, 0.45);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
   animation: mission-toast-pop 2.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.mission-toast--cyan {
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 0 28px rgba(56, 189, 248, 0.32);
-}
-
-.mission-toast--emerald {
-  border-color: rgba(74, 222, 128, 0.72);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 0 28px rgba(74, 222, 128, 0.32);
 }
 
 .mission-toast__icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(235, 176, 96, 0.12);
+  border: 1px solid rgba(235, 176, 96, 0.28);
 }
 
 .mission-toast__copy {
@@ -283,39 +287,33 @@
 }
 
 .mission-toast__badge {
-  font-family: var(--display-font);
-  font-size: 0.95rem;
+  font-family: var(--game-num-font);
+  font-size: 0.9rem;
   letter-spacing: 0.1em;
-  color: #fde047;
-}
-
-.mission-toast--cyan .mission-toast__badge {
-  color: #7dd3fc;
-}
-
-.mission-toast--emerald .mission-toast__badge {
-  color: #86efac;
+  color: var(--signal-gold);
 }
 
 .mission-toast__title {
-  color: #ffffff;
+  color: #f6f7fa;
   font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .mission-toast__sub {
-  color: #cbd5e1;
+  color: #9ba3b4;
   font-size: 0.76rem;
 }
 
 @keyframes mission-toast-pop {
-  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
-  12% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+  0% { opacity: 0; transform: translate(-50%, -12px) scale(0.95); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.98); }
 }
 
-@media (max-width: 720px) {
-  .hud-chip--stars {
+@media (max-width: 780px) {
+  .hud-segment--stars,
+  .hud-divider--stars {
     display: none;
   }
 }

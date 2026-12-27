@@ -91,3 +91,4 @@ flowchart LR
 | 2026-12-23 | 统一都市游戏主题、原创街区插画与角色档案颜色 | `pnpm check`，移动及桌面 Playwright |
 | 2026-12-23 | 独立桌面侧边菜单与移动操作坞，重组行动、任务和角色三个工作区 | `pnpm check`，移动及桌面 Playwright |
 | 2026-12-27 | 升级为 GTA VI × 滨海夜城微 3D 游戏化 UI：接入 Kenney CC0 9-slice 玻璃框、Game-Icons 矢量图标、得意黑字体、全局 GameHudBar、可选音效与 MissionToast | `pnpm check` |
+| 2026-12-27 | 按 60-30-10 暮夜黑曜石与香槟落日金配色体系重塑全站视觉、合并顶栏统一 HUD 胶囊，并重排 Today 为复盘横条 + 平衡两栏工作台 | `pnpm check`，浏览器四屏实机视觉验证 |

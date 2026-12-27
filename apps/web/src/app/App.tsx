@@ -150,7 +150,7 @@ function MainlineApp() {
               title={sfxEnabled ? "关闭界面音效" : "开启界面音效"}
               type="button"
             >
-              <GameIcon name={sfxEnabled ? "sound-on" : "sound-off"} size={18} tone={sfxEnabled ? "cyan" : "current"} />
+              <GameIcon name={sfxEnabled ? "sound-on" : "sound-off"} size={18} tone="current" />
             </button>
             <button
               aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
@@ -162,7 +162,7 @@ function MainlineApp() {
               title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
               type="button"
             >
-              <GameIcon name={theme === "dark" ? "sun" : "moon"} size={19} tone="gold" />
+              <GameIcon name={theme === "dark" ? "sun" : "moon"} size={18} tone="current" />
             </button>
             <button
               aria-label="记录"
