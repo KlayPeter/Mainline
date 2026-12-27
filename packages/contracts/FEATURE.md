@@ -2,7 +2,7 @@
 feature_id: shared-contracts
 name: 共享契约
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # 共享契约
@@ -41,17 +41,22 @@ flowchart LR
 
 ### 主要实现
 
-- `packages/contracts/src/index.ts`：健康检查、存储状态、任务/结果/进度与专注状态 DTO、任务目标归属、章节目标、本机凭据、每日提醒、首次问卷、角色服装、日常模板、逻辑日状态与属性快照 Schema。
-- `BackupDocumentSchema`、`BackupPreviewSchema`、`BackupRestoreResultSchema`：v1 备份导入、预览计数与恢复结果。
-- `GoalEditInputSchema`、`GoalArchiveInputSchema`：目标信息编辑与归档恢复；`GoalSchema` 返回归档时间与衡量方式是否锁定。
-- `WeeklyReviewSchema`：逻辑周日期、主线安排与完成、目标进度起止值和净变化。
-- `DayStateSchema.refreshAt`：服务端给出的下次日结、撤销到期或切日的刷新时刻。
-- `DailyReviewSchema`：复盘可包含服务器记录的下一步安排时间。安排请求复用 `TaskCreateInputSchema`。
+- `packages/contracts/src/index.ts`：统一聚合导出入口，保持 `@mainline/contracts` 对外稳定。
+- `packages/contracts/src/common.ts`：公共基础 Schema（日期/时间格式、`ApiProblemSchema`、`NoContentSchema`、`DailyAttributeSchema`、`TaskIdParamsSchema`）。
+- `packages/contracts/src/system.ts`：健康检查、存储状态与 v1 本地备份/预览/恢复契约。
+- `packages/contracts/src/tasks.ts`：任务、专注计时、成果结算、奖惩承诺、本机凭据、接续与进度快照契约。
+- `packages/contracts/src/daily.ts`：日常模板与逻辑日状态/日结契约（含 `DayStateSchema.refreshAt`）。
+- `packages/contracts/src/goals.ts`：多领域章节、目标编辑/归档与进度契约。
+- `packages/contracts/src/stats.ts`：五维属性快照与周复盘契约。
+- `packages/contracts/src/reviews.ts`：每日复盘与长期记忆契约（含下一步安排时间）。
+- `packages/contracts/src/onboarding.ts`：首次问卷资料与角色换装契约。
+- `packages/contracts/src/reminders.ts`：本机每日提醒契约。
+- `packages/contracts/src/ai-proposals.ts`：DeepSeek 任务规划与现实中断提案契约。
 
 ### 主要测试
 
-- 由 API 健康检查测试验证 Schema 与实际响应一致。
-- `apps/api/src/modules/onboarding/routes.test.ts`：用真实请求验证换装边界只接受支持的服装值。
+- `packages/contracts/src/contracts.test.ts`：直接验证核心 TypeBox Schema 约束与类型守卫。
+- 由 API 健康检查测试及各模块路由测试验证 Schema 与实际 HTTP 响应一致。
 
 ## 变更记录
 
@@ -73,3 +78,4 @@ flowchart LR
 | 2026-12-23 | 新增任务接续响应契约，包含涉及任务与主线降为支线的结果 | `pnpm check` |
 | 2026-12-23 | 新增周复盘契约，v1 备份可携带目标进度事件 | `pnpm check` |
 | 2026-12-23 | 每日复盘响应支持下一步安排时间，兼容省略此字段的旧数据 | `pnpm check` |
+| 2026-12-27 | 将单体契约按领域拆分为 10 个子模块并补充契约单元测试 | `pnpm check` |
