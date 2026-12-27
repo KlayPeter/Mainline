@@ -43,6 +43,7 @@ export function TodayScreen({
   const [isInterruptionOpen, setIsInterruptionOpen] = useState(false);
   const [resultTask, setResultTask] = useState<Task | undefined>();
   const [incompleteTask, setIncompleteTask] = useState<Task | undefined>();
+  const [carryoverKey, setCarryoverKey] = useState(0);
   const [interruptionTask, setInterruptionTask] = useState<Task | undefined>();
 
   function closeComposer() {
@@ -154,7 +155,8 @@ export function TodayScreen({
                 <TaskCarryoverPanel
                   date={today.selectedDate}
                   hasTodayMain={Boolean(today.openMainTask)}
-                  key={today.selectedDate}
+                  key={`${today.selectedDate}-${carryoverKey}`}
+                  onMarkIncomplete={setIncompleteTask}
                   onMoved={today.refreshWithMessage}
                 />
                 <NextStepFromReview
@@ -248,6 +250,7 @@ export function TodayScreen({
           onClose={() => setIncompleteTask(undefined)}
           onSaved={(task) => {
             setIncompleteTask(undefined);
+            setCarryoverKey((version) => version + 1);
             void today.refreshWithMessage(
               task.penaltyStatus === "pending"
                 ? "已结算未完成，请在 24 小时内兑现承诺。"

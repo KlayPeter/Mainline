@@ -2,6 +2,7 @@ import {
   ApiProblemSchema,
   DayDateParamsSchema,
   NoContentSchema,
+  TaskCarryoverInputSchema,
   TaskCarryoverResponseSchema,
   TaskCreateInputSchema,
   TaskDateQuerySchema,
@@ -11,6 +12,7 @@ import {
   TaskSchema,
   TaskUpdateInputSchema,
   type DayState,
+  type TaskCarryoverInput,
   type TaskCreateInput,
   type TaskDateQuery,
   type TaskInterruptionInput,
@@ -60,17 +62,17 @@ export async function registerTaskCoreRoutes(
     },
   );
 
-  app.post<{ Body: { date: string } }>(
+  app.post<{ Body: TaskCarryoverInput }>(
     "/tasks/carryover",
     {
       schema: {
-        body: DayDateParamsSchema,
-        response: { 200: TaskCarryoverResponseSchema, 409: ApiProblemSchema },
+        body: TaskCarryoverInputSchema,
+        response: { 200: TaskCarryoverResponseSchema, 409: ApiProblemSchema, 422: ApiProblemSchema },
       },
     },
     async (request, reply) => {
       try {
-        return options.service.carryover(request.body.date, options.getDayState());
+        return options.service.carryover(request.body, options.getDayState());
       } catch (error) {
         return sendTaskError(error, reply);
       }

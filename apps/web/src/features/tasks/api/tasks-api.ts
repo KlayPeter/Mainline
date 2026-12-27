@@ -61,12 +61,21 @@ export async function fetchCarryover(date: string, signal: AbortSignal): Promise
   return readCarryover(await fetch(`/api/tasks/carryover?date=${encodeURIComponent(date)}`, { signal }));
 }
 
-export async function carryoverTasks(date: string): Promise<TaskCarryoverResponse> {
+export async function carryoverTasks(
+  date: string,
+  options?: { taskIds?: string[]; targetDate?: string },
+): Promise<TaskCarryoverResponse> {
+  const payload = {
+    date,
+    ...(options?.taskIds?.length ? { taskIds: options.taskIds } : {}),
+    ...(options?.targetDate ? { targetDate: options.targetDate } : {}),
+  };
+
   return readCarryover(
     await fetch("/api/tasks/carryover", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ date }),
+      body: JSON.stringify(payload),
     }),
   );
 }

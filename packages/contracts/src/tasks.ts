@@ -188,6 +188,17 @@ export const TaskListResponseSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const TaskCarryoverInputSchema = Type.Object(
+  {
+    date: DateOnlySchema,
+    taskIds: Type.Optional(
+      Type.Array(Type.String({ minLength: 1, maxLength: 64 }), { minItems: 1, maxItems: 100 }),
+    ),
+    targetDate: Type.Optional(DateOnlySchema),
+  },
+  { additionalProperties: false },
+);
+
 export const TaskCarryoverResponseSchema = Type.Object(
   {
     tasks: Type.Array(TaskSchema),
@@ -293,6 +304,7 @@ export type TaskCreateInput = Static<typeof TaskCreateInputSchema>;
 export type TaskUpdateInput = Static<typeof TaskUpdateInputSchema>;
 export type TaskDateQuery = Static<typeof TaskDateQuerySchema>;
 export type TaskListResponse = Static<typeof TaskListResponseSchema>;
+export type TaskCarryoverInput = Static<typeof TaskCarryoverInputSchema>;
 export type TaskCarryoverResponse = Static<typeof TaskCarryoverResponseSchema>;
 export type TaskResultSubmissionInput = Static<typeof TaskResultSubmissionInputSchema>;
 export type TaskIncompleteInput = Static<typeof TaskIncompleteInputSchema>;

@@ -301,4 +301,47 @@ describe("TodayScreen", () => {
     expect(screen.queryByRole("checkbox", { name: "完成日常：昨日的日常" })).not.toBeInTheDocument();
     expect(screen.queryByText(/已完成：昨日的日常/)).not.toBeInTheDocument();
   });
+
+  it("lists overdue tasks across multiple days and lets the user reschedule a single task to tomorrow", async () => {
+    const olderTask: Task = {
+      ...plannedTask,
+      id: "older-side",
+      title: "三天前的旧任务",
+      lane: "side",
+      kind: "side",
+      scheduledDate: "2026-08-11",
+    };
+    let movedToTomorrow = false;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/days/state") return Response.json(dayState);
+      if (url === "/api/reviews") return Response.json({ reviews: [] });
+      if (url === `/api/tasks/carryover?date=${dayState.date}`) {
+        return Response.json({ tasks: movedToTomorrow ? [] : [olderTask], mainBecomesSide: false });
+      }
+      if (url === "/api/tasks/carryover") {
+        expect(JSON.parse(String(init?.body))).toEqual({
+          date: dayState.date,
+          taskIds: [olderTask.id],
+          targetDate: "2026-08-15",
+        });
+        movedToTomorrow = true;
+        return Response.json({ tasks: [{ ...olderTask, scheduledDate: "2026-08-15" }], mainBecomesSide: false });
+      }
+      if (url === `/api/tasks?date=${dayState.date}`) {
+        return Response.json({ tasks: [plannedTask] });
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<TodayScreen avatarOutfit="black" isComposerOpen={false} onAvatarPoseChange={vi.fn()} onComposerOpenChange={vi.fn()} />);
+    const carryover = await screen.findByRole("region", { name: "往日未完成" });
+    expect(within(carryover).getByText("三天前的旧任务")).toBeVisible();
+    expect(within(carryover).getByText(/08-11/)).toBeVisible();
+
+    fireEvent.click(within(carryover).getByRole("button", { name: "改到明天：三天前的旧任务" }));
+    expect(await screen.findByText("已改期到 2026-08-15：三天前的旧任务。")).toBeVisible();
+    expect(screen.queryByRole("region", { name: "往日未完成" })).not.toBeInTheDocument();
+  });
 });

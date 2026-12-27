@@ -189,7 +189,7 @@ describe("task routes", () => {
     const preview = await app.inject({ method: "GET", url: `/tasks/carryover?date=${today}` });
     expect(preview.statusCode).toBe(200);
     expect(preview.json()).toMatchObject({ mainBecomesSide: true });
-    expect(preview.json().tasks.map((task: { id: string }) => task.id).sort()).toEqual([yesterdayMain, active, report].sort());
+    expect(preview.json().tasks.map((task: { id: string }) => task.id).sort()).toEqual([yesterdayMain, active, report, earlier].sort());
     expect(preview.json().tasks[0]).toMatchObject({ scheduledDate: yesterday, lane: "main" });
 
     const [moved, repeated] = await Promise.all([app.inject(request), app.inject(request)]);
@@ -205,6 +205,7 @@ describe("task routes", () => {
         },
         expect.objectContaining({ id: active, status: "paused", activeStartedAt: null }),
         expect.objectContaining({ id: report, status: "pending_resolution", resultSummary: submitted.summary, selfAssessment: submitted.selfAssessment }),
+        expect.objectContaining({ id: earlier, scheduledDate: today, lane: "side" }),
       ]),
     });
     expect(repeated.json()).toEqual({ tasks: [], mainBecomesSide: false });
@@ -218,7 +219,7 @@ describe("task routes", () => {
       expect.objectContaining({ kind: "daily", title: "阅读" }),
     ]));
     const earlierList = (await app.inject({ method: "GET", url: "/tasks?date=2026-08-13" })).json().tasks;
-    expect(earlierList).toMatchObject([{ id: earlier, scheduledDate: "2026-08-13" }]);
+    expect(earlierList).toEqual([]);
     const backup = (await app.inject({ method: "GET", url: "/system/backup" })).json();
     expect(backup.data.taskExecutionEvents).toHaveLength(2);
     expect(backup.data.taskExecutionEvents).toEqual(expect.arrayContaining([
@@ -239,6 +240,57 @@ describe("task routes", () => {
     const closed = await app.inject({ method: "POST", url: "/days/2026-08-15/close", payload: { mode: "sleep" } });
     expect(closed.statusCode).toBe(200);
     expect((await app.inject(request)).statusCode).toBe(409);
+  });
+
+  it("supports multi-day selective carryover, rescheduling to future date, and keeping only the latest main", async () => {
+    const app = createTestApp(() => new Date(2026, 7, 17, 10, 0));
+    const oldMain = (await app.inject({
+      method: "POST",
+      url: "/tasks",
+      payload: { ...taskPayload, title: "三天前的主线", scheduledDate: "2026-08-14", lane: "main" },
+    })).json().id as string;
+    const recentMain = (await app.inject({
+      method: "POST",
+      url: "/tasks",
+      payload: { ...taskPayload, title: "昨天的主线", scheduledDate: "2026-08-16", lane: "main" },
+    })).json().id as string;
+    const oldSide = (await app.inject({
+      method: "POST",
+      url: "/tasks",
+      payload: { ...taskPayload, title: "两日前支线", scheduledDate: "2026-08-15", lane: "side" },
+    })).json().id as string;
+
+    const preview = await app.inject({ method: "GET", url: "/tasks/carryover?date=2026-08-17" });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json().mainBecomesSide).toBe(true);
+    expect(preview.json().tasks.map((task: { id: string }) => task.id)).toEqual([recentMain, oldSide, oldMain]);
+
+    const rescheduled = await app.inject({
+      method: "POST",
+      url: "/tasks/carryover",
+      payload: { date: "2026-08-17", taskIds: [oldSide], targetDate: "2026-08-18" },
+    });
+    expect(rescheduled.statusCode).toBe(200);
+    expect(rescheduled.json().tasks).toMatchObject([{ id: oldSide, scheduledDate: "2026-08-18" }]);
+
+    const badTarget = await app.inject({
+      method: "POST",
+      url: "/tasks/carryover",
+      payload: { date: "2026-08-17", taskIds: [oldMain], targetDate: "2026-08-16" },
+    });
+    expect(badTarget.statusCode).toBe(422);
+
+    const movedMains = await app.inject({
+      method: "POST",
+      url: "/tasks/carryover",
+      payload: { date: "2026-08-17" },
+    });
+    expect(movedMains.statusCode).toBe(200);
+    expect(movedMains.json().mainBecomesSide).toBe(true);
+    expect(movedMains.json().tasks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: recentMain, scheduledDate: "2026-08-17", lane: "main" }),
+      expect.objectContaining({ id: oldMain, scheduledDate: "2026-08-17", lane: "side" }),
+    ]));
   });
 
   it("validates a calendar date and lets users remove an unfinished task", async () => {

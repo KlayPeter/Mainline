@@ -37,14 +37,14 @@ export class TaskRepository {
     }
   }
 
-  listCarryoverCandidates(scheduledDate: string): Task[] {
+  listCarryoverCandidates(beforeDate: string): Task[] {
     const rows = this.database
       .prepare(`
         SELECT * FROM tasks
-        WHERE scheduled_date = ? AND kind != 'daily' AND status IN ${OPEN_TASK_STATUSES_SQL}
-        ORDER BY lane = 'main' DESC, created_at, id
+        WHERE scheduled_date < ? AND kind != 'daily' AND status IN ${OPEN_TASK_STATUSES_SQL}
+        ORDER BY scheduled_date DESC, lane = 'main' DESC, created_at, id
       `)
-      .all(scheduledDate) as unknown as TaskRow[];
+      .all(beforeDate) as unknown as TaskRow[];
 
     return rows.map(toTask);
   }

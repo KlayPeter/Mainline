@@ -4,6 +4,7 @@ import type {
   DayState,
   ProgressSnapshot,
   Task,
+  TaskCarryoverInput,
   TaskCarryoverResponse,
   TaskCreateInput,
   TaskDateQuery,
@@ -50,8 +51,8 @@ export class TaskService {
     return this.carryoverService.preview(date, day);
   }
 
-  carryover(date: string, day: DayState): TaskCarryoverResponse {
-    return this.carryoverService.carryover(date, day);
+  carryover(input: TaskCarryoverInput, day: DayState): TaskCarryoverResponse {
+    return this.carryoverService.carryover(input, day);
   }
 
   create(input: TaskCreateInput): Task {
