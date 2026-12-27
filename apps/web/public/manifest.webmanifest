@@ -4,8 +4,8 @@
   "description": "把今天真正重要的一步留下来。",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#141617",
-  "theme_color": "#141617",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
   "lang": "zh-CN",
   "icons": [
     {

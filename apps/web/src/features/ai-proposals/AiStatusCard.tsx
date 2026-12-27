@@ -30,7 +30,7 @@ export function AiStatusCard() {
         <Sparkle aria-hidden="true" size={20} weight="duotone" />
         <div>
           <h2 id="ai-status-heading">AI 助手连接</h2>
-          <p>仅由本地服务读取 `.env` 中的 DeepSeek 密钥，绝不暴露给浏览器。</p>
+          <p>仅由本地服务读取 <code>.env</code> 中的 DeepSeek 密钥，绝不暴露给浏览器。</p>
         </div>
       </header>
       {status ? (

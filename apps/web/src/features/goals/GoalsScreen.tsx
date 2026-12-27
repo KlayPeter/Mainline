@@ -79,27 +79,29 @@ export function GoalsScreen() {
   }
 
   return (
-    <section aria-labelledby="goals-heading" className="goals-view tilt-stage-3d">
-      <header
-        className="goal-map-banner tilt-plane-3d"
-        onMouseLeave={bannerTilt.onMouseLeave}
-        onMouseMove={bannerTilt.onMouseMove}
-        style={bannerTilt.style}
-      >
-        <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
-        <div className="goal-map-banner__copy">
-          <h1 id="goals-heading">人生地图</h1>
-          {data ? (
-            <dl className="goal-map-banner__totals">
-              <div><dt>章节</dt><dd>{chapters.length}</dd></div>
-              <div><dt>进行中目标</dt><dd>{activeGoals}</dd></div>
-            </dl>
-          ) : null}
-        </div>
-        <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
-          <Plus aria-hidden="true" size={18} /> 新章节
-        </button>
-      </header>
+    <section aria-labelledby="goals-heading" className="goals-view">
+      <div className="tilt-stage-3d">
+        <header
+          className="goal-map-banner tilt-plane-3d"
+          onMouseLeave={bannerTilt.onMouseLeave}
+          onMouseMove={bannerTilt.onMouseMove}
+          style={bannerTilt.style}
+        >
+          <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
+          <div className="goal-map-banner__copy">
+            <h1 id="goals-heading">人生地图</h1>
+            {data ? (
+              <dl className="goal-map-banner__totals">
+                <div><dt>章节</dt><dd>{chapters.length}</dd></div>
+                <div><dt>进行中目标</dt><dd>{activeGoals}</dd></div>
+              </dl>
+            ) : null}
+          </div>
+          <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
+            <Plus aria-hidden="true" size={18} /> 新章节
+          </button>
+        </header>
+      </div>
 
       <FeedbackBanner message={error} tone="error" />
       <FeedbackBanner message={notice || null} />

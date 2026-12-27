@@ -79,13 +79,14 @@ export function TodayScreen({
   };
 
   return (
-    <section aria-labelledby="today-heading" className="today-view tilt-stage-3d">
-      <div
-        className="today-opening tilt-plane-3d"
-        onMouseLeave={heroTilt.onMouseLeave}
-        onMouseMove={heroTilt.onMouseMove}
-        style={heroTilt.style}
-      >
+    <section aria-labelledby="today-heading" className="today-view">
+      <div className="tilt-stage-3d">
+        <div
+          className="today-opening tilt-plane-3d"
+          onMouseLeave={heroTilt.onMouseLeave}
+          onMouseMove={heroTilt.onMouseMove}
+          style={heroTilt.style}
+        >
         <div className="today-log">
           <DateSwitcher onChange={today.setSelectedDate} selectedDate={today.selectedDate} />
           <div className="today-log__copy">
@@ -151,6 +152,7 @@ export function TodayScreen({
             </div>
           )}
         </section>
+        </div>
       </div>
 
       <FeedbackBanner message={today.message} />

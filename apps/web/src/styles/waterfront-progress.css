@@ -188,14 +188,42 @@
   background: #ffffff;
 }
 
-/* === 4. Forms, Composers & Sleep Sheet Glass Polish === */
+/* === 4. Forms, Composers & Sleep Sheet Solid Opaque Glass Polish === */
+.app-shell .content:has(.composer-backdrop, .sleep-backdrop) {
+  z-index: 80;
+}
+
+.app-shell .composer-backdrop,
+.app-shell .sleep-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  background: rgba(6, 8, 13, 0.76);
+  backdrop-filter: blur(8px);
+  animation: none;
+}
+
 .app-shell .task-composer,
 .app-shell .sleep-sheet {
+  width: min(100%, 560px);
+  max-height: min(88dvh, 780px);
+  overflow-y: auto;
   border-radius: 18px;
-  border: 1px solid var(--line);
-  background: var(--surface-raised);
-  backdrop-filter: blur(24px);
-  box-shadow: var(--shadow-elevated), var(--rim-highlight);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #151924;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  animation: none;
+}
+
+.app-shell[data-theme="light"] .task-composer,
+.app-shell[data-theme="light"] .sleep-sheet {
+  border-color: rgba(24, 32, 46, 0.12);
+  background: #fcfaf6;
+  box-shadow: 0 24px 60px rgba(24, 32, 46, 0.22);
 }
 
 .app-shell .task-form input,

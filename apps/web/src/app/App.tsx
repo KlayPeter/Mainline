@@ -135,8 +135,8 @@ function MainlineApp() {
             <p className="workspace-page">{navigationItems.find(({ key }) => key === activePage)?.label}</p>
             {profile?.lifeStateTitle ? <p className="chapter-label">{profile.lifeStateTitle}</p> : null}
           </div>
+          <GameHudBar activePage={activePage} />
           <div className="workspace-actions">
-            <GameHudBar activePage={activePage} />
             <button
               aria-label={sfxEnabled ? "关闭界面音效" : "开启界面音效"}
               aria-pressed={sfxEnabled}
