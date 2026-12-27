@@ -181,7 +181,7 @@ describe("TodayScreen", () => {
     expect(await screen.findByText("今天已结算")).toBeVisible();
     expect(screen.getByRole("heading", { name: "留一段复盘" })).toBeVisible();
     expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
-    expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest");
+    await waitFor(() => expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest"));
 
     fireEvent.click(screen.getByRole("button", { name: "查看前一天" }));
     await screen.findByText("这一天没有日常记录。");
