@@ -1,7 +1,8 @@
-import { Check, Gift, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
+import { Check, Pause, PencilSimple, Play, Trash, Warning } from "@phosphor-icons/react";
 
 import type { Task } from "@mainline/contracts";
 
+import { GameIcon } from "../../../components/GameIcon";
 import { formatTaskDateTime, getStatusLabel, getTaskMetadata } from "../task-presentation";
 import { FocusDuration } from "./FocusDuration";
 
@@ -70,8 +71,8 @@ export function TaskCard({
         <div className="task-card__completed task-card__completed--stacked">
           <span><Check size={18} /> 已完成 · +{task.experienceGranted} 经验</span>
           {task.rewardStatus === "available" ? (
-            <button className="small-action" disabled={isActing} onClick={() => onClaimReward(task)} type="button">
-              <Gift size={16} /> 领取：{task.rewardTitle}
+            <button className="small-action small-action--signal" disabled={isActing} onClick={() => onClaimReward(task)} type="button">
+              <GameIcon name="present" size={16} /> 领取：{task.rewardTitle}
             </button>
           ) : null}
           {task.rewardStatus === "claimed" ? <span className="task-card__minor">已领取：{task.rewardTitle}</span> : null}

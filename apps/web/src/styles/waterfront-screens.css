@@ -86,26 +86,33 @@
   backdrop-filter: blur(8px);
 }
 
-/* Featured Mainline Mission Card framed with real Kenney 9-slice Glass */
+/* Featured Mainline Mission Card framed with Sleek Glass Rim + Delicate Kenney Etched Corners */
 .today-mission {
   position: relative;
-  margin: 14px;
-  padding: clamp(18px, 2.6vw, 30px);
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(26, 18, 30, 0.82), rgba(11, 16, 28, 0.90));
-  backdrop-filter: blur(16px);
-  box-shadow: 0 20px 44px rgba(2, 6, 16, 0.56);
+  align-self: center;
+  margin: 18px;
+  padding: clamp(20px, 2.8vw, 32px);
+  border-radius: 16px;
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  border-top: 2px solid #fde047;
+  background: linear-gradient(135deg, rgba(24, 18, 32, 0.84), rgba(10, 15, 28, 0.92));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 22px 48px rgba(2, 6, 16, 0.62), inset 0 1px 0 rgba(254, 240, 138, 0.16);
 }
 
 .today-mission::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 4px;
   pointer-events: none;
-  border: 16px solid transparent;
-  border-image: var(--kenney-notches) 24 stretch;
-  filter: brightness(0) saturate(100%) invert(77%) sepia(65%) saturate(850%) hue-rotate(340deg) brightness(102%);
-  opacity: 0.78;
+  border: 6px solid transparent;
+  border-image: url("/game-assets/kenney/border-010.png") 34 stretch;
+  filter: brightness(0) saturate(100%) invert(86%) sepia(42%) saturate(740%) hue-rotate(3deg) brightness(102%);
+  opacity: 0.48;
+}
+
+.today-board {
+  align-items: start;
 }
 
 .today-mission__heading {
@@ -243,6 +250,14 @@
   filter: drop-shadow(0 20px 22px rgba(4, 8, 18, 0.75)) drop-shadow(0 0 18px rgba(251, 146, 60, 0.24));
 }
 
+.avatar-profile__portrait .player-avatar[data-pose] figcaption {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(9, 14, 26, 0.86);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  backdrop-filter: blur(8px);
+}
+
 .avatar-wardrobe button {
   border-radius: 10px;
   transition: transform 140ms ease, border-color 140ms ease;
@@ -255,11 +270,23 @@
 
 .dossier-panel > :is(.profile-panel, .review-panel, .shop-panel, .ai-status-card, .backup-panel, .reminder-panel, .weekly-review-panel),
 .dossier-operations > .task-section {
-  border-radius: 14px;
-  border: 1px solid var(--line);
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  border-top: 2px solid rgba(56, 189, 248, 0.55);
   background: var(--surface-glass);
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow-3d);
+}
+
+.shop-panel .section-heading {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shop-panel .task-state {
+  margin: 0;
 }
 
 .shop-item-card {

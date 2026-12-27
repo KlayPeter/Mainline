@@ -63,7 +63,7 @@ flowchart LR
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
 - `apps/web/src/features/shell/GameHudBar.tsx`、`hud-events.ts`：实时角色 HUD（等级、EXP 进度条、状态星级、可用积分），仅在服务端状态确认变化后同步刷新。
 - `apps/web/src/components/GameIcon.tsx`、`MissionToast.tsx`、`game-sfx.ts`、`use-tilt-3d.ts`：Game-Icons 矢量纹章组件（零 Emoji）、任务完成庆祝横幅、可选静音 Web Audio 轻音效与遵循减弱动态效果偏好的微 3D 视差 Hook。
-- `apps/web/src/styles/waterfront-tokens.css`、`waterfront-shell.css`、`waterfront-screens.css`：模块化 GTA VI × 滨海夜城微 3D 深浅双主题、Kenney CC0 9-slice 切角玻璃框与立体景深样式层。
+- `apps/web/src/styles/waterfront-tokens.css`、`waterfront-shell.css`、`waterfront-screens.css`、`waterfront-panels.css`、`waterfront-progress.css`：模块化 GTA VI × 滨海夜城微 3D 深浅双主题、Kenney CC0 9-slice 角饰与磨砂玻璃卡片、3D 日常悬赏/往日接续/属性网格与景深样式层。
 - `apps/web/src/styles/global.css`、`apps/web/src/styles/quiet.css`：基础布局与响应式兼容样式。
 - `apps/web/src/styles/fonts/smiley-sans-oblique.woff2`、`barlow-condensed-700-latin.woff2`：得意黑（SIL OFL 1.1）与 Barlow Condensed 本地字体。
 - `apps/web/public/game-assets/`：Kenney CC0 9-slice 玻璃面板、Game-Icons（CC BY 3.0）33 枚矢量图标与 `LICENSES.md` 许可说明。

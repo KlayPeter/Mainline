@@ -2,6 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import type { DailyReview } from "@mainline/contracts";
 
+import { GameIcon } from "../../components/GameIcon";
 import { fetchReviews } from "./api";
 
 export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
@@ -35,11 +36,15 @@ export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
 
   return (
     <section aria-labelledby="review-next-step-heading" className="review-next-step">
-      <div>
-        <h2 id="review-next-step-heading">上次复盘的下一步</h2>
-        <p>{review.nextStep}</p>
+      <div className="review-next-step__head">
+        <h2 id="review-next-step-heading">
+          <GameIcon name="radar-sweep" size={18} tone="cyan" />
+          上次复盘的下一步
+        </h2>
+        <span className="review-next-step__date">{review.date.slice(5)}</span>
       </div>
-      <button className="text-button" onClick={() => onPlan(title, review.date)} type="button">
+      <p className="review-next-step__quote">{review.nextStep}</p>
+      <button className="text-button review-next-step__cta" onClick={() => onPlan(title, review.date)} type="button">
         安排为今日任务 <ArrowUpRight aria-hidden="true" size={16} />
       </button>
     </section>

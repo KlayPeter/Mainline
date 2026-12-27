@@ -3,12 +3,11 @@ import {
   ArrowRight,
   CheckCircle,
   GearSix,
-  Gift,
-  Moon,
 } from "@phosphor-icons/react";
 
 import type { DayState, Task } from "@mainline/contracts";
 
+import { GameIcon } from "../../components/GameIcon";
 import { getDailyMeta, getDailyProgress } from "./daily-presentation";
 import { getMoodLabel, getMoodTone } from "../stats/presentation";
 
@@ -43,10 +42,14 @@ export function DailySection({
   return (
     <section aria-labelledby="daily-heading" className="daily-section">
       <div className="section-heading daily-heading">
-        <h2 id="daily-heading">日常</h2>
+        <h2 id="daily-heading">
+          <GameIcon name="orbital" size={20} tone="cyan" />
+          日常
+        </h2>
         <div className="daily-heading__side">
           {isActiveDay && dayState ? (
             <span className={`mood-chip mood-chip--${getMoodTone(mood)}`}>
+              <GameIcon name="crowned-heart" size={14} tone="sunset" />
               心情 {mood} · {getMoodLabel(mood)}
             </span>
           ) : null}
@@ -103,7 +106,7 @@ export function DailySection({
                   {meta.length ? <p className="daily-row__meta">{meta.join(" · ")}</p> : null}
                   {task.instantReward ? (
                     <p className="daily-row__reward">
-                      <Gift aria-hidden="true" size={13} />
+                      <GameIcon name="present" size={13} tone="gold" />
                       完成后：{task.instantReward}
                     </p>
                   ) : null}
@@ -112,14 +115,19 @@ export function DailySection({
                   <span className="daily-row__state">
                     {completed ? "+2 积分" : "漏做"}
                   </span>
-                ) : null}
+                ) : (
+                  <span aria-hidden="true" className="daily-row__bounty">
+                    <GameIcon name="coins" size={13} tone="gold" />
+                    +2
+                  </span>
+                )}
               </li>
             );
           })}
         </ul>
       ) : (
         <div className="daily-empty">
-          <span className="daily-empty__icon"><Moon aria-hidden="true" size={20} /></span>
+          <span className="daily-empty__icon"><GameIcon name="moon" size={20} tone="cyan" /></span>
           <p>{isActiveDay ? "还没有日常。先把每天必须做的那几件小事放进来。" : "这一天没有日常记录。"}</p>
           {isActiveDay ? (
             <button className="text-button" onClick={onOpenTemplates} type="button">
@@ -161,7 +169,7 @@ export function DailySection({
 
       {canClose ? (
         <button className="sleep-trigger" onClick={onOpenSleep} type="button">
-          <Moon size={20} weight="fill" aria-hidden="true" />
+          <GameIcon name="moon" size={22} tone="gold" />
           <span className="sleep-trigger__text">
             <strong>准备睡了</strong>
             <small>

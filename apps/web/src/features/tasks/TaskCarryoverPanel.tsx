@@ -1,8 +1,9 @@
-import { ArrowRight, ArrowUUpLeft } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import type { Task, TaskCarryoverResponse } from "@mainline/contracts";
 
+import { GameIcon } from "../../components/GameIcon";
 import { carryoverTasks, fetchCarryover, TaskApiError } from "./api";
 import { shiftDate } from "./components/DateSwitcher";
 import { getStatusLabel } from "./task-presentation";
@@ -98,7 +99,7 @@ export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMov
     <section aria-labelledby="carryover-title" className="task-carryover">
       <div className="task-carryover__header">
         <h2 id="carryover-title">
-          <ArrowUUpLeft aria-hidden="true" size={18} />
+          <GameIcon name="scroll-unfurled" size={19} tone="sunset" />
           {hasOlderTasks ? "往日未完成" : "昨天未完成"}
         </h2>
         {tasks.length ? <span className="task-carryover__count">{tasks.length} 项</span> : null}

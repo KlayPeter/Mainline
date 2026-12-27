@@ -193,8 +193,11 @@ export function TodayScreen({
 
             <section aria-labelledby="other-tasks-heading" className="task-section today-board__other">
               <div className="section-heading">
-                <h2 id="other-tasks-heading">其他安排</h2>
-                <span>{today.otherTasks.length} 件</span>
+                <h2 id="other-tasks-heading">
+                  <GameIcon name="crossed-swords" size={19} tone="sunset" />
+                  其他安排
+                </h2>
+                <span className="board-count-pill">{today.otherTasks.length} 件</span>
               </div>
               {today.otherTasks.length ? (
                 <div className="task-list">

@@ -91,23 +91,27 @@
 }
 
 .game-icon--sunset {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 58%, #f43f5e 100%);
+  background: linear-gradient(135deg, #fef08a 0%, #fb923c 55%, #fb7185 100%);
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.42));
 }
 
 .game-icon--gold {
-  background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.38));
 }
 
 .game-icon--cyan {
-  background: linear-gradient(180deg, #bae6fd 0%, #0ea5e9 100%);
+  background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 100%);
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));
 }
 
 .game-icon--emerald {
-  background: linear-gradient(180deg, #bbf7d0 0%, #22c55e 100%);
+  background: linear-gradient(180deg, #dcfce7 0%, #4ade80 100%);
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.42));
 }
 
 .game-icon--rose {
-  background: linear-gradient(180deg, #fecdd3 0%, #f43f5e 100%);
+  background: linear-gradient(180deg, #ffe4e6 0%, #fb7185 100%);
 }
 
 [data-theme="light"] .game-icon--gold {

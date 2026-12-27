@@ -7,6 +7,8 @@ import "./styles/quiet.css";
 import "./styles/waterfront-tokens.css";
 import "./styles/waterfront-shell.css";
 import "./styles/waterfront-screens.css";
+import "./styles/waterfront-panels.css";
+import "./styles/waterfront-progress.css";
 
 const root = document.getElementById("root");
 
