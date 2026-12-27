@@ -2,7 +2,7 @@
 feature_id: task-management
 name: Today 与任务管理
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 ---
 
 # Today 与任务管理
@@ -70,9 +70,10 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/modules/tasks/routes.ts`：TypeBox 请求/响应边界，`GET /tasks/carryover` 预览，`POST /tasks/carryover` 执行。
-- `apps/api/src/modules/tasks/service.ts`：任务生命周期和主线唯一性规则。
-- `apps/api/src/modules/tasks/repository.ts`：任务 SQL 读写、专注时间累积、日结批量暂停、中断事件留存、日常实例建查与漏做回滚。
+- `apps/api/src/modules/tasks/routes.ts`、`routes/task-routes.ts`、`routes/outcome-routes.ts`、`routes/evidence-routes.ts`：TypeBox HTTP 边界拆分（任务核心与接续、成果与奖惩进度、本机凭据）。
+- `apps/api/src/modules/tasks/domain/task-rules.ts`：纯领域校验、专注计时与自评经验计算规则。
+- `apps/api/src/modules/tasks/service.ts`、`services/task-outcome-service.ts`、`services/task-carryover-service.ts`：任务生命周期、成果奖惩结算与跨日接续服务。
+- `apps/api/src/modules/tasks/repository.ts`、`repositories/task-mapper.ts`、`repositories/task-outcome-repository.ts`、`repositories/daily-task-repository.ts`：任务 SQL 读写、专注事件、成果进度与日常实例仓储。
 - `apps/api/src/modules/daily/FEATURE.md`：日常模板、逻辑日与睡前结算的领域规则。
 - `apps/api/src/modules/tasks/evidence-repository.ts`、`evidence-service.ts`：惩罚凭据元数据、任务状态校验和文件读取。
 - `apps/api/src/platform/evidence/local-evidence-store.ts`：本机图片目录、固定扩展名读写和路径边界。
@@ -91,6 +92,7 @@ flowchart LR
 
 ### 主要测试
 
+- `apps/api/src/modules/tasks/domain/task-rules.test.ts`：任务纯领域规则单元测试。
 - `apps/api/src/modules/tasks/routes.test.ts`：CRUD、主线冲突、专注暂停恢复、中断事件、成果结算、奖励承诺、本机凭据读写与跨逻辑日接续。
 - `apps/api/src/modules/tasks/day-close-focus.test.ts`：主动及超时日结暂停普通专注，撤销、接续与恢复的计时核对。
 - `apps/web/src/features/tasks/TodayScreen.test.tsx`、`outcomes.test.tsx`、`TaskComposer.test.tsx`、`TaskInterruptionComposer.test.tsx`、`PenaltyEvidenceComposer.test.tsx`：Today、专注中断、成果、目标关联和凭据交互反馈。
@@ -108,3 +110,4 @@ flowchart LR
 | 2026-12-06 | 任务增加 `kind`/`templateId` 与日常快照字段；普通接口拒绝日常实例 | `pnpm check` |
 | 2026-12-23 | 支持在当前逻辑日预览并批量接续前一日未结算的普通任务 | `pnpm check` |
 | 2026-12-23 | 日结暂停当日普通任务专注并保留可接续的累计时长 | `pnpm check` |
+| 2026-12-27 | 将任务后端按 domain / services / repositories / routes 分层拆分，保持契约与行为不变 | `pnpm check` |

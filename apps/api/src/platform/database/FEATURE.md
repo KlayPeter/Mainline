@@ -2,7 +2,7 @@
 feature_id: local-persistence
 name: 本地持久化
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # 本地持久化
@@ -67,9 +67,8 @@ flowchart LR
 ### 主要实现
 
 - `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`：迁移清单，包含目标归档时间、追加式进度事件、复盘安排时间和现有本地业务表。
-- `apps/api/src/modules/tasks/repository.ts`：第一个领域 Repository，在此 Adapter 连接上执行任务 SQL。
-- `apps/api/src/app.ts`：应用生命周期中创建并关闭本地数据库。
+- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`：分阶段组织的迁移清单与幂等执行器。
+- `apps/api/src/container.ts`、`apps/api/src/app.ts`：依赖注入装配与应用生命周期管理。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
 - `apps/api/src/platform/backup/local-backup-service.ts`：将本机数据与凭据图片整理为可下载的版本化 JSON。
 - `apps/api/src/platform/backup/restore-data.ts`：校验版本、图片与导入记录，在隔离 SQLite 中应用关系约束和迁移默认值。
@@ -102,3 +101,4 @@ flowchart LR
 | 2026-12-23 | 备份预览与事务恢复，落盘当前安全副本 | `pnpm check` |
 | 2026-12-23 | 迁移目标归档字段和进度事件表，兼容当前与旧 v1 备份 | `pnpm check` |
 | 2026-12-23 | 增加复盘下一步安排时间，随 v1 备份导出和恢复 | `pnpm check` |
+| 2026-12-27 | 将数据库迁移按阶段拆分并抽离应用依赖装配 `container.ts` | `pnpm check` |

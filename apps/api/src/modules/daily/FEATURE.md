@@ -2,7 +2,7 @@
 feature_id: daily-loop
 name: 日常任务与睡前结算
 status: active
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-27
 ---
 
 # 日常任务与睡前结算
@@ -62,8 +62,9 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/modules/daily/repository.ts`：模板、`days` 与事务。
-- `apps/api/src/modules/daily/service.ts`：逻辑日、实例生成、完成奖励、日结、延迟、请假、撤销、补结算。
+- `apps/api/src/modules/daily/domain/day-rules.ts`：日常模板规范化、时间段映射、日结结算与心情封顶纯规则。
+- `apps/api/src/modules/daily/repository.ts`、`repositories/template-repository.ts`、`repositories/day-repository.ts`：日常模板、`days` 表与事务仓储。
+- `apps/api/src/modules/daily/service.ts`、`services/daily-template-service.ts`：逻辑日推进、实例生成、打卡入账、睡前结算/撤销与模板管理服务。
 - `apps/api/src/modules/daily/routes.ts`：模板 CRUD、日结状态/延迟/结算/撤销、日常完成接口。
 - `apps/api/src/modules/daily/time.ts`：本地日期与截止时间计算。
 - `apps/api/src/modules/stats/repository.ts`：`stat_ledger` 追加式账本与快照。
@@ -74,6 +75,7 @@ flowchart LR
 
 ### 主要测试
 
+- `apps/api/src/modules/daily/domain/day-rules.test.ts`：日常纯领域规则单元测试。
 - `apps/api/src/modules/daily/routes.test.ts`：生成幂等、完成入账、日结漏做、撤销、延迟与逻辑日、请假、补结算封顶、模板同步与停用。
 - `apps/web/src/features/daily/DailySection.test.tsx`、`SleepPanel.test.tsx`：清单、关闭态、睡前结算与请假。
 - `apps/web/src/features/stats/StatsPanel.test.tsx`：五属性与积分展示。
@@ -84,3 +86,4 @@ flowchart LR
 | --- | --- | --- |
 | 2026-12-06 | 建立日常模板、逻辑日、睡前结算、属性账本与 Today/我的界面 | `pnpm check` |
 | 2026-12-23 | 修复午夜勾选竞态与撤销窗口，结算时暂停当天仍进行的专注 | `pnpm check` |
+| 2026-12-27 | 将日常后端拆分为 domain / services / repositories 子模块并补充纯规则单测 | `pnpm check` |

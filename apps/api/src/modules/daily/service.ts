@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import type {
-  DailyAttribute,
   DailyTaskTemplate,
   DailyTaskTemplateCreateInput,
   DailyTaskTemplateUpdateInput,
@@ -11,139 +10,55 @@ import type {
   Task,
 } from "@mainline/contracts";
 
-import { DailyDomainError } from "./errors.js";
-import { DailyRepository, type DayRecord } from "./repository.js";
-import {
-  addDays,
-  getLocalDate,
-  isDateOnly,
-  isPast,
-  localDateTimeIso,
-  monthOf,
-} from "./time.js";
-import type { StatGrant, StatName } from "../stats/repository.js";
+import type { StatName } from "../stats/repository.js";
 import { StatsRepository } from "../stats/repository.js";
 import { TaskRepository } from "../tasks/repository.js";
-
-const DAILY_POINTS = 2;
-const DAILY_EXPERIENCE = 5;
-const DAILY_MOOD = 2;
-const ALL_DONE_POINTS = 2;
-const ALL_DONE_MOOD = 2;
-const MISS_MOOD_PER_ITEM = -2;
-const MISS_MOOD_DAILY_CAP = -6;
-const BACKFILL_MOOD_CAP = -10;
-const BACKFILL_MAX_DAYS = 30;
-const LEAVE_DAYS_LIMIT = 4;
-const UNDO_WINDOW_MS = 5 * 60 * 1000;
-const EXTENSION_MINUTES = 30;
-const MAX_EXTENSION_HOUR = 2;
-
-const CLOCK_PATTERN = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
-
-function clamp(value: number, minimum: number, maximum: number): number {
-  return Math.min(maximum, Math.max(minimum, Math.round(value)));
-}
-
-function getUndoDeadline(day: DayRecord): number {
-  return day.closedAt ? Date.parse(day.closedAt) + UNDO_WINDOW_MS : Number.NEGATIVE_INFINITY;
-}
-
-function timeBlockFor(windowStart: string | null): Task["timeBlock"] {
-  if (!windowStart) {
-    return "anytime";
-  }
-
-  const hour = Number(windowStart.slice(0, 2));
-
-  if (hour >= 18) {
-    return "evening";
-  }
-
-  if (hour >= 12) {
-    return "afternoon";
-  }
-
-  if (hour >= 5) {
-    return "morning";
-  }
-
-  return "anytime";
-}
-
-function mergeGrants(entries: Array<[StatName, number]>): StatGrant[] {
-  const merged = new Map<StatName, number>();
-
-  for (const [stat, amount] of entries) {
-    if (amount === 0) {
-      continue;
-    }
-
-    merged.set(stat, (merged.get(stat) ?? 0) + amount);
-  }
-
-  return [...merged.entries()].map(([stat, amount]) => ({ stat, amount }));
-}
+import {
+  BACKFILL_MAX_DAYS,
+  BACKFILL_MOOD_CAP,
+  computeDayCloseSettlement,
+  DAILY_EXPERIENCE,
+  DAILY_MOOD,
+  DAILY_POINTS,
+  EXTENSION_MINUTES,
+  getUndoDeadline,
+  LEAVE_DAYS_LIMIT,
+  MAX_EXTENSION_HOUR,
+  mergeGrants,
+  timeBlockFor,
+  UNDO_WINDOW_MS,
+} from "./domain/day-rules.js";
+import { DailyDomainError } from "./errors.js";
+import { DailyRepository, type DayRecord } from "./repository.js";
+import { DailyTemplateService } from "./services/daily-template-service.js";
+import { addDays, getLocalDate, isDateOnly, isPast, localDateTimeIso, monthOf } from "./time.js";
 
 export class DailyService {
+  private readonly templateService: DailyTemplateService;
+
   constructor(
     private readonly repository: DailyRepository,
     private readonly taskRepository: TaskRepository,
     private readonly stats: StatsRepository,
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    this.templateService = new DailyTemplateService(repository, taskRepository, this.now);
+  }
 
   listTemplates(): DailyTaskTemplate[] {
-    return this.repository.listTemplates();
+    return this.templateService.listTemplates();
   }
 
   createTemplate(input: DailyTaskTemplateCreateInput): DailyTaskTemplate {
-    const now = this.now();
-    const template = this.normalizeTemplate(input);
-
-    return this.repository.createTemplate(randomUUID(), template, now.toISOString());
+    return this.templateService.createTemplate(input);
   }
 
   updateTemplate(id: string, input: DailyTaskTemplateUpdateInput): DailyTaskTemplate {
-    const existing = this.repository.findTemplate(id);
-
-    if (!existing) {
-      throw new DailyDomainError("DAILY_TEMPLATE_NOT_FOUND", "没有找到这条日常。", 404);
-    }
-
-    const now = this.now();
-    const template = this.normalizeTemplate(input, existing);
-    const updated = this.repository.updateTemplate(id, template, now.toISOString());
-    const today = getLocalDate(now);
-    const day = this.repository.findDay(today);
-
-    if (day && !day.closedAt) {
-      this.taskRepository.updatePlannedDaily(
-        id,
-        today,
-        {
-          title: updated.title,
-          details: updated.details,
-          required: updated.required,
-          attribute: updated.attribute,
-          attributeAmount: updated.attributeAmount,
-          instantReward: updated.instantReward,
-        },
-        now.toISOString(),
-      );
-    }
-
-    return updated;
+    return this.templateService.updateTemplate(id, input);
   }
 
   deleteTemplate(id: string): void {
-    const existing = this.repository.findTemplate(id);
-
-    if (!existing) {
-      throw new DailyDomainError("DAILY_TEMPLATE_NOT_FOUND", "没有找到这条日常。", 404);
-    }
-
-    this.repository.deactivateTemplate(id, this.now().toISOString());
+    this.templateService.deleteTemplate(id);
   }
 
   getDayState(): DayState {
@@ -340,7 +255,6 @@ export class DailyService {
       ?? this.repository.createDay(today, localDateTimeIso(today, 1), nowIso);
 
     this.ensureInstances(today);
-
     return todayDay;
   }
 
@@ -348,35 +262,21 @@ export class DailyService {
     const now = this.now();
     const nowIso = now.toISOString();
     const counts = this.taskRepository.countDaily(day.date);
-    const missedRequired = Math.max(0, counts.requiredTotal - counts.requiredCompleted);
-    const reasonLabel = mode === "leave" ? "请假" : mode === "sick_leave" ? "病假" : "睡前未完成";
 
     return this.repository.transaction(() => {
+      const settlement = computeDayCloseSettlement(counts, mode, this.stats.getMood());
       this.taskRepository.pauseRunningForDate(day.date, mode === "auto" ? day.closeDueAt : nowIso);
-      this.taskRepository.markDailyMissed(day.date, reasonLabel, nowIso);
+      this.taskRepository.markDailyMissed(day.date, settlement.reasonLabel, nowIso);
 
-      const missMood = mode === "sleep" || mode === "auto"
-        ? Math.max(MISS_MOOD_DAILY_CAP, missedRequired * MISS_MOOD_PER_ITEM)
-        : 0;
-      const allDone = counts.requiredTotal > 0 && counts.requiredCompleted === counts.requiredTotal;
-      const allDoneMood = allDone ? ALL_DONE_MOOD : 0;
-      const allDonePoints = allDone ? ALL_DONE_POINTS : 0;
-      const moodAfter = clamp(this.stats.getMood() + missMood + allDoneMood, 0, 100);
-      const drift = mode === "auto" ? 0 : Math.round((60 - moodAfter) * 0.1);
-      const totalMood = missMood + allDoneMood + drift;
-
-      if (totalMood !== 0 || allDonePoints !== 0) {
+      if (settlement.totalMood !== 0 || settlement.allDonePoints !== 0) {
         this.stats.grant(
           "day_close",
           day.date,
           mergeGrants([
-            ["mood", totalMood],
-            ["points", allDonePoints],
+            ["mood", settlement.totalMood],
+            ["points", settlement.allDonePoints],
           ]),
-          {
-            createdAt: nowIso,
-            note: allDone ? "日常全部完成" : `日常漏做 ${missedRequired} 项`,
-          },
+          { createdAt: nowIso, note: settlement.note },
         );
       }
 
@@ -391,7 +291,7 @@ export class DailyService {
         dailyCompleted: counts.completed,
       });
 
-      return missMood;
+      return settlement.missMood;
     });
   }
 
@@ -451,78 +351,6 @@ export class DailyService {
       leaveDaysUsed: this.repository.countLeaveDays(monthOf(day.date)),
       leaveDaysLimit: LEAVE_DAYS_LIMIT,
     };
-  }
-
-  private normalizeTemplate(
-    input: Partial<DailyTaskTemplateCreateInput & DailyTaskTemplateUpdateInput>,
-    existing?: DailyTaskTemplate,
-  ) {
-    const title = String(input.title ?? existing?.title ?? "").trim();
-
-    if (!title) {
-      throw new DailyDomainError("DAILY_TEMPLATE_VALIDATION", "日常标题不能为空。", 422);
-    }
-
-    const windowStart = this.normalizeClock(
-      input.windowStart !== undefined ? input.windowStart : existing?.windowStart ?? null,
-    );
-    const windowEnd = this.normalizeClock(
-      input.windowEnd !== undefined ? input.windowEnd : existing?.windowEnd ?? null,
-    );
-    const attribute = (input.attribute ?? existing?.attribute ?? "none") as DailyAttribute;
-
-    if (attribute === "none") {
-      // keep no attribute
-    } else if (!["mood", "health", "technique_knowledge", "technique_sport", "technique_other", "knowledge"].includes(attribute)) {
-      throw new DailyDomainError("DAILY_TEMPLATE_VALIDATION", "属性类型无法识别。", 422);
-    }
-
-    const rawAmount = input.attributeAmount
-      ?? existing?.attributeAmount
-      ?? (attribute === "none" ? 0 : 1);
-    const attributeAmount = attribute === "none" ? 0 : clamp(rawAmount, 0, 20);
-
-    return {
-      title,
-      details: String(input.details ?? existing?.details ?? "").trim(),
-      windowStart,
-      windowEnd,
-      targetMinutes: this.normalizeMinutes(
-        input.targetMinutes !== undefined ? input.targetMinutes : existing?.targetMinutes ?? null,
-      ),
-      required: input.required ?? existing?.required ?? true,
-      attribute,
-      attributeAmount,
-      instantReward: String(input.instantReward ?? existing?.instantReward ?? "").trim(),
-      active: input.active ?? existing?.active ?? true,
-      startsOn: existing?.startsOn ?? getLocalDate(this.now()),
-    };
-  }
-
-  private normalizeClock(value: string | null): string | null {
-    const trimmed = value?.trim() ?? "";
-
-    if (!trimmed) {
-      return null;
-    }
-
-    if (!CLOCK_PATTERN.test(trimmed)) {
-      throw new DailyDomainError("DAILY_TEMPLATE_VALIDATION", "时间请使用 HH:MM 格式。", 422);
-    }
-
-    return trimmed;
-  }
-
-  private normalizeMinutes(value: number | null): number | null {
-    if (value === null) {
-      return null;
-    }
-
-    if (!Number.isInteger(value) || value < 1 || value > 600) {
-      throw new DailyDomainError("DAILY_TEMPLATE_VALIDATION", "目标时长需要在 1 到 600 分钟之间。", 422);
-    }
-
-    return value;
   }
 
   private assertDate(date: string): void {
