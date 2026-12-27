@@ -1,15 +1,10 @@
-import {
-  Compass,
-  FlagBanner,
-  MapTrifold,
-  Moon,
-  Plus,
-  Sun,
-  UserCircle,
-} from "@phosphor-icons/react";
-import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { Plus } from "@phosphor-icons/react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { fetchLocalHealth } from "./api";
+import { GameIcon, type GameIconName } from "../components/GameIcon";
+import { isSfxEnabled, playGameSfx, setSfxEnabled } from "../components/game-sfx";
+import { MissionToast, type MissionToastPayload } from "../components/MissionToast";
 import type { AvatarPose } from "../features/avatar/Avatar";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import {
@@ -18,6 +13,8 @@ import {
 } from "../features/onboarding/OnboardingContext";
 import { OnboardingScreen } from "../features/onboarding/OnboardingScreen";
 import { ReminderProvider } from "../features/reminders/ReminderContext";
+import { GameHudBar } from "../features/shell/GameHudBar";
+import { subscribeMissionToast } from "../features/shell/hud-events";
 import { TodayScreen } from "../features/tasks/TodayScreen";
 
 const ProgressScreen = lazy(async () => ({ default: (await import("../features/tasks/ProgressScreen")).ProgressScreen }));
@@ -29,13 +26,13 @@ type Theme = "dark" | "light";
 interface NavigationItem {
   key: NavigationKey;
   label: string;
-  icon: ComponentType<{ size?: number; weight?: "regular" | "fill" }>;
+  icon: GameIconName;
 }
 
 const navigationItems: NavigationItem[] = [
-  { key: "today", label: "今天", icon: FlagBanner },
-  { key: "goals", label: "目标", icon: MapTrifold },
-  { key: "me", label: "我的", icon: UserCircle },
+  { key: "today", label: "今天", icon: "target-prize" },
+  { key: "goals", label: "目标", icon: "treasure-map" },
+  { key: "me", label: "我的", icon: "laurel-crown" },
 ];
 
 function connectionLabel(state: ConnectionState): string {
@@ -55,9 +52,17 @@ function MainlineApp() {
   const [activePage, setActivePage] = useState<NavigationKey>("today");
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
   const [theme, setTheme] = useState<Theme>("dark");
+  const [sfxEnabled, setSfxState] = useState<boolean>(isSfxEnabled);
+  const [missionToast, setMissionToast] = useState<MissionToastPayload | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
+
+  useEffect(() => {
+    return subscribeMissionToast((payload) => {
+      setMissionToast(payload);
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,12 +101,11 @@ function MainlineApp() {
     <div className="app-shell app-layout" data-theme={theme}>
       <aside className="app-rail">
         <div className="rail-brand">
-          <span aria-hidden="true" className="brand-mark"><Compass size={22} weight="bold" /></span>
+          <span aria-hidden="true" className="brand-mark"><GameIcon name="compass" size={22} /></span>
           <span className="wordmark">Mainline</span>
         </div>
         <nav aria-label="主导航" className="app-navigation">
           {navigationItems.map((item) => {
-            const Icon = item.icon;
             const isActive = activePage === item.key;
 
             return (
@@ -110,13 +114,14 @@ function MainlineApp() {
                 className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
                 key={item.key}
                 onClick={() => {
+                  playGameSfx("click");
                   setActivePage(item.key);
                   setIsComposerOpen(false);
                   setIsProfileEditorOpen(false);
                 }}
                 type="button"
               >
-                <Icon aria-hidden="true" size={20} weight={isActive ? "fill" : "regular"} />
+                <GameIcon name={item.icon} size={20} tone={isActive ? "sunset" : "current"} />
                 <span>{item.label}</span>
               </button>
             );
@@ -131,19 +136,39 @@ function MainlineApp() {
             {profile?.lifeStateTitle ? <p className="chapter-label">{profile.lifeStateTitle}</p> : null}
           </div>
           <div className="workspace-actions">
+            <GameHudBar activePage={activePage} />
+            <button
+              aria-label={sfxEnabled ? "关闭界面音效" : "开启界面音效"}
+              aria-pressed={sfxEnabled}
+              className="icon-button"
+              onClick={() => {
+                const next = !sfxEnabled;
+                setSfxState(next);
+                setSfxEnabled(next);
+                if (next) playGameSfx("click");
+              }}
+              title={sfxEnabled ? "关闭界面音效" : "开启界面音效"}
+              type="button"
+            >
+              <GameIcon name={sfxEnabled ? "sound-on" : "sound-off"} size={18} tone={sfxEnabled ? "cyan" : "current"} />
+            </button>
             <button
               aria-label={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
               className="icon-button"
-              onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+              onClick={() => {
+                playGameSfx("click");
+                setTheme((current) => (current === "dark" ? "light" : "dark"));
+              }}
               title={theme === "dark" ? "切换到浅色界面" : "切换到深色界面"}
               type="button"
             >
-              {theme === "dark" ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
+              <GameIcon name={theme === "dark" ? "sun" : "moon"} size={19} tone="gold" />
             </button>
             <button
               aria-label="记录"
               className="record-button"
               onClick={() => {
+                playGameSfx("click");
                 setActivePage("today");
                 setIsProfileEditorOpen(false);
                 setIsComposerOpen(true);
@@ -159,6 +184,7 @@ function MainlineApp() {
             {connectionLabel(connectionState)}
           </div>
         </header>
+        <MissionToast onDismiss={() => setMissionToast(null)} toast={missionToast} />
         <main className="content" id="main-content">
           {isProfileEditorOpen ? (
             <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />

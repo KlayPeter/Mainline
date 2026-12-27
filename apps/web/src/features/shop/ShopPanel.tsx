@@ -1,9 +1,12 @@
-import { Check, Coins, PencilSimple, Plus, Power, Storefront } from "@phosphor-icons/react";
+import { Check, PencilSimple, Plus, Power } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type { ShopItem, ShopRedemption, ShopSnapshot } from "@mainline/contracts";
 
 import { FeedbackBanner } from "../../components/FeedbackBanner";
+import { GameIcon } from "../../components/GameIcon";
+import { playGameSfx } from "../../components/game-sfx";
+import { emitMissionToast, emitStatsChanged } from "../shell/hud-events";
 import {
   fetchShopSnapshot,
   markRedemptionEnjoyed,
@@ -59,6 +62,15 @@ export function ShopPanel({ onPointsChanged }: ShopPanelProps) {
           : current,
       );
       setNotice(`已兑换「${item.title}」，剩余 ${result.points} 积分。`);
+      emitStatsChanged();
+      playGameSfx("redeem");
+      emitMissionToast({
+        badge: "REWARD CLAIMED",
+        title: item.title,
+        subtitle: `消耗 ${item.costPoints} 积分 · 剩余 ${result.points} 积分`,
+        icon: "present",
+        tone: "emerald",
+      });
       onPointsChanged?.();
     } catch (caught) {
       setError(caught instanceof ShopApiError ? caught.message : "这次兑换没有完成，请稍后再试。");
@@ -103,12 +115,12 @@ export function ShopPanel({ onPointsChanged }: ShopPanelProps) {
     <section aria-labelledby="shop-heading" className="task-section shop-panel">
       <div className="section-heading shop-panel__head">
         <div className="shop-panel__title">
-          <Storefront aria-hidden="true" size={20} weight="duotone" />
+          <GameIcon name="chest" size={20} tone="sunset" />
           <h2 id="shop-heading">积分兑换架</h2>
         </div>
         <div className="shop-panel__meta">
           <span className="shop-points-badge">
-            <Coins aria-hidden="true" size={16} weight="fill" />
+            <GameIcon name="coins" size={16} tone="emerald" />
             可用 {points} 积分
           </span>
           <button className="small-action" onClick={() => setDialogItem("create")} type="button">

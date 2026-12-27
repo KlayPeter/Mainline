@@ -3,14 +3,14 @@
 }
 
 .today-opening {
-  --scene-art: url("../avatar/assets/district-pixel.webp");
+  --scene-art: url("../avatar/assets/waterfront-night.jpg");
   display: grid;
-  margin-inline: calc(-1 * var(--shell-gutter, 16px));
+  margin-inline: 0;
   border-bottom: 1px solid var(--line);
 }
 
 [data-theme="light"] .today-opening {
-  --scene-art: url("../avatar/assets/district-at-dusk.webp");
+  --scene-art: url("../avatar/assets/waterfront-day.jpg");
 }
 
 .today-log {

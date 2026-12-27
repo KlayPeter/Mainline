@@ -2,24 +2,28 @@
 feature_id: app-shell
 name: 移动端应用外壳
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 ---
 
 # 移动端应用外壳
 
-为 Mainline 提供移动端优先的页面容器、主题和一级导航，使后续 Today、目标与设置功能拥有稳定入口。
+为 Mainline 提供移动端优先的游戏化应用外壳、GTA VI × 滨海夜城微 3D 视觉主题、全局角色 HUD 遥测条与一级导航，使 Today、目标与成长档案拥有统一、可扩展的入口。
 
 ## 实现流程图
 
 ```mermaid
 flowchart LR
     Browser["浏览器"] --> App["AppShell"]
-    App --> Theme["主题令牌"]
-    App --> Nav["桌面侧栏 / 手机底部菜单"]
+    App --> Theme["滨海落日 3D 主题令牌"]
+    App --> Nav["桌面侧栏 / 手机底部操作坞"]
     App --> Workspace["独立工作区"]
-    Workspace --> Toolbar["记录、主题与本机连接"]
+    Workspace --> Toolbar["GameHudBar（等级/经验/积分）· 音效 · 主题 · 记录"]
+    Workspace --> Toast["MissionToast 庆祝反馈与轻音效"]
     Workspace --> Screen["今天 / 目标 / 我的"]
-    Screen --> Avatar["今天与我的共享角色姿态"]
+    Screen --> Events["hud-events（仅在 API 确认后刷新）"]
+    Events --> Toolbar
+    Events --> Toast
+    Screen --> Avatar["今天与我的共享 3D 角色姿态"]
 ```
 
 ## 能力边界
@@ -55,16 +59,20 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/web/src/app/App.tsx`：应用壳、页面状态和离线降级。
+- `apps/web/src/app/App.tsx`：应用壳、页面状态、音效开关、庆祝 Toast 订阅与离线降级。
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
-- `apps/web/src/styles/global.css`：双主题令牌、全局布局和组件样式。
-- `apps/web/src/styles/quiet.css`：像素夜城深色与浅色双主题、响应式左栏和操作坞、表单层级与减少动态效果。默认深色。
-- `apps/web/src/styles/fonts/barlow-condensed-700-latin.woff2`：本地 Barlow Condensed 拉丁字形。授权见同目录 `OFL.txt`。
+- `apps/web/src/features/shell/GameHudBar.tsx`、`hud-events.ts`：实时角色 HUD（等级、EXP 进度条、状态星级、可用积分），仅在服务端状态确认变化后同步刷新。
+- `apps/web/src/components/GameIcon.tsx`、`MissionToast.tsx`、`game-sfx.ts`、`use-tilt-3d.ts`：Game-Icons 矢量纹章组件（零 Emoji）、任务完成庆祝横幅、可选静音 Web Audio 轻音效与遵循减弱动态效果偏好的微 3D 视差 Hook。
+- `apps/web/src/styles/waterfront-tokens.css`、`waterfront-shell.css`、`waterfront-screens.css`：模块化 GTA VI × 滨海夜城微 3D 深浅双主题、Kenney CC0 9-slice 切角玻璃框与立体景深样式层。
+- `apps/web/src/styles/global.css`、`apps/web/src/styles/quiet.css`：基础布局与响应式兼容样式。
+- `apps/web/src/styles/fonts/smiley-sans-oblique.woff2`、`barlow-condensed-700-latin.woff2`：得意黑（SIL OFL 1.1）与 Barlow Condensed 本地字体。
+- `apps/web/public/game-assets/`：Kenney CC0 9-slice 玻璃面板、Game-Icons（CC BY 3.0）33 枚矢量图标与 `LICENSES.md` 许可说明。
 - `apps/web/src/main.tsx`、`apps/web/public/manifest.webmanifest`、`apps/web/public/service-worker.js`：生产构建下的 PWA 安装信息和应用壳缓存。
 
 ### 主要测试
 
-- `apps/web/src/app/App.test.tsx`：一级导航和 API 离线提示。
+- `apps/web/src/app/App.test.tsx`：一级导航、角色换装和 API 离线提示。
+- `apps/web/src/features/shell/GameHudBar.test.tsx`：全局 HUD 遥测展示与事件同步刷新。
 
 ## 变更记录
 
@@ -82,3 +90,4 @@ flowchart LR
 | 2026-12-23 | 更新双主题与宽屏导航，保持手机安全区域和页面切换行为 | `pnpm check`，移动及桌面 Playwright |
 | 2026-12-23 | 统一都市游戏主题、原创街区插画与角色档案颜色 | `pnpm check`，移动及桌面 Playwright |
 | 2026-12-23 | 独立桌面侧边菜单与移动操作坞，重组行动、任务和角色三个工作区 | `pnpm check`，移动及桌面 Playwright |
+| 2026-12-27 | 升级为 GTA VI × 滨海夜城微 3D 游戏化 UI：接入 Kenney CC0 9-slice 玻璃框、Game-Icons 矢量图标、得意黑字体、全局 GameHudBar、可选音效与 MissionToast | `pnpm check` |

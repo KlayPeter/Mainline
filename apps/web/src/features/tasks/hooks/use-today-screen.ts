@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { DayState, Task } from "@mainline/contracts";
 
+import { playGameSfx } from "../../../components/game-sfx";
 import { getAvatarPose, type AvatarPose } from "../../avatar/Avatar";
 import { completeDailyTask, DailyApiError, fetchDayState, undoDayClose } from "../../daily/api";
+import { emitMissionToast, emitStatsChanged } from "../../shell/hud-events";
 import {
   claimTaskReward,
   completeTask,
@@ -176,6 +178,15 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
     try {
       await completeDailyTask(task.id);
       await refreshDay();
+      emitStatsChanged();
+      playGameSfx("complete");
+      emitMissionToast({
+        badge: "DAILY CLEAR",
+        title: task.title,
+        subtitle: "+2 积分已入账",
+        icon: "coins",
+        tone: "emerald",
+      });
       setMessage(`已完成：${task.title}，+2 积分。`);
     } catch (error) {
       if (error instanceof DailyApiError && error.status === 409) {
@@ -195,6 +206,7 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
     try {
       await undoDayClose(dayState.date);
       await refreshDay();
+      emitStatsChanged();
       setMessage("已撤销今天的结算。");
     } catch (error) {
       if (error instanceof DailyApiError && error.status === 409) {
@@ -204,13 +216,25 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
     }
   }
 
-  async function runTaskAction(task: Task, action: () => Promise<unknown>, successMessage: string) {
+  async function runTaskAction(
+    task: Task,
+    action: () => Promise<unknown>,
+    successMessage: string,
+    feedback?: {
+      refreshStats?: boolean;
+      sfx?: "complete" | "main-passed" | "click";
+      toast?: { badge: string; title: string; subtitle?: string; icon: "trophy" | "flag-objective" | "present"; tone: "sunset" | "cyan" | "emerald" };
+    },
+  ) {
     setActionTaskId(task.id);
     setMessage(null);
 
     try {
       await action();
       await refreshWithMessage(successMessage);
+      if (feedback?.refreshStats) emitStatsChanged();
+      if (feedback?.sfx) playGameSfx(feedback.sfx);
+      if (feedback?.toast) emitMissionToast(feedback.toast);
     } catch (error) {
       setMessage(error instanceof TaskApiError ? error.message : "这次操作没有完成，请稍后再试。");
     } finally {
@@ -253,20 +277,42 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
     handleUndoDay,
     handleDelete,
     handleClaimReward: (task: Task) =>
-      void runTaskAction(task, () => claimTaskReward(task.id), `已领取奖励：${task.rewardTitle}`),
+      void runTaskAction(task, () => claimTaskReward(task.id), `已领取奖励：${task.rewardTitle}`, {
+        refreshStats: true,
+        sfx: "complete",
+        toast: { badge: "REWARD CLAIMED", title: task.rewardTitle || task.title, icon: "present", tone: "emerald" },
+      }),
     handleCompleteMain: (task: Task) =>
-      void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}，获得 ${task.experienceReward} 经验`),
+      void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}，获得 ${task.experienceReward} 经验`, {
+        refreshStats: true,
+        sfx: "main-passed",
+        toast: {
+          badge: "MISSION PASSED",
+          title: task.title,
+          subtitle: `+${task.experienceReward} 经验已记入成长档案`,
+          icon: "trophy",
+          tone: "sunset",
+        },
+      }),
     handleCompleteOther: (task: Task) =>
-      void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}`),
+      void runTaskAction(task, () => completeTask(task.id), `已完成：${task.title}`, {
+        refreshStats: true,
+        sfx: "complete",
+        toast: { badge: "TASK CLEAR", title: task.title, icon: "flag-objective", tone: "cyan" },
+      }),
     handleConfirmResult: (task: Task) =>
-      void runTaskAction(task, () => confirmTaskResult(task.id), `已确认完成：${task.title}`),
+      void runTaskAction(task, () => confirmTaskResult(task.id), `已确认完成：${task.title}`, {
+        refreshStats: true,
+        sfx: "main-passed",
+        toast: { badge: "MISSION PASSED", title: task.title, subtitle: "成果已确认入档", icon: "trophy", tone: "sunset" },
+      }),
     handleFulfillPenalty: (task: Task) =>
-      void runTaskAction(task, () => fulfillTaskPenalty(task.id), "已记录惩罚兑现。"),
+      void runTaskAction(task, () => fulfillTaskPenalty(task.id), "已记录惩罚兑现。", { refreshStats: true }),
     handlePause: (task: Task) =>
       void runTaskAction(task, () => pauseTask(task.id), `已暂停：${task.title}`),
     handleResume: (task: Task) =>
-      void runTaskAction(task, () => resumeTask(task.id), `继续专注：${task.title}`),
+      void runTaskAction(task, () => resumeTask(task.id), `继续专注：${task.title}`, { sfx: "click" }),
     handleStart: (task: Task) =>
-      void runTaskAction(task, () => startTask(task.id), `已认领：${task.title}`),
+      void runTaskAction(task, () => startTask(task.id), `已认领：${task.title}`, { sfx: "click" }),
   };
 }

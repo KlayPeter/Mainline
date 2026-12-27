@@ -1,9 +1,11 @@
-import { CalendarBlank, FlagBanner, Plus } from "@phosphor-icons/react";
+import { Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import type { AvatarOutfit, Task, TaskLane } from "@mainline/contracts";
 
 import { FeedbackBanner } from "../../components/FeedbackBanner";
+import { GameIcon } from "../../components/GameIcon";
+import { useTilt3D } from "../../components/use-tilt-3d";
 import { InterruptionComposer } from "../ai-proposals/InterruptionComposer";
 import { Avatar, type AvatarPose } from "../avatar/Avatar";
 import { DailySection } from "../daily/DailySection";
@@ -35,6 +37,7 @@ export function TodayScreen({
   onComposerOpenChange,
 }: TodayScreenProps) {
   const today = useTodayScreen(onAvatarPoseChange);
+  const heroTilt = useTilt3D(2.2);
   const [isSleepOpen, setIsSleepOpen] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
@@ -76,8 +79,13 @@ export function TodayScreen({
   };
 
   return (
-    <section aria-labelledby="today-heading" className="today-view">
-      <div className="today-opening">
+    <section aria-labelledby="today-heading" className="today-view tilt-stage-3d">
+      <div
+        className="today-opening tilt-plane-3d"
+        onMouseLeave={heroTilt.onMouseLeave}
+        onMouseMove={heroTilt.onMouseMove}
+        style={heroTilt.style}
+      >
         <div className="today-log">
           <DateSwitcher onChange={today.setSelectedDate} selectedDate={today.selectedDate} />
           <div className="today-log__copy">
@@ -105,14 +113,14 @@ export function TodayScreen({
             {today.isActiveDay ? (
               <Avatar outfit={avatarOutfit} pose={today.avatarPose} />
             ) : today.isArchiveDate ? (
-              <CalendarBlank aria-hidden="true" size={44} weight="thin" />
+              <GameIcon name="calendar" size={44} tone="cyan" />
             ) : null}
           </div>
         </div>
 
         <section aria-labelledby="main-task-heading" className="today-mission">
           <h2 className="today-mission__heading" id="main-task-heading">
-            <FlagBanner aria-hidden="true" size={20} weight="duotone" />
+            <GameIcon name="target-prize" size={20} tone="gold" />
             {today.isArchiveDate ? "当日主线" : "今日主线"}
           </h2>
           {today.loadingState === "loading" ? (

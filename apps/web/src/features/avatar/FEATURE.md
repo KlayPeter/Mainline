@@ -1,13 +1,13 @@
 ---
 feature_id: pixel-avatar
-name: 像素角色与换装
+name: 3D 都市角色与换装
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 ---
 
-# 像素角色与换装
+# 3D 都市角色与换装
 
-“今天”显示随行动变化的像素小人，“我的”显示同一个小人并提供两套穿搭。角色素材是为 Mainline 根据用户提供的照片生成的像素插画。
+“今天”显示随行动变化的风格化 3D 都市角色立绘，“我的”在滨海露台场景中展示同一角色并提供两套穿搭切换。角色素材保留原有眼镜、褐色微卷发与双套穿搭设定，由旧像素风升级为平滑高光 3D 渲染透明立绘。
 
 ## 实现流程图
 
@@ -16,7 +16,7 @@ flowchart LR
     Profile["本机资料"] --> Outfit["黑色夹克 / 橙色卫衣"]
     Wardrobe["我的 · 换装"] --> Save["PATCH /api/onboarding/avatar-outfit"]
     Save --> Profile
-    Outfit --> Avatar["像素小人"]
+    Outfit --> Avatar["风格化 3D 角色立绘"]
     Day["逻辑日状态"] --> Pose["待机 / 专注 / 完成 / 休息"]
     Tasks["逻辑日任务状态"] --> Pose
     Pose --> Avatar
@@ -30,15 +30,15 @@ flowchart LR
 
 1. 穿搭保存到本机资料。首次进入默认为黑色夹克，服务端确认后更新两页展示。切换服装与问卷完成状态独立。
 2. 当前逻辑日已结算时角色进入休息。未结算时，按进行中、暂停或中断、已完成、待机的顺序读取任务事实。重新打开应用时重新读取当前日状态。
-3. 浏览其他日期时显示所选日期的日常进度，场景用日历图标代替角色。应用壳在页面切换期间保留最近读取到的当前逻辑日角色姿态。
-4. 任务完成仍由任务域授予经验，角色姿态用于展示。当前姿态只加载一张小尺寸 PNG，完成时的短动画遵循系统的减弱动态效果偏好。
-5. “我的 → 角色”在同一个角色档案内展示都市街景中的立绘、成长属性、当前人生阶段和穿搭。选中穿搭同时用勾选图标和按钮状态表达。
+3. 浏览其他日期时显示所选日期的日常进度，场景用 Game-Icons 日历纹章代替角色。应用壳在页面切换期间保留最近读取到的当前逻辑日角色姿态。
+4. 任务完成仍由任务域授予经验，角色姿态用于展示。当前姿态只加载一张高分辨率透明 3D PNG（`image-rendering: auto`），悬浮呼吸与完成动效遵循系统的减弱动态效果偏好。
+5. “我的 → 角色”在滨海黄昏露台 3D 档案内展示角色立绘、成长属性、当前人生阶段和穿搭。选中穿搭同时用勾选图标和按钮状态表达。
 
 ## 代码地图
 
-- `Avatar.tsx`、`avatar.css`：姿态映射、角色展示和换装。
-- `apps/web/public/avatar/`：两套服装在四种姿态下的透明像素图。
-- `apps/web/src/features/avatar/assets/`：本地 WebP 场景素材。`district-pixel.webp` 用于今日夜景，`district-at-dusk.webp` 用于今日浅色场景，`district-profile.webp` 用于角色档案，`district-map.webp` 用于人生地图。
+- `Avatar.tsx`、`avatar.css`：姿态映射、角色展示、3D 光影与换装。
+- `apps/web/public/avatar/`：两套服装（`black` / `orange`）在四种姿态（`idle` / `focus` / `complete` / `rest`）下的 512×512 透明风格化 3D PNG。
+- `apps/web/src/features/avatar/assets/`：3D 滨海都市高清场景素材。`waterfront-night.jpg` 用于今日深色夜景，`waterfront-day.jpg` 用于今日浅色日景，`waterfront-terrace.jpg` 用于角色露台档案，`waterfront-map.jpg` 用于人生地图。
 - `apps/web/src/features/tasks/TodayScreen.tsx`、`ProgressScreen.tsx`：今天和我的角色入口。
 - `apps/web/src/app/App.tsx`：共享角色姿态和资料中的当前穿搭。
 - `apps/web/src/features/onboarding/OnboardingContext.tsx`、`api.ts`：读取并保存穿搭。
@@ -57,3 +57,4 @@ flowchart LR
 | 2026-12-23 | 角色随任务状态变化，「我的」可切换两套服装 | `pnpm check` |
 | 2026-12-23 | 增大角色立绘，加入当前人生阶段和明确的穿搭选中状态 | `pnpm check` |
 | 2026-12-23 | 将立绘、经验、属性与穿搭并入都市角色场景 | `pnpm check` |
+| 2026-12-27 | 将像素角色全面升级为风格化 3D 透明立绘（8 张双服装四姿态），并替换为 4 套 GTA VI 滨海都市 3D 场景原画 | `pnpm check` |

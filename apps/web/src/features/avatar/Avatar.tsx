@@ -1,8 +1,9 @@
-import { Check, TShirt } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 
 import type { AvatarOutfit, Task } from "@mainline/contracts";
 
+import { GameIcon } from "../../components/GameIcon";
 import { OnboardingApiError } from "../onboarding/api";
 import { useOnboardingProfile } from "../onboarding/OnboardingContext";
 import "./avatar.css";
@@ -40,9 +41,9 @@ export function Avatar({ outfit, pose }: AvatarProps) {
       <img
         alt=""
         decoding="async"
-        height={128}
+        height={256}
         src={`${import.meta.env.BASE_URL}avatar/${outfit}-${pose}.png`}
-        width={128}
+        width={256}
       />
       <figcaption><span role="status">{poseLabels[pose]}</span></figcaption>
     </figure>
@@ -90,7 +91,7 @@ export function AvatarProfile({ pose, children }: { pose: AvatarPose; children: 
               onClick={() => void selectOutfit(id)}
               type="button"
             >
-              <TShirt aria-hidden="true" size={16} />
+              <GameIcon name="t-shirt" size={16} tone={id === "orange" ? "sunset" : "cyan"} />
               {label}
               {selectedOutfit === id ? <Check aria-hidden="true" className="avatar-wardrobe__picked" size={14} weight="bold" /> : null}
             </button>

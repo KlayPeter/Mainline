@@ -1,0 +1,308 @@
+/* GTA VI x Waterfront Twilight 3D Feature Surfaces (Today, Goals, Progress, Shop, Avatar) */
+
+/* === 1. Today Opening Stage: 3D Waterfront Skyline + Stylized 3D Protagonist === */
+.today-opening {
+  --scene-art: url("../features/avatar/assets/waterfront-night.jpg");
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  margin-inline: 0;
+  border: 1px solid rgba(251, 146, 60, 0.34);
+  box-shadow: 0 24px 56px rgba(2, 6, 18, 0.56);
+  background:
+    linear-gradient(108deg, rgba(9, 14, 26, 0.84) 0%, rgba(11, 17, 32, 0.44) 48%, rgba(12, 16, 30, 0.78) 100%),
+    linear-gradient(0deg, rgba(8, 12, 22, 0.90) 0%, transparent 45%),
+    var(--scene-art) center / cover no-repeat;
+}
+
+[data-theme="light"] .today-opening {
+  --scene-art: url("../features/avatar/assets/waterfront-day.jpg");
+  border-color: rgba(194, 65, 12, 0.28);
+  box-shadow: 0 18px 42px rgba(28, 38, 54, 0.16);
+  background:
+    linear-gradient(108deg, rgba(22, 34, 52, 0.68) 0%, rgba(22, 34, 52, 0.26) 48%, rgba(16, 26, 42, 0.76) 100%),
+    linear-gradient(0deg, rgba(14, 24, 38, 0.78) 0%, transparent 48%),
+    var(--scene-art) center / cover no-repeat;
+}
+
+.today-opening .today-log {
+  background: transparent;
+}
+
+.today-opening .today-log h1 {
+  font-family: var(--display-font);
+  letter-spacing: 0.04em;
+  text-shadow: 0 6px 24px rgba(4, 8, 18, 0.7);
+}
+
+.today-opening .today-log__meter {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.today-opening .today-log__meter span {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8 0%, #fde047 65%, #fb923c 100%);
+}
+
+/* Stylized 3D Protagonist Rendering (NO pixelation!) */
+.player-avatar img {
+  image-rendering: auto;
+  filter: drop-shadow(0 18px 18px rgba(4, 8, 18, 0.68)) drop-shadow(0 0 14px rgba(251, 146, 60, 0.18));
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.today-log__stage .player-avatar {
+  position: relative;
+}
+
+.today-log__stage .player-avatar::after {
+  content: "";
+  position: absolute;
+  bottom: 24px;
+  width: 120px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.38), rgba(56, 189, 248, 0.16) 55%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.today-log__stage .player-avatar img {
+  position: relative;
+  z-index: 1;
+  width: min(100%, clamp(148px, 24vw, 248px));
+}
+
+.today-log__stage .player-avatar figcaption {
+  position: relative;
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(9, 14, 26, 0.86);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+/* Featured Mainline Mission Card framed with real Kenney 9-slice Glass */
+.today-mission {
+  position: relative;
+  margin: 14px;
+  padding: clamp(18px, 2.6vw, 30px);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(26, 18, 30, 0.82), rgba(11, 16, 28, 0.90));
+  backdrop-filter: blur(16px);
+  box-shadow: 0 20px 44px rgba(2, 6, 16, 0.56);
+}
+
+.today-mission::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 16px solid transparent;
+  border-image: var(--kenney-notches) 24 stretch;
+  filter: brightness(0) saturate(100%) invert(77%) sepia(65%) saturate(850%) hue-rotate(340deg) brightness(102%);
+  opacity: 0.78;
+}
+
+.today-mission__heading {
+  font-family: var(--display-font);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: #fde047;
+}
+
+.today-mission .reality-link {
+  color: #7dd3fc;
+}
+
+/* === 2. Elevated 3D Board Cards (Daily, Other Tasks, Handoffs) === */
+.today-handoffs {
+  gap: 12px;
+  background: transparent;
+  border: 0;
+}
+
+.today-handoffs > section {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-3d);
+}
+
+.today-board .daily-section,
+.today-board .review-panel,
+.today-board .today-board__other {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3d);
+}
+
+.today-board .section-heading h2 {
+  font-family: var(--display-font);
+  letter-spacing: 0.05em;
+  font-size: 1.32rem;
+}
+
+.task-card {
+  border-radius: 10px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.today-board__other .task-card {
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-theme="light"] .today-board__other .task-card {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.today-board__other .task-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.small-action--signal {
+  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
+  color: #160c08;
+  border-color: rgba(254, 240, 138, 0.7);
+  font-weight: 700;
+  box-shadow: 0 3px 0 #9a3412;
+}
+
+.small-action--signal:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* === 3. Goals Map Banner (3D Aerial Waterfront District Map) === */
+.goal-map-banner {
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-3d);
+  background: linear-gradient(105deg, rgba(10, 16, 28, 0.94), rgba(14, 21, 36, 0.8));
+  color: #f5f7fb;
+}
+
+[data-theme="light"] .goal-map-banner {
+  background: linear-gradient(105deg, rgba(18, 28, 44, 0.92), rgba(22, 34, 52, 0.72));
+  color: #f8fafc;
+}
+
+.goal-map-banner__totals dt {
+  color: #cbd5e1;
+}
+
+.goal-map-banner__totals dd {
+  color: #fde047;
+  font-family: var(--display-font);
+  font-size: 1.3rem;
+}
+
+.goal-map-chapter,
+.goal-map-chapter-list,
+.goal-map-filters,
+.goal-map-empty {
+  border-radius: 14px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-3d);
+}
+
+/* === 4. Me / Character Rooftop Terrace Stage + Stats + Shop === */
+.avatar-profile {
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3d);
+}
+
+.avatar-profile__portrait {
+  position: relative;
+  min-height: 290px;
+  background:
+    linear-gradient(180deg, rgba(10, 14, 26, 0.14) 0%, rgba(10, 14, 26, 0.68) 100%),
+    url("../features/avatar/assets/waterfront-terrace.jpg") center / cover no-repeat;
+}
+
+.avatar-profile__portrait .player-avatar img {
+  width: min(100%, clamp(210px, 28vw, 300px));
+  filter: drop-shadow(0 20px 22px rgba(4, 8, 18, 0.75)) drop-shadow(0 0 18px rgba(251, 146, 60, 0.24));
+}
+
+.avatar-wardrobe button {
+  border-radius: 10px;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.avatar-wardrobe button[aria-pressed="true"] {
+  border-color: var(--signal);
+  box-shadow: 0 3px 0 rgba(194, 65, 12, 0.45);
+}
+
+.dossier-panel > :is(.profile-panel, .review-panel, .shop-panel, .ai-status-card, .backup-panel, .reminder-panel, .weekly-review-panel),
+.dossier-operations > .task-section {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3d);
+}
+
+.shop-item-card {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+[data-theme="light"] .shop-item-card {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.shop-item-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.shop-points-badge {
+  font-family: var(--display-font);
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--signal-emerald);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+/* Modal Dialogs framed with Frosted Glass */
+.modal-dialog__panel {
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 28px 68px rgba(2, 6, 16, 0.72);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-avatar[data-pose="idle"] img {
+    animation: avatar-3d-float 3.8s ease-in-out infinite;
+  }
+
+  @keyframes avatar-3d-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+}

@@ -10,7 +10,7 @@
   display: block;
   width: 64px;
   height: auto;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .player-avatar figcaption {
@@ -55,7 +55,9 @@
   overflow: hidden;
   padding: 12px;
   border-block-end: 1px solid var(--line);
-  background: #15232b url("./assets/district-profile.webp") center / cover no-repeat;
+  background:
+    linear-gradient(180deg, rgba(10, 14, 26, 0.14) 0%, rgba(10, 14, 26, 0.68) 100%),
+    #101829 url("./assets/waterfront-terrace.jpg") center / cover no-repeat;
 }
 
 .avatar-profile__portrait .player-avatar {
@@ -65,8 +67,8 @@
 }
 
 .avatar-profile__portrait .player-avatar img {
-  width: min(100%, clamp(208px, 31vw, 338px));
-  filter: drop-shadow(5px 8px 0 rgb(7 13 20 / 55%));
+  width: min(100%, clamp(208px, 31vw, 318px));
+  filter: drop-shadow(0 20px 22px rgb(4 8 18 / 72%)) drop-shadow(0 0 18px rgb(251 146 60 / 24%));
 }
 
 .avatar-profile__portrait .player-avatar[data-pose] figcaption {

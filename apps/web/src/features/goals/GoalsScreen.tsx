@@ -1,10 +1,12 @@
-import { Archive, Flag, Plus } from "@phosphor-icons/react";
+import { Plus } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Goal, GoalMapResponse } from "@mainline/contracts";
 
 import { FeedbackBanner } from "../../components/FeedbackBanner";
-import district from "../avatar/assets/district-map.webp";
+import { GameIcon } from "../../components/GameIcon";
+import { useTilt3D } from "../../components/use-tilt-3d";
+import district from "../avatar/assets/waterfront-map.jpg";
 import { fetchGoalMap, GoalApiError, updateGoalProgress } from "./api";
 import { ChapterRail } from "./components/ChapterRail";
 import { goalDomains } from "./components/domains";
@@ -21,6 +23,7 @@ export function GoalsScreen() {
   const [chapterId, setChapterId] = useState<string | undefined>();
   const currentFilter = useRef<HTMLButtonElement>(null);
   const archiveFilter = useRef<HTMLButtonElement>(null);
+  const bannerTilt = useTilt3D(2);
 
   const load = useCallback(async () => {
     setError(null);
@@ -76,8 +79,13 @@ export function GoalsScreen() {
   }
 
   return (
-    <section aria-labelledby="goals-heading" className="goals-view">
-      <header className="goal-map-banner">
+    <section aria-labelledby="goals-heading" className="goals-view tilt-stage-3d">
+      <header
+        className="goal-map-banner tilt-plane-3d"
+        onMouseLeave={bannerTilt.onMouseLeave}
+        onMouseMove={bannerTilt.onMouseMove}
+        style={bannerTilt.style}
+      >
         <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
         <div className="goal-map-banner__copy">
           <h1 id="goals-heading">人生地图</h1>
@@ -99,7 +107,7 @@ export function GoalsScreen() {
       {!data && error ? <button className="text-button" onClick={() => void load()} type="button">重新读取</button> : null}
       {data && !chapters.length ? (
         <div className="goal-map-empty">
-          <Flag aria-hidden="true" size={26} />
+          <GameIcon name="flag-objective" size={26} tone="sunset" />
           <div><h2>还没有章节</h2><p>创建一个章节，就能把相关目标放在一起追踪。</p></div>
         </div>
       ) : null}
@@ -146,7 +154,7 @@ export function GoalsScreen() {
             </article>
           ) : (
             <div className="goal-map-empty">
-              <Archive aria-hidden="true" size={26} />
+              <GameIcon name="treasure-map" size={26} tone="cyan" />
               <div><h2>暂无归档目标</h2><p>归档的目标会保留在这里，可以随时恢复。</p></div>
             </div>
           )}

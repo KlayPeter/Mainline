@@ -4,6 +4,9 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import "./styles/global.css";
 import "./styles/quiet.css";
+import "./styles/waterfront-tokens.css";
+import "./styles/waterfront-shell.css";
+import "./styles/waterfront-screens.css";
 
 const root = document.getElementById("root");
 

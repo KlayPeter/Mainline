@@ -1,8 +1,8 @@
-import { BookOpen, Coins, Heart, Lightning, Smiley, Sparkle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import type { StatsSnapshot } from "@mainline/contracts";
 
+import { GameIcon } from "../../components/GameIcon";
 import { fetchStats, StatsApiError } from "./api";
 import { getMoodLabel, getMoodTone } from "./presentation";
 
@@ -94,7 +94,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
             </div>
           </div>
           <div className="stats-hero__xp">
-            <Sparkle aria-hidden="true" size={18} weight="fill" />
+            <GameIcon name="crystal-shine" size={18} tone="gold" />
             <strong>{stats.experience}</strong>
             <span>经验</span>
           </div>
@@ -115,7 +115,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
             <article className={`stat-card stat-card--mood stat-card--${tone}`}>
               <div className="stat-card__head">
                 <span className="stat-card__icon stat-card__icon--mood">
-                  <Smiley aria-hidden="true" size={18} />
+                  <GameIcon name="crowned-heart" size={18} tone="sunset" />
                 </span>
                 <span>心情</span>
               </div>
@@ -129,7 +129,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
             <article className="stat-card stat-card--health">
               <div className="stat-card__head">
                 <span className="stat-card__icon stat-card__icon--health">
-                  <Heart aria-hidden="true" size={18} />
+                  <GameIcon name="shield-reflect" size={18} tone="emerald" />
                 </span>
                 <span>健康</span>
               </div>
@@ -139,7 +139,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
             <article className="stat-card stat-card--knowledge">
               <div className="stat-card__head">
                 <span className="stat-card__icon stat-card__icon--knowledge">
-                  <BookOpen aria-hidden="true" size={18} />
+                  <GameIcon name="open-book" size={18} tone="cyan" />
                 </span>
                 <span>知识</span>
               </div>
@@ -149,7 +149,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
             <article className="stat-card stat-card--points">
               <div className="stat-card__head">
                 <span className="stat-card__icon stat-card__icon--points">
-                  <Coins aria-hidden="true" size={18} />
+                  <GameIcon name="coins" size={18} tone="gold" />
                 </span>
                 <span>积分</span>
               </div>
@@ -160,7 +160,7 @@ export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) 
           <article className="stat-card stat-card--technique">
             <div className="stat-card__head">
               <span className="stat-card__icon stat-card__icon--technique">
-                <Lightning aria-hidden="true" size={18} />
+                <GameIcon name="lightning-frequency" size={18} tone="sunset" />
               </span>
               <span>技术</span>
               <strong className="stat-card__total">{stats.technique.total}</strong>

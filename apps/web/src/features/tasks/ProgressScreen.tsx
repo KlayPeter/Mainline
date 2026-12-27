@@ -1,8 +1,10 @@
-import { Archive, CalendarBlank, Gift, UserCircle, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 
 import type { ProgressPenalty, ProgressSnapshot, TaskEvidence } from "@mainline/contracts";
 
+import { GameIcon, type GameIconName } from "../../components/GameIcon";
+import { playGameSfx } from "../../components/game-sfx";
+import { emitStatsChanged } from "../shell/hud-events";
 import { claimTaskReward, fetchProgress, fetchTaskEvidence, fulfillTaskPenalty, TaskApiError } from "./api";
 import { PenaltyEvidenceComposer } from "./PenaltyEvidenceComposer";
 import { formatTaskDateTime } from "./task-presentation";
@@ -19,11 +21,11 @@ import "./progress-design.css";
 
 type LoadingState = "loading" | "ready" | "error";
 
-const dossierTabs = [
-  { id: "character", label: "角色", icon: UserCircle },
-  { id: "review", label: "周复盘", icon: CalendarBlank },
-  { id: "archive", label: "存档", icon: Archive },
-] as const;
+const dossierTabs: readonly { id: "character" | "review" | "archive"; label: string; icon: GameIconName }[] = [
+  { id: "character", label: "角色", icon: "laurel-crown" },
+  { id: "review", label: "周复盘", icon: "calendar" },
+  { id: "archive", label: "存档", icon: "save" },
+];
 
 type DossierTab = (typeof dossierTabs)[number]["id"];
 
@@ -75,6 +77,8 @@ export function ProgressScreen({
     try {
       await action();
       await loadProgress();
+      emitStatsChanged();
+      playGameSfx("complete");
       setMessage(successMessage);
       return true;
     } catch (error) {
@@ -117,7 +121,7 @@ export function ProgressScreen({
         <h1 id="progress-heading">成长档案</h1>
       </header>
       <div aria-label="成长档案" className="dossier-tabs" onKeyDown={navigateTabs} role="tablist">
-        {dossierTabs.map(({ id, label, icon: Icon }) => (
+        {dossierTabs.map(({ id, label, icon }) => (
           <button
             aria-controls={`dossier-panel-${id}`}
             aria-selected={id === activeTab}
@@ -128,7 +132,7 @@ export function ProgressScreen({
             tabIndex={id === activeTab ? 0 : -1}
             type="button"
           >
-            <Icon aria-hidden="true" size={19} weight={id === activeTab ? "fill" : "regular"} />
+            <GameIcon name={icon} size={18} tone={id === activeTab ? "sunset" : "current"} />
             {label}
           </button>
         ))}
@@ -156,7 +160,7 @@ export function ProgressScreen({
                 <div className="progress-list">
                   {progress.availableRewards.map((reward) => (
                     <article className="progress-card" key={reward.taskId}>
-                      <div><Gift size={18} /><p>{reward.rewardTitle}</p><span>来自：{reward.taskTitle}</span></div>
+                      <div><GameIcon name="present" size={18} tone="gold" /><p>{reward.rewardTitle}</p><span>来自：{reward.taskTitle}</span></div>
                       <button className="small-action small-action--signal" disabled={actionTaskId === reward.taskId} onClick={() => void runAction(reward.taskId, () => claimTaskReward(reward.taskId), `已领取：${reward.rewardTitle}`)} type="button">领取</button>
                     </article>
                   ))}
@@ -173,7 +177,7 @@ export function ProgressScreen({
                 <div className="progress-list">
                   {progress.pendingPenalties.map((penalty) => (
                     <article className="progress-card progress-card--penalty" key={penalty.taskId}>
-                      <div><Warning size={18} /><p>{penalty.detail}{penalty.amount ? `（${penalty.amount} 元）` : ""}</p><span>来自：{penalty.taskTitle} · 截止：{formatTaskDateTime(penalty.dueAt)}</span></div>
+                      <div><GameIcon name="shield-reflect" size={18} tone="rose" /><p>{penalty.detail}{penalty.amount ? `（${penalty.amount} 元）` : ""}</p><span>来自：{penalty.taskTitle} · 截止：{formatTaskDateTime(penalty.dueAt)}</span></div>
                       <button className="small-action" disabled={actionTaskId === penalty.taskId} onClick={() => setPenaltyForEvidence(penalty)} type="button">留凭据并兑现</button>
                     </article>
                   ))}
