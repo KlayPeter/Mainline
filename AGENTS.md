@@ -1,93 +1,99 @@
-# Agent 工作规约
+# AGENTS.md
 
-为了保证代码库的质量与可维护性，AI Agent 在操作本项目时需严格遵循以下规范：
-Before reading files:
+> Mainline 仓库 AI 协作总纲（Machine-facing README）。详细执行步骤见 [SOP.md](./SOP.md)，产品需求基线见 [docs/README.md](./docs/README.md)，功能能力索引见 [docs/features/README.md](./docs/features/README.md)。
 
-1. Use CodeGraph MCP first.
-2. Use codegraph_explore to understand architecture.
-3. Use codegraph_impact before modifications.
-4. Avoid scanning the repository with grep.
-5. Read only files returned by CodeGraph.
+## 1. 项目概览与技术栈
 
-## 功能文档强制同步规约
+Mainline 是一个**本地优先（Local-first）的人生任务与自我管理系统**，无账号、无云同步，SQLite 是唯一业务事实来源。
 
-本项目用功能代码 Owner 目录下的 `FEATURE.md` 记录目标、实现链路、代码边界和验证方式，具体位置由 `docs/features/README.md` 统一索引。`AGENTS.md` 只存放 AI 开发规约；不要把业务说明分散到新的 `AGENTS.md` 中。
+- **Monorepo**：pnpm workspaces + Turborepo，固定三个工作区：
+  - `packages/contracts`：TypeBox 运行时 Schema、DTO 类型与类型守卫（前后端共享唯一契约）。
+  - `apps/api`：Node.js 22+ / Fastify 5 / TypeScript / 内置 `node:sqlite` 本地服务（默认端口 `4174`）。
+  - `apps/web`：React 19 / Vite 8 / TypeScript / Phosphor Icons / PWA（默认端口 `5173`，`/api` 代理至 `4174`）。
+- **外部 AI**：仅由 `apps/api` 读取根目录 `.env` 中的 `DEEPSEEK_API_KEY` 调用 DeepSeek，密钥绝不暴露给浏览器；AI 建议必须经用户显式确认才能改变正式数据。
 
-每次修改功能时必须执行以下步骤：
+## 2. 常用命令（Quick Commands）
 
-1. 修改前先查看 `docs/features/README.md`，根据“代码路径 → 功能文档”映射找到所有受影响的 `FEATURE.md`。
-2. 阅读对应 `FEATURE.md`，再使用 CodeGraph 检查实际调用链和影响范围。文档与代码冲突时，以代码和测试为证据，并在本次改动中修正文档。
-3. 功能代码与对应 `FEATURE.md` 必须在同一个提交中更新。行为或契约变化时同步新增/修改测试；行为不变时运行现有回归测试，并核对更新代码地图、测试地图或变更记录，禁止为了满足形式要求制造无意义的测试改动。
-4. 流程、状态、Agent/Tool/Skill 调用关系、数据归属或外部系统交互发生变化时，必须同步更新对应 `FEATURE.md` 内的文字流程和内联 Mermaid；Mermaid 直接由 Markdown 渲染，禁止额外生成 PNG 或独立 `.mmd` 文件。
-5. 共享平台改动可能影响多个功能。修改 `MessageRouter`、`ContextRouter`、`AgentHost`、`ScheduledJobs`、公共 Store、配置结构或公共 Adapter 时，必须更新映射表列出的每一份受影响功能文档。
-6. 新增功能时，先在功能代码的主 Owner 目录中复制 `docs/features/FEATURE_TEMPLATE.md` 为 `FEATURE.md`，再把它加入 `docs/features/README.md`。跨目录功能只能有一个主 Owner，其他实现位置写入代码地图；没有功能文档和验证说明的新功能不得提交。
-7. 提交前检查文档中的源文件、接口、配置、Agent ID、Capability 和测试文件都真实存在；运行与改动相称的测试，并执行 `git diff --check`。
+```bash
+# 全量门禁：类型检查 + 单元测试 + 生产构建（提交前必跑）
+pnpm check
 
-`FEATURE.md` 是“功能能力卡”，不等于运行时 Agent Manifest。只有需要独立目标、模型循环、会话、暂停恢复或独立部署的能力才实现为 Agent；强一致状态继续由领域服务拥有。
+# 分别执行
+pnpm typecheck
+pnpm test
+pnpm build
 
+# 启动本地开发（Web: http://127.0.0.1:5173, API: http://127.0.0.1:4174）
+pnpm dev
 
-1. **每次修改必提交 (Commit)**
-   所有代码的修改（包括新增功能、修复 Bug、重构等）在完成一个独立节点后，都必须进行对应并有意义的 `git commit`。
+# 单工作区测试（调试阶段加速）
+pnpm --filter @mainline/api test
+pnpm --filter @mainline/web test
 
-2. **提交前必测试 (Test Before Commit)**
-   修改完毕的代码在执行 commit 前，必须进行充分的测试，比如测试eslint 跑功能等等。只有在确认测试无误、项目能正常运行的情况下，才能将代码提交至代码库。
+# 提交前格式与空白检查
+git diff --check
+```
 
+> 若本地 `pnpm` 版本低于 `packageManager` 声明且暂未升级，可临时设置 `COREPACK_ENABLE_STRICT=0`（PowerShell: `$env:COREPACK_ENABLE_STRICT="0"`）。
 
-   减少常见LLM编码错误的行为准则。可根据需要与项目特定指令合并。
-**权衡：**这些准则倾向于谨慎而非速度。对于简单任务，自行判断即可。
-## 1. 先思考再写代码
-**不要假设。不要隐藏困惑。把权衡摆到台面上。**
-在动手实现之前：
-- 明确说出你的假设。不确定就问。
-- 如果存在多种理解方式，全部列出来——不要默默选一个。
-- 如果有更简单的方案，说出来。该反驳就反驳。
-- 如果有什么不清楚的，停下来。说明哪里让你困惑。提问。
-## 2. 简洁优先
-**用最少的代码解决问题。不写投机性代码。**
-- 不加超出需求的功能。
-- 一次性代码不搞抽象。
-- 没人要求的"灵活性"和"可配置性"不要加。
-- 不要为不可能出现的场景写错误处理。
-- 如果你写了200行但50行就能搞定，重写。
-问自己一句："一个资深工程师会说这写复杂了吗？"如果是，简化。
-## 3. 精准修改
-**只动必须动的地方。只清理自己制造的问题。**
-编辑已有代码时：
-- 不要顺手"改进"旁边的代码、注释或格式。
-- 没坏的东西不要重构。
-- 匹配现有风格，即使你会用不同的写法。
-- 如果注意到不相关的死代码，提一嘴就好——别删。
-当你的修改产生了孤立代码时：
-- 移除因你的改动而变成未使用的import、变量和函数。
-- 不要动原本就存在的死代码，除非被明确要求。
-检验标准：每一行改动都应该能直接追溯到用户的需求。
-## 4. 目标驱动执行
-**定义成功标准。循环验证直到确认通过。**
-把任务转化为可验证的目标：
-- "加验证"→"为非法输入写测试，然后让测试通过"
-- "修这个bug"→"写一个能复现它的测试，然后让测试通过"
-- "重构X"→"确保重构前后测试都能通过"
-对于多步骤任务，列出简要计划：
-1. [步骤]→验证：[检查项]
-2. [步骤]→验证：[检查项]
-3. [步骤]→验证：[检查项]
-强成功标准让你能独立循环推进。弱标准（"让它能跑"）则需要不断澄清。
----
-**这些准则起作用的标志是：**diff中不必要的改动更少了，因过度复杂化而返工更少了，澄清性问题出现在实现之前而不是犯错之后。
+## 3. 操作红线（Operational Boundaries）
 
-## 本项目架构与质量门禁
+### ALWAYS（必须始终做到）
+- **先想后写**：动手前明确假设、边界和验证标准；存在多种理解或更简方案时先摆到台面上沟通。
+- **最小修改（Surgical Changes）**：每行 diff 都应直接追溯到当前需求；只清理自己造成的孤立导入/代码，不顺手“美化”无关代码。
+- **分层解耦**：
+  - 路由处理器只做 TypeBox 边界校验与错误映射，**禁止堆业务逻辑或写 SQL**。
+  - SQL、外部 AI 请求与本地文件读写必须收口在 Repository / Platform Adapter。
+  - 前端业务事实来自 API；React Context/State 只存会话、表单和临时交互态，不伪造未持久化事实。
+- **模块化体量控制**：单文件软上限 **~250 行**，超过 **350 行** 时按职责拆分为 Hook / 组件 / 领域规则 / 子服务，禁止继续向巨型文件堆叠代码。
+- **同步 `FEATURE.md`**：修改任何功能前先查 [docs/features/README.md](./docs/features/README.md)，阅读受影响的 `FEATURE.md`；代码与 `FEATURE.md`（含内联 Mermaid 流程图）必须在**同一提交**内同步更新。
+- **先测后交、节点必提交**：每次完成一个独立节点，必须跑通与改动相称的测试（及 `pnpm check`、`git diff --check`），再执行有意义的 Conventional Commit。
 
-- 工作区固定为 `apps/web`、`apps/api`、`packages/contracts`，业务逻辑不得堆在路由处理器或 Vue 页面中。
-- 前端业务数据以 API 为事实来源；Pinia 只保存会话和跨页面 UI 状态，禁止持久化文案正文或会话 Cookie。
-- 后端使用 TypeBox 作为运行时输入边界；SQL、外部命令和第三方返回值必须在领域服务或 Adapter 中收口。
-- 采集元数据与媒体处理必须是两个独立动作；任何定时任务不得自动创建媒体任务。
-- 新增依赖前说明必要性；优先使用平台标准库和现有依赖。
+### ASK FIRST（先确认再动）
+- 引入新的 npm 依赖（优先使用 Node 标准库与现有依赖）。
+- 修改对外 HTTP 契约破坏性字段、删除既有数据库列，或重构超出当前任务范围的跨模块结构。
+- 涉及用户产品语义取舍（如默认惩罚规则、积分换算比例、AI 自动化程度）。
 
-CodeGraph 使用顺序：
+### NEVER（绝对禁止）
+- 提交 `.env`、API Key、本地 `data/*.sqlite` 或个人凭据图片。
+- 让 AI 在未经用户显式确认的情况下自动创建、修改、改期或删除任务、目标、奖惩或长期记忆。
+- 让定时任务或后台轮询静默修改用户计划。
+- 额外生成独立 `.mmd` 或 PNG 流程图替代 `FEATURE.md` 内的内联 Mermaid，或在业务目录下新建分散的 `AGENTS.md`。
 
-1. 首次进入项目执行 `codegraph init -i`；已有索引执行 `codegraph sync`。
-2. 修改前使用 `codegraph_explore` 和 `codegraph_impact`。
-3. 结构调整后执行 `codegraph index`，再用 `codegraph status` 确认索引最新。
-4. 提交前执行 `codegraph affected` 辅助选择回归测试，不能用它替代类型检查和完整测试。
+## 4. 目录与架构地图
 
-每个阶段至少执行：类型检查、相关单元测试、构建、`git diff --check`。涉及 UI 时增加 Playwright 与可访问性验证；涉及外部媒体工具时增加固定样例回归。
+```text
+packages/contracts/src/     # 共享契约（按领域拆分子模块，由 index.ts 统一导出）
+apps/api/src/
+  ├── app.ts                # Fastify 应用装配与依赖注入
+  ├── modules/<domain>/     # routes / service / domain(rules) / repository / errors / FEATURE.md
+  └── platform/             # database(migrations) / ai / backup / evidence
+apps/web/src/
+  ├── app/                  # 应用外壳、顶层导航与全局路由状态
+  ├── components/           # 跨功能通用基础组件（Dialog、Banner、EmptyState 等）
+  ├── features/<feature>/   # <Feature>Screen / components / hooks / api / presentation / FEATURE.md
+  └── styles/               # 设计 Token 与基础样式（功能样式随 feature 存放）
+docs/
+  ├── README.md             # 产品权威文档索引（PRD / MVP / 交互 / 技术设计）
+  └── features/             # README.md（代码路径→功能文档映射）与 FEATURE_TEMPLATE.md
+.agents/skills/             # 仓库级按需加载 Agent Skills
+```
+
+## 5. 仓库已安装 Skills（按需激活）
+
+开始特定领域工作前，优先读取对应 `.agents/skills/<name>/SKILL.md`：
+
+| Skill | 路径 | 适用场景 |
+| --- | --- | --- |
+| `karpathy-guidelines` | `.agents/skills/karpathy-guidelines/SKILL.md` | 编码纪律：先思考、简洁优先、最小修改（Surgical Changes）、目标驱动验证 |
+| `mainline-modular-refactor` | `.agents/skills/mainline-modular-refactor/SKILL.md` | Mainline 模块拆分、文件体量控制、前后端解耦与 `FEATURE.md` 同步 |
+| `vercel-react-best-practices` | `.agents/skills/vercel-react-best-practices/SKILL.md` | React 性能、避免请求瀑布、重渲染控制与包体优化 |
+| `vercel-composition-patterns` | `.agents/skills/vercel-composition-patterns/SKILL.md` | React 19 组件组合模式、消除 boolean props 爆炸、状态解耦 |
+| `fastify-best-practices` | `.agents/skills/fastify-best-practices/SKILL.md` | Fastify 5 插件封装、路由、Schema、错误处理与 `app.inject` 测试 |
+| `node` | `.agents/skills/node/SKILL.md` | Node.js 22+ TypeScript、异步健壮性、优雅退出与测试稳定性 |
+| `typescript-magician` | `.agents/skills/typescript-magician/SKILL.md` | 严格类型设计、泛型推断、消除 `any` 与类型守卫 |
+
+## 6. 工作流入口
+
+- 新功能开发、模块化重构、Bug 修复、数据库迁移与提交门禁的逐步执行规范，统一遵循 **[SOP.md](./SOP.md)**。
+- 代码索引若配置了 CodeGraph，修改前先执行探索与影响面分析；若当前环境未挂载 CodeGraph，则以 `docs/features/README.md` 与对应 `FEATURE.md` 为起点定位调用链。
