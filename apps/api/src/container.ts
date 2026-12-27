@@ -1,3 +1,4 @@
+import { AiContextBuilder } from "./modules/ai-proposals/context-builder.js";
 import type { AiPlanningProvider } from "./modules/ai-proposals/provider.js";
 import { AiProposalRepository } from "./modules/ai-proposals/repository.js";
 import { AiProposalService } from "./modules/ai-proposals/service.js";
@@ -65,9 +66,17 @@ export function createContainer(options: ContainerOptions = {}): MainlineContain
   const onboardingService = new OnboardingService(onboardingRepository);
   const reminderService = new ReminderService(new ReminderRepository(connection));
   const reviewService = new ReviewService(reviewRepository, (input) => taskService.create(input));
+  const aiContextBuilder = new AiContextBuilder(
+    onboardingRepository,
+    goalRepository,
+    reviewRepository,
+    taskRepository,
+  );
   const aiProposalService = new AiProposalService(
     new AiProposalRepository(connection),
     options.aiProvider ?? createDeepSeekPlanner(),
+    aiContextBuilder,
+    (taskId, input, reason) => taskService.applyInterruptionAdjustment(taskId, input, reason),
   );
   const dailyService = new DailyService(
     new DailyRepository(connection),

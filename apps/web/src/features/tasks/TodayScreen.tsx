@@ -229,7 +229,13 @@ export function TodayScreen({
       {isInterruptionOpen ? (
         <InterruptionComposer
           onClose={() => setIsInterruptionOpen(false)}
-          onResolved={(nextMessage) => today.setMessage(nextMessage)}
+          onResolved={(nextMessage, options) => {
+            if (options?.taskUpdated) {
+              void today.refreshWithMessage(nextMessage);
+            } else {
+              today.setMessage(nextMessage);
+            }
+          }}
           task={today.mainTask}
         />
       ) : null}

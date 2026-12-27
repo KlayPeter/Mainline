@@ -2,7 +2,7 @@ import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
 
 import { DateOnlySchema, TaskDetailsSchema, TaskIdParamsSchema, TaskTitleSchema } from "./common.js";
-import { TaskFormSchema, TaskLaneSchema, TaskTimeBlockSchema } from "./tasks.js";
+import { TaskFormSchema, TaskLaneSchema, TaskSchema, TaskTimeBlockSchema } from "./tasks.js";
 
 export const AiProposalStatusSchema = Type.Union([
   Type.Literal("pending"),
@@ -98,6 +98,29 @@ export const AiProposalListResponseSchema = Type.Object(
 
 export const AiProposalIdParamsSchema = TaskIdParamsSchema;
 
+export const AiInterruptionApplyInputSchema = Type.Object(
+  {
+    action: Type.Union([
+      Type.Literal("keep"),
+      Type.Literal("reduce"),
+      Type.Literal("reschedule"),
+      Type.Literal("pause"),
+    ]),
+    scheduledDate: Type.Optional(DateOnlySchema),
+    title: Type.Optional(TaskTitleSchema),
+    details: Type.Optional(TaskDetailsSchema),
+  },
+  { additionalProperties: false },
+);
+
+export const AiInterruptionApplyResponseSchema = Type.Object(
+  {
+    proposal: AiInterruptionProposalSchema,
+    task: Type.Union([TaskSchema, Type.Null()]),
+  },
+  { additionalProperties: false },
+);
+
 export type AiProposalStatus = Static<typeof AiProposalStatusSchema>;
 export type AiTaskPlanRequest = Static<typeof AiTaskPlanRequestSchema>;
 export type AiInterruptionRequest = Static<typeof AiInterruptionRequestSchema>;
@@ -107,6 +130,8 @@ export type AiTaskPlanProposal = Static<typeof AiTaskPlanProposalSchema>;
 export type AiInterruptionProposal = Static<typeof AiInterruptionProposalSchema>;
 export type AiProposal = Static<typeof AiProposalSchema>;
 export type AiProposalListResponse = Static<typeof AiProposalListResponseSchema>;
+export type AiInterruptionApplyInput = Static<typeof AiInterruptionApplyInputSchema>;
+export type AiInterruptionApplyResponse = Static<typeof AiInterruptionApplyResponseSchema>;
 
 export function isAiTaskPlanContent(value: unknown): value is AiTaskPlanContent {
   return Value.Check(AiTaskPlanContentSchema, value);
@@ -130,4 +155,8 @@ export function isAiInterruptionProposal(value: unknown): value is AiInterruptio
 
 export function isAiProposalListResponse(value: unknown): value is AiProposalListResponse {
   return Value.Check(AiProposalListResponseSchema, value);
+}
+
+export function isAiInterruptionApplyResponse(value: unknown): value is AiInterruptionApplyResponse {
+  return Value.Check(AiInterruptionApplyResponseSchema, value);
 }

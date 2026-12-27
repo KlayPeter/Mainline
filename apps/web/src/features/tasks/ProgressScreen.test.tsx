@@ -25,6 +25,8 @@ describe("ProgressScreen", () => {
           return json({ reviews: [] });
         case "/api/reminders/daily":
           return json({ enabled: false, time: "20:00", updatedAt: "2026-12-23T08:00:00.000Z" });
+        case "/api/system/ai-status":
+          return json({ configured: true, provider: "deepseek", model: "deepseek-chat", baseUrlHost: "api.deepseek.com" });
         default:
           return new Response(null, { status: 404 });
       }
@@ -58,5 +60,6 @@ describe("ProgressScreen", () => {
     const archive = screen.getByRole("tabpanel", { name: "存档" });
     expect(within(archive).getByRole("button", { name: "导入备份" })).toBeVisible();
     expect(within(archive).getByRole("heading", { name: "每日提醒" })).toBeVisible();
+    expect(await within(archive).findByText("已配置 DeepSeek")).toBeVisible();
   });
 });

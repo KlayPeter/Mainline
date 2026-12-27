@@ -2,7 +2,7 @@
 feature_id: local-runtime
 name: 本地运行时
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # 本地运行时
@@ -60,7 +60,7 @@ flowchart LR
 
 - `apps/api/src/app.ts`：Fastify 实例、路由注册与复盘下一步安排的任务服务装配。
 - `apps/api/src/index.ts`：本地服务启动。
-- `apps/api/src/modules/system/routes.ts`：健康检查、存储状态、备份下载、预览、恢复与安全副本下载的 HTTP 边界。
+- `apps/api/src/modules/system/routes.ts`：健康检查、存储状态、AI 连接状态（`GET /system/ai-status`，不含密钥）、备份下载、预览、恢复与安全副本下载的 HTTP 边界。
 - `apps/api/src/modules/system/service.ts`：健康检查事实数据。
 - `apps/api/src/modules/reminders/routes.ts`：由应用装配的每日提醒 HTTP 边界。
 - `apps/api/src/modules/onboarding/routes.ts`：由应用装配的首次问卷 HTTP 边界。
@@ -84,3 +84,4 @@ flowchart LR
 | 2026-12-23 | 增加本机备份预览、恢复与安全副本下载 | `pnpm check` |
 | 2026-12-23 | 装配目标进度与周复盘的逻辑日读写 | `pnpm check` |
 | 2026-12-23 | 装配共享 SQLite 连接的复盘下一步与任务创建 | `pnpm check` |
+| 2026-12-27 | 新增只读 `GET /system/ai-status` 接口暴露 DeepSeek 配置与模型信息（不含密钥） | `pnpm check` |

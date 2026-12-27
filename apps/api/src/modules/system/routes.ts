@@ -1,5 +1,6 @@
 import { createReadStream } from "node:fs";
 import {
+  AiStatusSchema,
   ApiProblemSchema,
   BackupDocumentSchema,
   BackupMaxUploadBytes,
@@ -15,7 +16,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { LocalDatabase } from "../../platform/database/local-database.js";
 import { BackupRestoreFailed, type LocalBackupService } from "../../platform/backup/local-backup-service.js";
 import { InvalidBackup } from "../../platform/backup/restore-data.js";
-import { getHealth, getStorageStatus } from "./service.js";
+import { getAiStatus, getHealth, getStorageStatus } from "./service.js";
 
 interface SystemRoutesOptions {
   database: LocalDatabase;
@@ -59,6 +60,18 @@ export async function registerSystemRoutes(
       },
     },
     async () => getStorageStatus(options.database),
+  );
+
+  app.get(
+    "/system/ai-status",
+    {
+      schema: {
+        response: {
+          200: AiStatusSchema,
+        },
+      },
+    },
+    async () => getAiStatus(),
   );
 
   app.get(

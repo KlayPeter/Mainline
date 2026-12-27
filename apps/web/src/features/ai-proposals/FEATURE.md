@@ -2,7 +2,7 @@
 feature_id: ai-proposals
 name: AI 规划提案与现实中断
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # AI 规划提案与现实中断（Web）
@@ -30,12 +30,14 @@ flowchart LR
 
 ## 代码地图
 
-- `api.ts`：AI 提案 API 客户端与响应校验。
+- `api.ts`：AI 提案与安全状态 API 客户端与响应校验。
 - `TaskPlanSuggestion.tsx`：任务规划建议确认面板。
-- `InterruptionComposer.tsx`：现实中断记录和建议确认。
+- `InterruptionComposer.tsx`：现实中断建议面板，支持“仅记思路 / 忽略”以及用户显式确认的“采纳并改期 / 缩小范围 / 暂停任务”。
+- `AiStatusCard.tsx`、`ai-status.css`：「我的 → 存档」中的 DeepSeek 连接状态卡。
 
 ## 变更记录
 
 | 日期 | 变更 | 验证 |
 | --- | --- | --- |
 | 2026-08-14 | 接入任务规划回填与现实中断确认界面 | `pnpm check` |
+| 2026-12-27 | 支持现实中断一键确认应用并在存档页展示 DeepSeek 连接状态 | `pnpm check` |

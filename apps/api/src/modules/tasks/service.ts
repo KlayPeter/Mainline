@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import type {
+  AiInterruptionApplyInput,
   DayState,
   ProgressSnapshot,
   Task,
@@ -170,6 +171,67 @@ export class TaskService {
     }
 
     this.repository.delete(id);
+  }
+
+  applyInterruptionAdjustment(
+    id: string,
+    input: AiInterruptionApplyInput,
+    interruptionReason: string,
+  ): Task {
+    const existing = this.getRequiredTask(id);
+
+    if (input.action === "keep") {
+      return existing;
+    }
+
+    if (!["planned", "in_progress", "paused", "interrupted"].includes(existing.status)) {
+      throw new TaskDomainError("TASK_CONFLICT", "已结算的任务无法再应用现实调整。", 409);
+    }
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    return this.repository.transaction(() => {
+      if (input.action === "pause") {
+        if (existing.status === "in_progress") {
+          const reason = interruptionReason.trim() || "现实中断调整";
+          return this.repository.interrupt(id, reason, getFocusedSeconds(existing, now), nowIso);
+        }
+
+        return existing;
+      }
+
+      if (input.action === "reschedule") {
+        if (!input.scheduledDate) {
+          throw new TaskDomainError("TASK_VALIDATION", "请选择改期后的日期。", 422);
+        }
+
+        assertCalendarDate(input.scheduledDate);
+        this.assertMainLaneAvailable(existing.lane, input.scheduledDate, existing.id);
+
+        if (existing.status === "in_progress") {
+          this.repository.pause(id, getFocusedSeconds(existing, now), nowIso);
+        }
+
+        return this.repository.update(id, { scheduledDate: input.scheduledDate }, nowIso);
+      }
+
+      const nextTitle = input.title !== undefined ? normalizeUpdateInput({ title: input.title }).title : undefined;
+      const nextDetails = input.details !== undefined ? input.details.trim() : undefined;
+
+      if (nextTitle === undefined && nextDetails === undefined) {
+        throw new TaskDomainError("TASK_VALIDATION", "请填写调整后的任务标题或内容。", 422);
+      }
+
+      return this.repository.update(
+        id,
+        {
+          ...(nextTitle !== undefined ? { title: nextTitle } : {}),
+          ...(nextDetails !== undefined ? { details: nextDetails } : {}),
+        },
+        nowIso,
+      );
+    });
   }
 
   private getRequiredTask(id: string): Task {

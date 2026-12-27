@@ -1,11 +1,16 @@
 import {
+  isAiInterruptionApplyResponse,
   isAiInterruptionProposal,
   isAiProposal,
   isAiProposalListResponse,
+  isAiStatus,
   isAiTaskPlanProposal,
+  type AiInterruptionApplyInput,
+  type AiInterruptionApplyResponse,
   type AiInterruptionProposal,
   type AiInterruptionRequest,
   type AiProposal,
+  type AiStatus,
   type AiTaskPlanProposal,
   type AiTaskPlanRequest,
 } from "@mainline/contracts";
@@ -96,4 +101,43 @@ export async function acceptAiProposal(id: string): Promise<AiProposal> {
 
 export async function dismissAiProposal(id: string): Promise<AiProposal> {
   return readProposal(await fetch(`/api/ai/proposals/${id}/dismiss`, { method: "POST" }));
+}
+
+export async function applyInterruptionProposal(
+  id: string,
+  input: AiInterruptionApplyInput,
+): Promise<AiInterruptionApplyResponse> {
+  const response = await fetch(`/api/ai/proposals/${id}/apply-interruption`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    throw new AiProposalApiError(await getErrorMessage(response));
+  }
+
+  const payload: unknown = await response.json();
+
+  if (!isAiInterruptionApplyResponse(payload)) {
+    throw new AiProposalApiError("本地服务返回了无法识别的调整结果。");
+  }
+
+  return payload;
+}
+
+export async function fetchAiStatus(signal?: AbortSignal): Promise<AiStatus> {
+  const response = await fetch("/api/system/ai-status", { signal });
+
+  if (!response.ok) {
+    throw new AiProposalApiError(await getErrorMessage(response));
+  }
+
+  const payload: unknown = await response.json();
+
+  if (!isAiStatus(payload)) {
+    throw new AiProposalApiError("本地服务返回了无法识别的 AI 状态。");
+  }
+
+  return payload;
 }

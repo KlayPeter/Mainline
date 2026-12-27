@@ -141,4 +141,79 @@ describe("AI proposal UI", () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("lets the user explicitly apply a reduce interruption suggestion to the referenced task", async () => {
+    const onClose = vi.fn();
+    const onResolved = vi.fn();
+    const acceptedProposal = { ...interruptionProposal, status: "accepted", resolvedAt: "2026-08-14T08:01:00.000Z" };
+    const task = {
+      id: "task-1",
+      title: "完成工作需求梳理",
+      details: "今天下班前给出初版。",
+      goalId: null,
+      lane: "main",
+      form: "one_off",
+      kind: "main",
+      templateId: null,
+      scheduledDate: "2026-08-14",
+      timeBlock: "afternoon",
+      completionMode: "direct",
+      dailyRequired: false,
+      attribute: "none",
+      attributeAmount: 0,
+      instantReward: "",
+      experienceReward: 10,
+      experienceGranted: 0,
+      rewardTitle: "",
+      rewardStatus: "none",
+      penaltyKind: "none",
+      penaltyDetail: "",
+      penaltyAmount: null,
+      penaltyStatus: "none",
+      penaltyDueAt: null,
+      resultSummary: null,
+      selfAssessment: null,
+      resultSubmittedAt: null,
+      incompleteReason: null,
+      status: "planned",
+      createdAt: "2026-08-14T08:00:00.000Z",
+      updatedAt: "2026-08-14T08:00:00.000Z",
+      startedAt: null,
+      activeStartedAt: null,
+      focusSeconds: 0,
+      interruptionCount: 0,
+      completedAt: null,
+    } as const;
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ proposals: [interruptionProposal] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        proposal: acceptedProposal,
+        task: { ...task, details: "只写 3 条核心要点" },
+      })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<InterruptionComposer onClose={onClose} onResolved={onResolved} task={task} />);
+    expect(await screen.findByText(interruptionProposal.content.summary)).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText("调整后的任务内容"), { target: { value: "只写 3 条核心要点" } });
+    fireEvent.click(screen.getByRole("button", { name: "采纳并缩小范围" }));
+
+    await vi.waitFor(() => {
+      expect(onResolved).toHaveBeenCalledWith(
+        "已采纳建议并缩小任务范围：完成工作需求梳理。",
+        { taskUpdated: true },
+      );
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      `/api/ai/proposals/${interruptionProposal.id}/apply-interruption`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ action: "reduce", details: "只写 3 条核心要点" }),
+      }),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

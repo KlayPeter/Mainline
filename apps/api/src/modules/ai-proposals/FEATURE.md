@@ -2,7 +2,7 @@
 feature_id: ai-proposals
 name: AI 规划提案与现实中断
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # AI 规划提案与现实中断
@@ -15,11 +15,13 @@ last_reviewed: 2026-08-14
 flowchart LR
     User["用户主动请求"] --> Api["/ai/task-plans 或 /ai/interruptions"]
     Api --> Service["AiProposalService"]
-    Service --> Adapter["DeepSeek JSON Adapter"]
+    Service --> Context["AiContextBuilder 个人档案/目标/长期记忆"]
+    Context --> Adapter["DeepSeek JSON Adapter"]
     Adapter --> Validate["运行时结构校验"]
     Validate --> Proposal[("SQLite ai_proposals")]
-    Proposal --> Confirm["用户接受或忽略"]
-    Confirm -. "只回填表单，不改任务事实" .-> Task["用户手动保存任务"]
+    Proposal --> Confirm["用户显式确认"]
+    Confirm -->|"记下思路 / 回填表单"| Note["不改任务事实"]
+    Confirm -->|"采纳并应用中断调整"| Apply["POST /apply-interruption 更新关联任务"]
 ```
 
 ## 能力边界
@@ -47,10 +49,12 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/platform/ai/deepseek-planner.ts`：DeepSeek JSON 请求和第三方返回边界。
-- `apps/api/src/modules/ai-proposals/service.ts`：生成、验证和确认提案。
+- `apps/api/src/platform/ai/deepseek-planner.ts`：DeepSeek JSON 请求、默认 `deepseek-chat` 配置、只读状态读取与第三方返回边界。
+- `apps/api/src/modules/ai-proposals/context-builder.ts`：聚合用户背景资料、活跃目标、长期复盘记忆与当前关联任务的安全上下文构造器。
+- `apps/api/src/modules/ai-proposals/service.ts`：生成、验证、确认与经用户显式确认后落地中断调整。
 - `apps/api/src/modules/ai-proposals/repository.ts`：提案 SQLite 读写。
-- `apps/api/src/modules/ai-proposals/routes.ts`：AI 提案 HTTP 接口。
+- `apps/api/src/modules/ai-proposals/routes.ts`：AI 提案 HTTP 接口（含 `POST /ai/proposals/:id/apply-interruption`）。
+- `apps/api/src/modules/system/routes.ts`：`GET /system/ai-status`（只返回配置与模型状态，绝不暴露 API Key）。
 - `apps/api/src/platform/database/migrations.ts`：提案记录表。
 - `apps/web/src/features/ai-proposals/`：任务规划和中断的用户确认体验。
 
@@ -64,3 +68,4 @@ flowchart LR
 | 日期 | 变更 | 验证 |
 | --- | --- | --- |
 | 2026-08-14 | 接入 DeepSeek JSON 提案、SQLite 生命周期与接口测试 | `pnpm check` |
+| 2026-12-27 | 注入个人档案/目标/长期记忆上下文，支持用户显式确认一键应用现实中断调整并公开安全 AI 状态接口 | `pnpm check` |

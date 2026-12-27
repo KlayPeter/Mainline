@@ -10,6 +10,7 @@ import { StatsPanel } from "../stats/StatsPanel";
 import { ReminderPanel } from "../reminders/ReminderPanel";
 import { ReviewPanel } from "../reviews/ReviewPanel";
 import { ProfilePanel } from "../onboarding/ProfilePanel";
+import { AiStatusCard } from "../ai-proposals/AiStatusCard";
 import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
 import { BackupPanel } from "../backup/BackupPanel";
 import { WeeklyReviewPanel } from "../weekly-review/WeeklyReviewPanel";
@@ -192,6 +193,7 @@ export function ProgressScreen({
       <div aria-labelledby="dossier-tab-archive" className="dossier-panel" hidden={activeTab !== "archive"} id="dossier-panel-archive" role="tabpanel" tabIndex={0}>
         {activeTab === "archive" ? (
           <>
+            <AiStatusCard />
             <BackupPanel />
             <ReminderPanel />
             {evidence.length ? (

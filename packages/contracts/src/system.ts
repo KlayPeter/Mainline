@@ -25,6 +25,18 @@ export const LocalStorageStatusSchema = Type.Object(
 
 export type LocalStorageStatus = Static<typeof LocalStorageStatusSchema>;
 
+export const AiStatusSchema = Type.Object(
+  {
+    configured: Type.Boolean(),
+    provider: Type.Literal("deepseek"),
+    model: Type.String({ minLength: 1 }),
+    baseUrlHost: Type.String({ minLength: 1 }),
+  },
+  { additionalProperties: false },
+);
+
+export type AiStatus = Static<typeof AiStatusSchema>;
+
 export const BackupMaxUploadBytes = 32 * 1024 * 1024;
 
 const BackupRowSchema = Type.Record(Type.String(), Type.Unknown());
@@ -118,4 +130,8 @@ export function isBackupPreview(value: unknown): value is BackupPreview {
 
 export function isBackupRestoreResult(value: unknown): value is BackupRestoreResult {
   return Value.Check(BackupRestoreResultSchema, value);
+}
+
+export function isAiStatus(value: unknown): value is AiStatus {
+  return Value.Check(AiStatusSchema, value);
 }

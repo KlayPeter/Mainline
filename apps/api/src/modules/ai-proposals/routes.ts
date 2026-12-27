@@ -1,10 +1,13 @@
 import {
+  AiInterruptionApplyInputSchema,
+  AiInterruptionApplyResponseSchema,
   AiInterruptionRequestSchema,
   AiProposalIdParamsSchema,
   AiProposalListResponseSchema,
   AiProposalSchema,
   AiTaskPlanRequestSchema,
   ApiProblemSchema,
+  type AiInterruptionApplyInput,
   type AiInterruptionRequest,
   type AiTaskPlanRequest,
 } from "@mainline/contracts";
@@ -81,6 +84,30 @@ export async function registerAiProposalRoutes(
       try {
         const { id } = request.params as { id: string };
         return options.service.accept(id);
+      } catch (error) {
+        return sendAiError(error, reply);
+      }
+    },
+  );
+
+  app.post(
+    "/ai/proposals/:id/apply-interruption",
+    {
+      schema: {
+        params: AiProposalIdParamsSchema,
+        body: AiInterruptionApplyInputSchema,
+        response: {
+          200: AiInterruptionApplyResponseSchema,
+          404: ApiProblemSchema,
+          409: ApiProblemSchema,
+          422: ApiProblemSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const { id } = request.params as { id: string };
+        return options.service.applyInterruption(id, request.body as AiInterruptionApplyInput);
       } catch (error) {
         return sendAiError(error, reply);
       }
