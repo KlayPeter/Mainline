@@ -2,7 +2,7 @@
 feature_id: daily-loop
 name: 日常任务与睡前结算（Web）
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 ---
 
 # 日常任务与睡前结算（Web）
@@ -44,8 +44,8 @@ flowchart LR
 
 - `DailySection.tsx`：日常清单、进度、心情 chip、睡前入口、已结算横幅。
 - `SleepPanel.tsx`：睡前回顾、延迟、请假/病假、确认睡觉。
-- `DailyTemplateManager.tsx`：模板列表、新增/编辑、启用/停用。
-- `use-dialog-focus.ts`：对话框初始焦点与 Tab 循环。
+- `DailyTemplateManager.tsx`、`components/DailyTemplateForm.tsx`、`components/DailyTemplateList.tsx`：日常模板管理弹窗、模板表单与列表子组件。
+- `use-dialog-focus.ts`：透传 `apps/web/src/components/use-dialog-focus.ts`。
 - `api.ts`：日结与模板请求、响应校验。
 - `daily-presentation.ts`：属性、时间和进度文案。
 - `apps/web/src/features/tasks/TodayScreen.tsx`：挂载日常区并协调日结状态刷新。
@@ -62,3 +62,4 @@ flowchart LR
 | 2026-12-06 | 新增 Today 日常清单、睡前面板与模板管理 | `pnpm check` |
 | 2026-12-23 | 睡前回顾展示主线和支线进度，结算后可继续填写复盘 | `pnpm check` |
 | 2026-12-23 | 午夜结算保留撤销入口，旧页面勾选冲突时刷新逻辑日 | `pnpm check` |
+| 2026-12-27 | 拆分日常模板管理表单与列表子组件并复用公共 ModalDialog | `pnpm check` |

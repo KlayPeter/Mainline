@@ -2,7 +2,7 @@
 feature_id: task-management
 name: Today 与任务管理
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-27
 ---
 
 # Today 与任务管理（Web）
@@ -47,7 +47,10 @@ flowchart LR
 
 ## 代码地图
 
-- `TodayScreen.tsx`：日期面板、任务列表、动作反馈，并挂载 `daily-loop` 的日常区与睡前面板；日常事实仍归该功能。
+- `apps/web/src/components/ModalDialog.tsx`、`FeedbackBanner.tsx`、`use-dialog-focus.ts`：跨功能通用弹窗壳、反馈条与键盘焦点管理。
+- `TodayScreen.tsx`、`hooks/use-today-screen.ts`、`components/TaskCard.tsx`、`components/FocusDuration.tsx`、`components/DateSwitcher.tsx`：Today 页面壳、状态与动作 Hook、任务卡片、实时专注计时与日期切换。
+- `TaskComposer.tsx`、`components/TaskCommitmentFields.tsx`：任务创建/编辑弹窗与奖惩承诺字段子组件。
+- `api.ts`、`api/tasks-api.ts`、`api/progress-api.ts`、`api/evidence-api.ts`、`api/http.ts`：按领域拆分的任务、进度与凭据 API 客户端。
 - `TaskCarryoverPanel.tsx`、`task-carryover.css`：昨日未完成任务预览、接续和操作反馈。
 - `today-design.css`：宽屏时像素街区延伸至主线操作背后，窄屏先展示当前角色和日期，再展示任务操作。日常和其他安排在下方按清单展示。
 - `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案布局、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
@@ -80,3 +83,4 @@ flowchart LR
 | 2026-12-23 | “我的”接入周复盘 | `pnpm check` |
 | 2026-12-23 | 将成长档案整理为角色、周复盘和存档页签，支持方向键、Home 和 End 导航 | `pnpm check` |
 | 2026-12-23 | 重做“今天”首屏，合并当前角色场景与主线操作，接续和日常置于下方 | `pnpm check`、Playwright |
+| 2026-12-27 | 解耦 TodayScreen、TaskComposer 与任务 API 客户端，抽离公共 ModalDialog / FeedbackBanner 原语 | `pnpm check` |
