@@ -106,6 +106,9 @@ describe("daily routes", () => {
       knowledge: 1,
       experience: 5,
       points: 2,
+      level: 1,
+      currentLevelExp: 5,
+      nextLevelExp: 50,
     });
 
     const secondState = await app.inject({ method: "GET", url: "/days/state" });

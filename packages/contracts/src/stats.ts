@@ -23,6 +23,9 @@ export const StatsSnapshotSchema = Type.Object(
     knowledge: Type.Integer({ minimum: 0 }),
     experience: Type.Integer({ minimum: 0 }),
     points: Type.Integer({ minimum: 0 }),
+    level: Type.Optional(Type.Integer({ minimum: 1 })),
+    currentLevelExp: Type.Optional(Type.Integer({ minimum: 0 })),
+    nextLevelExp: Type.Optional(Type.Integer({ minimum: 1 })),
   },
   { additionalProperties: false },
 );

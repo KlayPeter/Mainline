@@ -53,6 +53,8 @@ export const BackupDocumentSchema = Type.Object({
     dailyTaskTemplates: Type.Optional(BackupRowsSchema),
     days: Type.Optional(BackupRowsSchema),
     statLedger: Type.Optional(BackupRowsSchema),
+    shopItems: Type.Optional(BackupRowsSchema),
+    shopRedemptions: Type.Optional(BackupRowsSchema),
     chapters: BackupRowsSchema,
     goals: BackupRowsSchema,
     goalProgressEvents: Type.Optional(BackupRowsSchema),

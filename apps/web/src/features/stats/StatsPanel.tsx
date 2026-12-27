@@ -17,7 +17,19 @@ const techniqueSegments: TechniqueSegment[] = [
   { key: "other", label: "其他" },
 ];
 
-export function StatsPanel() {
+function computeFallbackLevel(experience: number) {
+  let remaining = Math.max(0, Math.floor(experience));
+  let level = 1;
+  let required = 50;
+  while (remaining >= required) {
+    remaining -= required;
+    level += 1;
+    required = 50 + (level - 1) * 25;
+  }
+  return { level, currentLevelExp: remaining, nextLevelExp: required };
+}
+
+export function StatsPanel({ refreshTrigger = 0 }: { refreshTrigger?: number }) {
   const [stats, setStats] = useState<StatsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,15 +65,34 @@ export function StatsPanel() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [refreshTrigger]);
 
   const tone = stats ? getMoodTone(stats.mood) : "steady";
+  const levelInfo = stats
+    ? (stats.level !== undefined && stats.currentLevelExp !== undefined && stats.nextLevelExp !== undefined
+      ? { level: stats.level, currentLevelExp: stats.currentLevelExp, nextLevelExp: stats.nextLevelExp }
+      : computeFallbackLevel(stats.experience))
+    : null;
+  const levelPercent = levelInfo
+    ? Math.min(100, Math.round((levelInfo.currentLevelExp / levelInfo.nextLevelExp) * 100))
+    : 0;
 
   return (
     <section aria-label="成长属性" className="stats-section">
-      {stats ? (
+      {stats && levelInfo ? (
         <div className="stats-hero">
-          <div className="stats-hero__copy"><h2>成长属性</h2></div>
+          <div className="stats-hero__copy">
+            <h2>成长属性</h2>
+            <div className="stats-hero__level">
+              <div className="stats-hero__level-row">
+                <span className="stats-hero__level-badge">Lv.{levelInfo.level}</span>
+                <span>{levelInfo.currentLevelExp} / {levelInfo.nextLevelExp} 升至 Lv.{levelInfo.level + 1}</span>
+              </div>
+              <div aria-hidden="true" className="stat-meter">
+                <span style={{ width: `${levelPercent}%` }} />
+              </div>
+            </div>
+          </div>
           <div className="stats-hero__xp">
             <Sparkle aria-hidden="true" size={18} weight="fill" />
             <strong>{stats.experience}</strong>

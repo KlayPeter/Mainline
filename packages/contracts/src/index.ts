@@ -21,3 +21,4 @@ export * from "./reviews.js";
 export * from "./onboarding.js";
 export * from "./reminders.js";
 export * from "./ai-proposals.js";
+export * from "./shop.js";

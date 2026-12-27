@@ -2,7 +2,7 @@
 feature_id: stats-ledger
 name: 属性账本与快照
 status: active
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-27
 ---
 
 # 属性账本、快照与周复盘
@@ -34,12 +34,12 @@ flowchart LR
 - 所有属性变化都追加记录，不直接覆盖。
 - 提供心情、健康、技术（知识型/运动型/其他）、知识、经验与积分快照。
 - 心情按 60 基准值加总后夹在 0–100；其他属性只增不减。
-- 经验同时包含任务已结算经验和新账本经验。
+- 经验同时包含任务已结算经验和新账本经验，并按确定性阶梯公式计算当前等级与升级进度（`level` / `currentLevelExp` / `nextLevelExp`）。
 - 展示本周安排或实际完成的主线，以及有进度记录的目标净变化。
 
 ### 非目标
 
-- 不做等级、称号、属性衰减或装备系统。
+- 不做属性衰减、抽卡或装备系统。
 - 不把属性变化反向写回任务事实。
 - 不允许 Web 直接修改账本。
 
@@ -58,7 +58,8 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/modules/stats/repository.ts`：账本写入、按属性求和、快照、来源删除和周复盘查询。
+- `apps/api/src/modules/stats/domain/level-rules.ts`：确定性经验等级计算规则。
+- `apps/api/src/modules/stats/repository.ts`：账本写入、按属性求和、快照（含等级进度）、来源删除和周复盘查询。
 - `apps/api/src/modules/stats/service.ts`：只读快照、逻辑周范围和完成数。
 - `apps/api/src/modules/stats/routes.ts`：`GET /stats`、`GET /stats/weekly-review`。
 - `apps/api/src/modules/goals/repository.ts`：目标进度变更与事件事务写入。
@@ -79,3 +80,4 @@ flowchart LR
 | --- | --- | --- |
 | 2026-12-06 | 建立追加式属性账本、快照接口与“我的”状态卡 | `pnpm check` |
 | 2026-12-23 | 增加主线与目标进展的本地周复盘 | `pnpm check` |
+| 2026-12-27 | 增加基于总经验的确定性等级与升级进度条展示，并与积分兑换架联动刷新 | `pnpm check` |

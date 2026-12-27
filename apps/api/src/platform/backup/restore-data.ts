@@ -8,6 +8,8 @@ import {
   DailyTaskTemplateSchema,
   GoalSchema,
   OnboardingProfileSchema,
+  ShopItemSchema,
+  ShopRedemptionSchema,
   TaskSchema,
   isAiProposal,
   isChapter,
@@ -16,6 +18,8 @@ import {
   isDailyTaskTemplate,
   isGoal,
   isOnboardingProfile,
+  isShopItem,
+  isShopRedemption,
   isTask,
   type BackupDocument,
   type BackupPreview,
@@ -40,6 +44,8 @@ const tables = {
   onboardingProfile: "onboarding_profile",
   aiProposals: "ai_proposals",
   statLedger: "stat_ledger",
+  shopItems: "reward_shop_items",
+  shopRedemptions: "reward_redemptions",
   evidence: "task_evidence",
 } as const;
 
@@ -152,6 +158,8 @@ function checkDomainRows(data: BackupRows): void {
     ["daily_task_templates", DailyTaskTemplateSchema, isDailyTaskTemplate],
     ["daily_reminder_settings", DailyReminderSchema, isDailyReminder],
     ["onboarding_profile", OnboardingProfileSchema, isOnboardingProfile],
+    ["reward_shop_items", ShopItemSchema, isShopItem],
+    ["reward_redemptions", ShopRedemptionSchema, isShopRedemption],
   ] as const;
 
   for (const [table, schema, check] of entitySchemas) {

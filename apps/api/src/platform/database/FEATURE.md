@@ -67,7 +67,7 @@ flowchart LR
 ### 主要实现
 
 - `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`：分阶段组织的迁移清单与幂等执行器。
+- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`、`migrations/019-reward-shop.ts`：分阶段组织的迁移清单（19 项）与幂等执行器。
 - `apps/api/src/container.ts`、`apps/api/src/app.ts`：依赖注入装配与应用生命周期管理。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
 - `apps/api/src/platform/backup/local-backup-service.ts`：将本机数据与凭据图片整理为可下载的版本化 JSON。
@@ -102,3 +102,4 @@ flowchart LR
 | 2026-12-23 | 迁移目标归档字段和进度事件表，兼容当前与旧 v1 备份 | `pnpm check` |
 | 2026-12-23 | 增加复盘下一步安排时间，随 v1 备份导出和恢复 | `pnpm check` |
 | 2026-12-27 | 将数据库迁移按阶段拆分并抽离应用依赖装配 `container.ts` | `pnpm check` |
+| 2026-12-27 | 新增迁移 019（积分兑换架表）并纳入 v1 备份导出与向后兼容恢复 | `pnpm check` |

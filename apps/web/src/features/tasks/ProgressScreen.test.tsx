@@ -27,6 +27,8 @@ describe("ProgressScreen", () => {
           return json({ enabled: false, time: "20:00", updatedAt: "2026-12-23T08:00:00.000Z" });
         case "/api/system/ai-status":
           return json({ configured: true, provider: "deepseek", model: "deepseek-chat", baseUrlHost: "api.deepseek.com" });
+        case "/api/shop":
+          return json({ points: 0, items: [], redemptions: [] });
         default:
           return new Response(null, { status: 404 });
       }
@@ -43,6 +45,7 @@ describe("ProgressScreen", () => {
 
     const character = screen.getByRole("tab", { name: "角色", selected: true });
     expect(await screen.findByRole("heading", { name: "成长属性" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "积分兑换架" })).toBeVisible();
     expect(screen.getByRole("button", { name: "黑色夹克" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "周复盘" })).not.toBeInTheDocument();
     expect(fetchDossier.mock.calls.some(([url]) => url === "/api/stats/weekly-review")).toBe(false);

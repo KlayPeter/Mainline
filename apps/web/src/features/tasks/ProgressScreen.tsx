@@ -13,6 +13,7 @@ import { ProfilePanel } from "../onboarding/ProfilePanel";
 import { AiStatusCard } from "../ai-proposals/AiStatusCard";
 import { AvatarProfile, type AvatarPose } from "../avatar/Avatar";
 import { BackupPanel } from "../backup/BackupPanel";
+import { ShopPanel } from "../shop/ShopPanel";
 import { WeeklyReviewPanel } from "../weekly-review/WeeklyReviewPanel";
 import "./progress-design.css";
 
@@ -40,6 +41,7 @@ export function ProgressScreen({
   const [actionTaskId, setActionTaskId] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<TaskEvidence[]>([]);
   const [penaltyForEvidence, setPenaltyForEvidence] = useState<ProgressPenalty | null>(null);
+  const [statsRefresh, setStatsRefresh] = useState(0);
 
   const loadProgress = useCallback(async (signal?: AbortSignal) => {
     setLoadingState("loading");
@@ -136,7 +138,8 @@ export function ProgressScreen({
       <div aria-labelledby="dossier-tab-character" className="dossier-panel" hidden={activeTab !== "character"} id="dossier-panel-character" role="tabpanel" tabIndex={0}>
         {activeTab === "character" ? (
           <>
-            <AvatarProfile pose={avatarPose}><StatsPanel /></AvatarProfile>
+            <AvatarProfile pose={avatarPose}><StatsPanel refreshTrigger={statsRefresh} /></AvatarProfile>
+            <ShopPanel onPointsChanged={() => setStatsRefresh((count) => count + 1)} />
             {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
             {loadingState === "loading" ? <p className="task-state" role="status">正在读取奖励和承诺…</p> : null}
             {loadingState === "error" ? <button className="text-button" onClick={() => { setMessage(null); void loadProgress(); }} type="button">重新读取</button> : null}

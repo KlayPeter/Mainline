@@ -30,6 +30,8 @@ describe("StatsPanel", () => {
     expect(screen.getByText("5")).toBeVisible();
     expect(screen.getByText("9")).toBeVisible();
     expect(screen.getByText("120")).toBeVisible();
+    expect(screen.getByText("Lv.2")).toBeVisible();
+    expect(screen.getByText("70 / 75 升至 Lv.3")).toBeVisible();
     expect(screen.getByText("40")).toBeVisible();
     expect(screen.getByText("知识型")).toBeVisible();
     expect(screen.getByText("运动型")).toBeVisible();

@@ -7,6 +7,7 @@ import { registerGoalRoutes } from "./modules/goals/routes.js";
 import { registerOnboardingRoutes } from "./modules/onboarding/routes.js";
 import { registerReminderRoutes } from "./modules/reminders/routes.js";
 import { registerReviewRoutes } from "./modules/reviews/routes.js";
+import { registerShopRoutes } from "./modules/shop/routes.js";
 import { registerStatsRoutes } from "./modules/stats/routes.js";
 import { registerSystemRoutes } from "./modules/system/routes.js";
 import { registerTaskRoutes } from "./modules/tasks/routes.js";
@@ -38,6 +39,7 @@ export function createApp(options: MainlineAppOptions = {}) {
     service: container.statsService,
     getLogicalDate: () => getDayState().date,
   });
+  app.register(registerShopRoutes, { service: container.shopService });
   app.register(registerGoalRoutes, { service: container.goalService, getDayState });
   app.register(registerOnboardingRoutes, { service: container.onboardingService });
   app.register(registerReviewRoutes, { service: container.reviewService });

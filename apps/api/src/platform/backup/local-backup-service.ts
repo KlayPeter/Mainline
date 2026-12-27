@@ -35,6 +35,8 @@ export interface LocalBackupDocument {
     dailyTaskTemplates: unknown[];
     days: unknown[];
     statLedger: unknown[];
+    shopItems: unknown[];
+    shopRedemptions: unknown[];
     chapters: unknown[];
     goals: unknown[];
     goalProgressEvents: unknown[];
@@ -80,6 +82,8 @@ export class LocalBackupService {
         dailyTaskTemplates: this.database.prepare("SELECT * FROM daily_task_templates ORDER BY created_at ASC").all() as unknown[],
         days: this.database.prepare("SELECT * FROM days ORDER BY date ASC").all() as unknown[],
         statLedger: this.database.prepare("SELECT * FROM stat_ledger ORDER BY created_at ASC").all() as unknown[],
+        shopItems: this.database.prepare("SELECT * FROM reward_shop_items ORDER BY created_at ASC").all() as unknown[],
+        shopRedemptions: this.database.prepare("SELECT * FROM reward_redemptions ORDER BY redeemed_at ASC").all() as unknown[],
         chapters: this.database.prepare("SELECT * FROM chapters ORDER BY created_at ASC").all() as unknown[],
         goals: this.database.prepare("SELECT * FROM goals ORDER BY created_at ASC").all() as unknown[],
         goalProgressEvents: this.database.prepare("SELECT * FROM goal_progress_events ORDER BY id").all() as unknown[],

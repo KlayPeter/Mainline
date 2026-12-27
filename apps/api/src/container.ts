@@ -12,6 +12,8 @@ import { ReminderRepository } from "./modules/reminders/repository.js";
 import { ReminderService } from "./modules/reminders/service.js";
 import { ReviewRepository } from "./modules/reviews/repository.js";
 import { ReviewService } from "./modules/reviews/service.js";
+import { ShopRepository } from "./modules/shop/repository.js";
+import { ShopService } from "./modules/shop/service.js";
 import { StatsRepository } from "./modules/stats/repository.js";
 import { StatsService } from "./modules/stats/service.js";
 import { TaskEvidenceRepository } from "./modules/tasks/evidence-repository.js";
@@ -42,6 +44,7 @@ export interface MainlineContainer {
   aiProposalService: AiProposalService;
   dailyService: DailyService;
   statsService: StatsService;
+  shopService: ShopService;
   close(): void;
 }
 
@@ -85,6 +88,7 @@ export function createContainer(options: ContainerOptions = {}): MainlineContain
     options.now,
   );
   const statsService = new StatsService(statsRepository);
+  const shopService = new ShopService(new ShopRepository(connection), statsRepository, options.now);
   const backupService = new LocalBackupService(connection, evidenceStore, database.getRecoveryDirectory());
 
   return {
@@ -99,6 +103,7 @@ export function createContainer(options: ContainerOptions = {}): MainlineContain
     aiProposalService,
     dailyService,
     statsService,
+    shopService,
     close() {
       database.close();
       backupService.close();

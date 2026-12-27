@@ -4,6 +4,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { StatsSnapshot, WeeklyReview } from "@mainline/contracts";
 
 import { getLocalDateFromIso, localDateTimeIso } from "../daily/time.js";
+import { computeLevelProgress } from "./domain/level-rules.js";
 
 export type StatName =
   | "mood"
@@ -127,6 +128,7 @@ export class StatsRepository {
     const techniqueSport = nonNegative(value(totals, "technique_sport"));
     const techniqueOther = nonNegative(value(totals, "technique_other"));
     const experience = nonNegative(this.getTaskExperience() + value(totals, "experience"));
+    const progress = computeLevelProgress(experience);
 
     return {
       mood: clampMood(60 + value(totals, "mood")),
@@ -140,6 +142,9 @@ export class StatsRepository {
       knowledge: nonNegative(value(totals, "knowledge")),
       experience,
       points: nonNegative(value(totals, "points")),
+      level: progress.level,
+      currentLevelExp: progress.currentLevelExp,
+      nextLevelExp: progress.nextLevelExp,
     };
   }
 
