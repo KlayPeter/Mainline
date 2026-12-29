@@ -27,7 +27,7 @@ import {
 } from "@mainline/contracts";
 
 import { LocalDatabase } from "../database/local-database.js";
-import { isMatchingImage } from "../evidence/image-signature.js";
+import { isAvatarImage, isMatchingImage } from "../evidence/image-signature.js";
 
 type DataRow = Record<string, string | number | null>;
 
@@ -175,7 +175,8 @@ function checkDomainRows(data: BackupRows): void {
         return [key, "type" in property && property.type === "boolean" ? value === 1 : value];
       }));
 
-      if (!check(entity)) {
+      if (!check(entity) || (table === "onboarding_profile" && typeof row.avatar_image === "string"
+        && !isAvatarImage(row.avatar_image))) {
         throw new InvalidBackup("备份中的记录超出当前版本支持的范围。");
       }
     }

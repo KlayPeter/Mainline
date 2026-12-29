@@ -71,7 +71,7 @@ export function GameHudBar({ activePage }: { activePage: string }) {
         <span className="hud-level-badge">LV.{level.level}</span>
         <div className="hud-xp-stack">
           <div className="hud-xp-labels">
-            <span>RP</span>
+            <span>XP</span>
             <strong>{level.current}/{level.next}</strong>
           </div>
           <div aria-hidden="true" className="hud-xp-track">

@@ -157,22 +157,26 @@ describe("TodayScreen", () => {
     const avatarImage = () => current.container.querySelector(".player-avatar img");
 
     expect(await screen.findByRole("heading", { name: plannedTask.title })).toBeVisible();
-    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-idle.png");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-idle.webp");
+    fireEvent.click(screen.getByText("更多操作"));
+    expect(screen.getByRole("button", { name: "未完成结算" })).toBeVisible();
+    fireEvent.click(screen.getByText("更多操作"));
 
     fireEvent.click(screen.getByRole("button", { name: "开始专注" }));
     await screen.findByText("专注中");
-    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-focus.png");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-focus.webp");
     fireEvent.click(screen.getByRole("button", { name: "暂停" }));
     await screen.findByText("休息中");
-    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.webp");
     fireEvent.click(screen.getByRole("button", { name: "继续专注" }));
     await screen.findByText("专注中");
 
     fireEvent.click(screen.getByRole("button", { name: "完成" }));
 
     expect(await screen.findByText(`已完成：${plannedTask.title}，获得 10 经验`)).toBeVisible();
-    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-complete.png");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-complete.webp");
     expect(screen.getByText("已完成 · +10 经验", { selector: ".task-card__completed span" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "其他安排" })).toBeVisible();
     const mainLane = screen.getByRole("region", { name: "今日主线" });
     expect(within(mainLane).getByRole("heading", { name: "第二条主线" })).toBeVisible();
 
@@ -180,7 +184,7 @@ describe("TodayScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "确认睡觉" }));
     expect(await screen.findByText("今天已结算")).toBeVisible();
     expect(screen.getByRole("heading", { name: "留一段复盘" })).toBeVisible();
-    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.png");
+    expect(avatarImage()).toHaveAttribute("src", "/avatar/black-rest.webp");
     await waitFor(() => expect(onAvatarPoseChange).toHaveBeenLastCalledWith("rest"));
 
     fireEvent.click(screen.getByRole("button", { name: "查看前一天" }));
@@ -193,7 +197,7 @@ describe("TodayScreen", () => {
     const nextDay = render(<Page />);
     await screen.findByText("待机");
     await screen.findByText("还没有主线");
-    expect(nextDay.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/black-idle.png");
+    expect(nextDay.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/black-idle.webp");
     await waitFor(() => expect(onAvatarPoseChange).toHaveBeenLastCalledWith("idle"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
@@ -257,7 +261,7 @@ describe("TodayScreen", () => {
     expect(screen.queryByRole("region", { name: "昨天未完成" })).not.toBeInTheDocument();
     const todayMain = screen.getByRole("region", { name: "今日主线" });
     expect(within(todayMain).getByRole("heading", { name: plannedTask.title })).toBeVisible();
-    const other = screen.getByRole("region", { name: "其他安排" });
+    const other = screen.getByRole("region", { name: "支线任务" });
     expect(within(other).getByRole("heading", { name: yesterday.title })).toBeVisible();
   });
 

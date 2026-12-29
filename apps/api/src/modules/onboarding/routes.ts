@@ -1,5 +1,7 @@
 import {
   ApiProblemSchema,
+  AvatarImageUpdateInputSchema,
+  type AvatarImageUpdateInput,
   AvatarOutfitUpdateInputSchema,
   OnboardingProfileSchema,
   OnboardingProfileUpdateInputSchema,
@@ -44,6 +46,24 @@ export async function registerOnboardingRoutes(
     async (request, reply) => {
       try {
         return options.service.save(request.body as OnboardingProfileUpdateInput);
+      } catch (error) {
+        return sendError(error, reply);
+      }
+    },
+  );
+
+  app.patch<{ Body: AvatarImageUpdateInput }>(
+    "/onboarding/avatar-image",
+    {
+      bodyLimit: 360_000,
+      schema: {
+        body: AvatarImageUpdateInputSchema,
+        response: { 200: OnboardingProfileSchema, 422: ApiProblemSchema },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return options.service.saveAvatarImage(request.body.image);
       } catch (error) {
         return sendError(error, reply);
       }

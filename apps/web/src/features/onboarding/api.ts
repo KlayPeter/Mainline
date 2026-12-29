@@ -53,3 +53,13 @@ export function updateAvatarOutfit(outfit: AvatarOutfit): Promise<OnboardingProf
     }),
   );
 }
+
+export function updateAvatarImage(image: string | null): Promise<OnboardingProfile> {
+  return readProfile(
+    fetch("/api/onboarding/avatar-image", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ image }),
+    }),
+  );
+}

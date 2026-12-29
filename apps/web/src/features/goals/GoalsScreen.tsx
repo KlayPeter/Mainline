@@ -5,8 +5,7 @@ import type { Goal, GoalMapResponse } from "@mainline/contracts";
 
 import { FeedbackBanner } from "../../components/FeedbackBanner";
 import { GameIcon } from "../../components/GameIcon";
-import { useTilt3D } from "../../components/use-tilt-3d";
-import district from "../avatar/assets/waterfront-map.jpg";
+import district from "../avatar/assets/skyline.webp";
 import { fetchGoalMap, GoalApiError, updateGoalProgress } from "./api";
 import { ChapterRail } from "./components/ChapterRail";
 import { goalDomains } from "./components/domains";
@@ -23,7 +22,6 @@ export function GoalsScreen() {
   const [chapterId, setChapterId] = useState<string | undefined>();
   const currentFilter = useRef<HTMLButtonElement>(null);
   const archiveFilter = useRef<HTMLButtonElement>(null);
-  const bannerTilt = useTilt3D(2);
 
   const load = useCallback(async () => {
     setError(null);
@@ -80,28 +78,21 @@ export function GoalsScreen() {
 
   return (
     <section aria-labelledby="goals-heading" className="goals-view">
-      <div className="tilt-stage-3d">
-        <header
-          className="goal-map-banner tilt-plane-3d"
-          onMouseLeave={bannerTilt.onMouseLeave}
-          onMouseMove={bannerTilt.onMouseMove}
-          style={bannerTilt.style}
-        >
-          <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
-          <div className="goal-map-banner__copy">
-            <h1 id="goals-heading">人生地图</h1>
-            {data ? (
-              <dl className="goal-map-banner__totals">
-                <div><dt>章节</dt><dd>{chapters.length}</dd></div>
-                <div><dt>进行中目标</dt><dd>{activeGoals}</dd></div>
-              </dl>
-            ) : null}
-          </div>
-          <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
-            <Plus aria-hidden="true" size={18} /> 新章节
-          </button>
-        </header>
-      </div>
+      <header className="goal-map-banner">
+        <img alt="" className="goal-map-banner__art" decoding="async" height={380} src={district} width={1140} />
+        <div className="goal-map-banner__copy">
+          <h1 id="goals-heading">人生地图</h1>
+          {data ? (
+            <dl className="goal-map-banner__totals">
+              <div><dt>章节</dt><dd>{chapters.length}</dd></div>
+              <div><dt>进行中目标</dt><dd>{activeGoals}</dd></div>
+            </dl>
+          ) : null}
+        </div>
+        <button className="primary-button primary-button--compact" onClick={() => openEditor({ kind: "chapter" })} type="button">
+          <Plus aria-hidden="true" size={18} /> 新章节
+        </button>
+      </header>
 
       <FeedbackBanner message={error} tone="error" />
       <FeedbackBanner message={notice || null} />

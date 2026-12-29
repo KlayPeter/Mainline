@@ -14,6 +14,17 @@ export const AvatarOutfitUpdateInputSchema = Type.Object(
   { additionalProperties: false },
 );
 
+const AvatarImageSchema = Type.Union([
+  Type.Null(),
+  Type.String({ maxLength: 350_000, pattern: "^data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+={0,2}$" }),
+]);
+
+export const AvatarImageUpdateInputSchema = Type.Object(
+  { image: AvatarImageSchema },
+  { additionalProperties: false },
+);
+export type AvatarImageUpdateInput = Static<typeof AvatarImageUpdateInputSchema>;
+
 export const OnboardingProfileSchema = Type.Object(
   {
     completed: Type.Boolean(),
@@ -28,6 +39,7 @@ export const OnboardingProfileSchema = Type.Object(
     penaltyPreferences: OnboardingNotesSchema,
     capabilityFocus: OnboardingNotesSchema,
     avatarOutfit: AvatarOutfitSchema,
+    avatarImage: Type.Optional(AvatarImageSchema),
     completedAt: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
     updatedAt: Type.String({ minLength: 1 }),
   },

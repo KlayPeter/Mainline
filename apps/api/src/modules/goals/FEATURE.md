@@ -2,7 +2,7 @@
 feature_id: chapters-and-goals
 name: 多领域章节与目标
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-29
 ---
 
 # 多领域章节与目标
@@ -13,6 +13,7 @@ last_reviewed: 2026-08-14
 
 ```mermaid
 flowchart LR
+    Map["人生地图 · 城市分镜"] --> User
     User["编辑或归档目标"] --> GoalApi["PATCH /goals/:id 或 /goals/:id/archive"]
     GoalApi --> Store["保留目标 ID、关联任务与累计进度"]
     Progress["更新目标进度"] --> Day["当前逻辑日"]
@@ -32,6 +33,8 @@ flowchart LR
 
 ## 代码地图
 
+- `apps/web/src/features/goals/GoalsScreen.tsx`：地图横幅复用 `avatar/assets/skyline.webp`，保留章节统计与编辑入口。
+
 - `repository.ts`：章节、目标读写与层级映射。
 - `service.ts`：日期、归属与用户进度规则。
 - `routes.ts`：`/chapters`、目标创建与进度，`PATCH /goals/:id` 编辑、`PATCH /goals/:id/archive` 归档和恢复。
@@ -46,3 +49,4 @@ flowchart LR
 | 2026-08-14 | 建立章节、目标、用户手动进度与 SQLite 迁移 | `pnpm check` |
 | 2026-08-14 | 增加用户选择的任务关联与关联任务数展示，不自动改变目标进度 | `pnpm check` |
 | 2026-12-23 | 目标编辑、归档恢复及跨周进度历史 | `pnpm check` |
+| 2026-12-29 | 同步目标页漫画横幅展示 | `pnpm check`、本地浏览器回归 |

@@ -1,24 +1,6 @@
 /* Refined Task Cards, Stats Attributes Grid, Goal Milestones & Glass Inputs */
 
 /* === 1. Task Card Metadata & Clean Action Buttons === */
-.app-shell .today-board__other .task-card {
-  padding: 14px 16px;
-  margin-bottom: 10px;
-  border: 1px solid var(--line-subtle);
-  border-radius: var(--radius-item);
-  background: var(--surface-inset);
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.app-shell .today-board__other .task-card:last-child {
-  margin-bottom: 0;
-}
-
-.app-shell .today-board__other .task-card:hover {
-  background: var(--surface-inset-hover);
-  border-color: var(--line);
-}
-
 .app-shell .task-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -36,10 +18,10 @@
   font-weight: 500;
 }
 
-.app-shell .task-card--main .task-card__meta span:first-child {
-  background: rgba(235, 176, 96, 0.14);
-  border-color: rgba(235, 176, 96, 0.34);
-  color: var(--signal-gold);
+.app-shell .today-mission .task-card--main .task-card__meta span:first-child {
+  background: none;
+  border: 0;
+  color: var(--muted);
 }
 
 .app-shell .small-action {

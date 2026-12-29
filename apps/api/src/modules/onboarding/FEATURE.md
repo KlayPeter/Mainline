@@ -2,7 +2,7 @@
 feature_id: initial-onboarding
 name: 首次问卷与本机人生状态
 status: active
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-29
 ---
 
 # 首次问卷与本机人生状态
@@ -23,7 +23,9 @@ flowchart LR
     Service --> SQLite[("onboarding_profile")]
     SQLite --> Header["用户自己的阶段名称"]
     SQLite --> My["我的 · 调整为完成或补填"]
-    SQLite --> Avatar["已保存的角色服装"]
+    User --> Image["PATCH /onboarding/avatar-image"]
+    Image --> Service
+    SQLite --> Avatar["角色服装与自定义图"]
 ```
 
 ## 能力边界
@@ -52,7 +54,12 @@ flowchart LR
 5. 顶部和“我的”页只展示用户保存的事实，不使用演示阶段文案替代；未完成时“我的”页提供“开始填写”入口。
 6. 角色服装由 `PATCH /onboarding/avatar-outfit` 单独保存，支持 `black` 和 `orange`，已有存档默认 `black`。换装保留问卷答案与完成状态，填写问卷保留当前服装。
 
+7. `PATCH /onboarding/avatar-image` 只更新 `avatar_image` 和修改时间。值为本地编辑器输出的 JPEG Data URL 或恢复默认用的 null。更换衣服或保存问卷保留图片，AI 规划上下文不包含该字段。
+
 ## 代码地图
+
+- `apps/web/src/features/onboarding/api.ts`、`OnboardingContext.tsx`：头像保存成功后刷新共享资料。
+- `apps/api/src/platform/evidence/image-signature.ts`：保存和恢复共用 JPEG 头、尺寸与结束标记检查。
 
 - `apps/api/src/modules/onboarding/routes.ts`：读取和保存资料的 TypeBox HTTP 边界。
 - `apps/api/src/modules/onboarding/service.ts`：日期、范围和默认阶段名规则。
@@ -75,3 +82,4 @@ flowchart LR
 | 2026-08-14 | 新增本机三段式首次问卷、可编辑人生状态和个人资料备份 | `pnpm check` |
 | 2026-12-06 | 问卷改为非阻塞：未完成也直接进入 Today，从“我的”页补填 | `pnpm check` |
 | 2026-12-23 | 新增独立换装接口，服装随本机资料保存 | `pnpm check` |
+| 2026-12-29 | 增加头像保存与清除接口 | `pnpm check`、本地浏览器回归 |

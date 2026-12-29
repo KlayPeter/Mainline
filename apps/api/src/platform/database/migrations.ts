@@ -3,12 +3,14 @@ import type { DatabaseSync } from "node:sqlite";
 import { coreMigrations } from "./migrations/001-011-core.js";
 import { dailyAndGrowthMigrations } from "./migrations/012-018-daily-and-growth.js";
 import { rewardShopMigrations } from "./migrations/019-reward-shop.js";
+import { avatarImageMigration } from "./migrations/020-avatar-image.js";
 import type { Migration } from "./migrations/types.js";
 
 export const migrations: readonly Migration[] = [
   ...coreMigrations,
   ...dailyAndGrowthMigrations,
   ...rewardShopMigrations,
+  avatarImageMigration,
 ];
 
 export function applyMigrations(database: DatabaseSync): number {

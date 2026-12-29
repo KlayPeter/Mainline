@@ -131,10 +131,6 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
   const isActiveDay = dayState?.date === selectedDate;
   const isArchiveDate = Boolean(dayState && !isActiveDay);
   const avatarPose = getAvatarPose(dayTasks, isActiveDay && dayState.closed);
-  const dailyCompleted = dailyTasks.filter((task) => task.status === "completed").length;
-  const dailyTotal = dailyTasks.length;
-  const dailyPercent = dailyTotal === 0 ? 0 : Math.round((dailyCompleted / dailyTotal) * 100);
-  const requiredPending = dailyTasks.filter((task) => task.dailyRequired && task.status !== "completed").length;
 
   useEffect(() => {
     if (isActiveDay && loadingState === "ready") {
@@ -266,10 +262,6 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
     isActiveDay,
     isArchiveDate,
     avatarPose,
-    dailyCompleted,
-    dailyTotal,
-    dailyPercent,
-    requiredPending,
     loadTasks,
     refreshDay,
     refreshWithMessage,

@@ -1,42 +1,3 @@
-.player-avatar {
-  display: grid;
-  flex: 0 0 auto;
-  justify-items: center;
-  gap: 4px;
-  margin: 0;
-}
-
-.player-avatar img {
-  display: block;
-  width: 64px;
-  height: auto;
-  image-rendering: auto;
-}
-
-.player-avatar figcaption {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.player-avatar figcaption::before {
-  width: 5px;
-  height: 5px;
-  background: currentColor;
-  content: "";
-}
-
-.player-avatar:is([data-pose="focus"], [data-pose="complete"]) figcaption {
-  color: var(--text);
-}
-
-.player-avatar:is([data-pose="focus"], [data-pose="complete"]) figcaption::before {
-  background: var(--signal);
-}
-
 .avatar-profile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,39 +5,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
-}
-
-.avatar-profile__portrait {
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  min-width: 0;
-  min-height: 218px;
-  overflow: hidden;
-  padding: 12px;
-  border-block-end: 1px solid var(--line);
-  background:
-    linear-gradient(180deg, rgba(10, 14, 26, 0.14) 0%, rgba(10, 14, 26, 0.68) 100%),
-    #101829 url("./assets/waterfront-terrace.jpg") center / cover no-repeat;
-}
-
-.avatar-profile__portrait .player-avatar {
-  position: relative;
-  width: 100%;
-  gap: 3px;
-}
-
-.avatar-profile__portrait .player-avatar img {
-  width: min(100%, clamp(208px, 31vw, 318px));
-  filter: drop-shadow(0 20px 22px rgb(4 8 18 / 72%)) drop-shadow(0 0 18px rgb(251 146 60 / 24%));
-}
-
-.avatar-profile__portrait .player-avatar[data-pose] figcaption {
-  min-height: 25px;
-  padding: 3px 9px;
-  border: 1px solid rgb(245 246 234 / 38%);
-  color: #faf7ed;
-  background: #14212c;
 }
 
 .avatar-profile__controls {
@@ -190,3 +118,57 @@
     }
   }
 }
+
+.player-avatar {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+}
+.player-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+.player-avatar figcaption {
+  position: absolute;
+  bottom: 4%;
+  right: 5%;
+  padding: 4px 12px;
+  font: 17px var(--cover-font);
+  transform: rotate(-3deg);
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+}
+.avatar-profile__portrait {
+  position: relative;
+  min-height: 260px;
+  aspect-ratio: 1;
+  align-self: center;
+  width: 100%;
+}
+.portrait-picker, .portrait-editor footer, .portrait-editor label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 10px;
+}
+.portrait-editor input[type=range] { flex: 1; min-width: 0; }
+.portrait-picker button, .portrait-editor footer button { min-height: 44px; }
+.portrait-editor footer { justify-content: flex-end; }
+.portrait-editor h2 { font-family: var(--cover-font); margin: 0; }
+.portrait-editor canvas {
+  width: min(100%, 38dvh);
+  margin: 0 auto 6px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.portrait-editor canvas:active { cursor: grabbing; }
+.portrait-editor small { color: var(--muted); }
+.portrait-editor p { color: var(--muted); line-height: 1.65; font-size: 14px; }
+.portrait-editor [role="alert"], .portrait-picker [role="alert"] { color: var(--offline); }

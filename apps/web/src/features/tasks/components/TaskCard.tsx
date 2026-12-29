@@ -60,7 +60,7 @@ export function TaskCard({
           <span>{getTaskMetadata(task)}</span>
           <span>{getStatusLabel(task.status)}</span>
         </div>
-        <h3>{task.title}</h3>
+        <h3 data-long={task.title.length > 9 || undefined}>{task.title}</h3>
         {task.details ? <p>{task.details}</p> : null}
         {task.status === "pending_resolution" && task.resultSummary ? (
           <p className="task-card__result">已提交：{task.resultSummary}</p>
@@ -136,21 +136,26 @@ export function TaskCard({
               提交成果
             </button>
           ) : null}
-          {canSettleExecution ? (
-            <button className="small-action" disabled={isActing} onClick={() => onMarkIncomplete(task)} type="button">
-              未完成结算
-            </button>
-          ) : null}
-          {task.status === "planned" ? (
-            <div className="task-card__tools">
-              <button aria-label={`编辑：${task.title}`} className="small-icon-action" disabled={isActing} onClick={() => onEdit(task)} type="button">
-                <PencilSimple size={18} />
-              </button>
-              <button aria-label={`删除：${task.title}`} className="small-icon-action" disabled={isActing} onClick={() => onDelete(task)} type="button">
-                <Trash size={18} />
-              </button>
-            </div>
-          ) : null}
+          {canSettleExecution && (
+            <details className="task-card__tools" key={task.id}>
+              <summary>更多操作</summary>
+              <div>
+                {task.status === "planned" && (
+                  <>
+                    <button aria-label={`编辑：${task.title}`} className="small-action" disabled={isActing} onClick={() => onEdit(task)} type="button">
+                      <PencilSimple size={16} /> 编辑
+                    </button>
+                    <button aria-label={`删除：${task.title}`} className="small-action" disabled={isActing} onClick={() => onDelete(task)} type="button">
+                      <Trash size={16} /> 删除
+                    </button>
+                  </>
+                )}
+                <button className="small-action" disabled={isActing} onClick={() => onMarkIncomplete(task)} type="button">
+                  未完成结算
+                </button>
+              </div>
+            </details>
+          )}
         </div>
       )}
     </article>

@@ -2,20 +2,20 @@
 feature_id: app-shell
 name: 移动端应用外壳
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 # 移动端应用外壳
 
-为 Mainline 提供移动端优先的游戏化应用外壳、GTA VI × 滨海夜城微 3D 视觉主题、全局角色 HUD 遥测条与一级导航，使 Today、目标与成长档案拥有统一、可扩展的入口。
+为 Mainline 提供移动端优先的游戏化应用外壳、都市漫画视觉主题、全局角色 HUD 遥测条与一级导航，使 Today、目标与成长档案拥有统一、可扩展的入口。
 
 ## 实现流程图
 
 ```mermaid
 flowchart LR
     Browser["浏览器"] --> App["AppShell"]
-    App --> Theme["滨海落日 3D 主题令牌"]
-    App --> Nav["桌面侧栏 / 手机底部操作坞"]
+    App --> Theme["油墨黑、纸白、朱红与明黄"]
+    App --> Nav["桌面顶栏 / 手机底部操作坞"]
     App --> Workspace["独立工作区"]
     Workspace --> Toolbar["GameHudBar（等级/经验/积分）· 音效 · 主题 · 记录"]
     Workspace --> Toast["MissionToast 庆祝反馈与轻音效"]
@@ -23,7 +23,7 @@ flowchart LR
     Screen --> Events["hud-events（仅在 API 确认后刷新）"]
     Events --> Toolbar
     Events --> Toast
-    Screen --> Avatar["今天与我的共享 3D 角色姿态"]
+    Screen --> Avatar["今天与我的共享漫画姿态或自定义图"]
 ```
 
 ## 能力边界
@@ -33,7 +33,7 @@ flowchart LR
 - 展示全中文、移动端优先的应用外壳。
 - 支持深色和亮色主题。
 - 支持作为 PWA 安装到手机主屏幕，并以独立窗口打开。
-- 提供今天、目标和我的三个一级入口。桌面宽屏使用固定在视口内的左侧菜单，移动端使用底部操作坞。
+- 提供今天、目标和我的三个一级入口。桌面宽屏使用顶部导航，移动端使用底部操作坞。
 - 在 API 未连接时展示可理解的本地提示。
 - 将“记录”作为任务录入动作，而不是没有内容的独立页面。
 
@@ -46,13 +46,13 @@ flowchart LR
 ## 核心规则
 
 1. 主导航只承载一级页面，二级流程使用独立路由或抽屉。切换一级页面时回到顶部，并退出个人资料编辑。
-2. 宽度达到 860px 时主导航位于独立左栏，工作区顶部保留记录、主题和本机连接。移动端操作坞为底部安全区域预留空间。
+2. 宽度达到 860px 时主导航位于顶栏，工作区顶部保留记录、主题和本机连接。移动端操作坞为底部安全区域预留空间。
 3. 主题使用语义变量，业务组件不得直接写颜色常量。
 4. 图标控件具有中文无障碍名称，所有点击目标至少为 44×44px。
 5. Today、目标和我的业务事实各自归属功能模块，App 只负责将其挂入一级入口。
 6. 应用壳可以挂载跨页的浏览器能力；每日提醒只在用户显式授权后、网页保持打开时运行。
 7. 首次运行读取本机人生资料后进入主导航，问卷可在“我的”打开或继续填写。
-8. 应用壳保留 Today 最近读取到的当前逻辑日角色姿态，供“我的”展示。服装来自本机资料。
+8. 应用壳保留 Today 最近读取到的当前逻辑日角色姿态，供“我的”展示。服装和自定义图片来自本机资料。
 9. 任务表单和睡前面板打开时覆盖固定底栏，避免移动端底栏拦截表单操作。
 
 ## 代码地图
@@ -62,8 +62,8 @@ flowchart LR
 - `apps/web/src/app/App.tsx`：应用壳、页面状态、音效开关、庆祝 Toast 订阅与离线降级。
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
 - `apps/web/src/features/shell/GameHudBar.tsx`、`hud-events.ts`：实时角色 HUD（等级、EXP 进度条、状态星级、可用积分），仅在服务端状态确认变化后同步刷新。
-- `apps/web/src/components/GameIcon.tsx`、`MissionToast.tsx`、`game-sfx.ts`、`use-tilt-3d.ts`：Game-Icons 矢量纹章组件（零 Emoji）、任务完成庆祝横幅、可选静音 Web Audio 轻音效与遵循减弱动态效果偏好的微 3D 视差 Hook。
-- `apps/web/src/styles/waterfront-tokens.css`、`waterfront-shell.css`、`waterfront-screens.css`、`waterfront-panels.css`、`waterfront-progress.css`：模块化 GTA VI × 滨海夜城微 3D 深浅双主题、Kenney CC0 9-slice 角饰与磨砂玻璃卡片、3D 日常悬赏/往日接续/属性网格与景深样式层。
+- `apps/web/src/components/GameIcon.tsx`、`MissionToast.tsx`、`game-sfx.ts`：Game-Icons 矢量纹章组件（零 Emoji）、任务完成庆祝横幅、可选静音 Web Audio 轻音效。
+- `apps/web/src/styles/waterfront-tokens.css`、`comic-shell.css`、`waterfront-screens.css`、`waterfront-panels.css`、`waterfront-progress.css`：全局主题变量、漫画页头与响应式导航、角色与目标展示、日常及进度面板。
 - `apps/web/src/styles/global.css`、`apps/web/src/styles/quiet.css`：基础布局与响应式兼容样式。
 - `apps/web/src/styles/fonts/smiley-sans-oblique.woff2`、`barlow-condensed-700-latin.woff2`：得意黑（SIL OFL 1.1）与 Barlow Condensed 本地字体。
 - `apps/web/public/game-assets/`：Kenney CC0 9-slice 玻璃面板、Game-Icons（CC BY 3.0）33 枚矢量图标与 `LICENSES.md` 许可说明。
@@ -93,3 +93,4 @@ flowchart LR
 | 2026-12-27 | 升级为 GTA VI × 滨海夜城微 3D 游戏化 UI：接入 Kenney CC0 9-slice 玻璃框、Game-Icons 矢量图标、得意黑字体、全局 GameHudBar、可选音效与 MissionToast | `pnpm check` |
 | 2026-12-27 | 按 60-30-10 暮夜黑曜石与香槟落日金配色体系重塑全站视觉、合并顶栏统一 HUD 胶囊，并重排 Today 为复盘横条 + 平衡两栏工作台 | `pnpm check`，浏览器四屏实机视觉验证 |
 | 2026-12-27 | 完成 v0.1.0 发版终检：修复手机 390px 顶栏横向溢出、隔离 3D `perspective` 包含块以防弹窗截断、修正浅色 HUD 星级对比度与 PWA 主题色 | `pnpm check`，桌面浅/深色 + 390px 手机端实机验收 |
+| 2026-12-29 | 桌面顶栏与手机底栏共享导航，移除指针视差 | `pnpm check`、本地浏览器回归 |

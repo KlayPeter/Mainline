@@ -6,14 +6,14 @@
   src: url("./fonts/smiley-sans-oblique.woff2") format("woff2");
 }
 
-/* ============================================================================
-   Mainline — Disciplined 60-30-10 Twilight Obsidian & Champagne Sunset Tokens
-   60% Warm-Neutral Obsidian Canvas | 30% Smoked Architectural Glass | 10% Champagne Gold
-   ============================================================================ */
-
 .app-shell,
 .onboarding-shell {
-  --canvas: #0b0d12;
+  --paper: #ffedca;
+  --ink: #100f10;
+  --scarlet: #c72417;
+  --yellow: #ffcf26;
+  --cover-font: "SmileySans", var(--ui-font);
+  --canvas: #0b0d0f;
   --surface: #13161f;
   --surface-raised: #1a1e2a;
   --surface-glass: linear-gradient(165deg, rgba(24, 28, 39, 0.84) 0%, rgba(16, 19, 27, 0.92) 100%);
@@ -29,8 +29,7 @@
   --muted: #98a0b2;
   --faint: #6c7486;
 
-  /* ONE Signature Accent: Warm Champagne Sunset sampled from the 3D skyline */
-  --signal: #ebb060;
+  --signal: var(--yellow);
   --signal-gold: #f5cd85;
   --signal-deep: #d6853c;
   --signal-soft: rgba(235, 176, 96, 0.13);
@@ -46,23 +45,19 @@
   --violet: #b69cd8;
   --amber: #f0be6e;
 
-  --radius-card: 16px;
-  --radius-item: 12px;
+  --radius-card: 2px;
+  --radius-item: 2px;
   --ui-font: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --display-font: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display-font: var(--cover-font);
   --font-display: var(--ui-font);
-  --game-num-font: "SmileySans", "Barlow Condensed", system-ui, sans-serif;
+  --game-num-font: "Barlow Condensed", system-ui, sans-serif;
   --mono-font: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 
   --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.24);
   --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.30);
 
   font-family: var(--ui-font);
-  background:
-    radial-gradient(ellipse 65% 38% at 78% -6%, rgba(235, 176, 96, 0.09), transparent 58%),
-    radial-gradient(ellipse 55% 40% at 15% 12%, rgba(114, 152, 196, 0.08), transparent 60%),
-    var(--canvas);
-  background-attachment: fixed;
+  background: var(--canvas);
 }
 
 .app-shell[data-theme="light"],
@@ -83,8 +78,8 @@
   --muted: #586173;
   --faint: #848d9e;
 
-  --signal: #c97728;
-  --signal-gold: #b8661d;
+  --signal: var(--scarlet);
+  --signal-gold: #993a19;
   --signal-deep: #a55615;
   --signal-soft: rgba(201, 119, 40, 0.11);
   --on-signal: #fffaf3;
@@ -96,16 +91,12 @@
   --ok: #1f8a5e;
   --blue: #2b6f96;
   --violet: #7653a3;
-  --amber: #b8661d;
+  --amber: #993a19;
 
   --shadow-elevated: 0 16px 38px rgba(24, 32, 46, 0.09), 0 2px 8px rgba(24, 32, 46, 0.05);
   --shadow-soft: 0 6px 18px rgba(24, 32, 46, 0.06);
 
-  background:
-    radial-gradient(ellipse 64% 38% at 84% -6%, rgba(235, 176, 96, 0.16), transparent 56%),
-    radial-gradient(ellipse 52% 38% at 12% 14%, rgba(138, 184, 214, 0.14), transparent 58%),
-    var(--canvas);
-  background-attachment: fixed;
+  background: var(--canvas);
 }
 
 /* Harmonized Vector Game Icons (Game-Icons.net via CSS Mask) */
@@ -147,23 +138,4 @@
 
 [data-theme="light"] .game-icon--emerald {
   background: linear-gradient(180deg, #279d6c 0%, #19744f 100%);
-}
-
-/* Smooth Spatial 3D Perspective Stage */
-.tilt-stage-3d {
-  perspective: 1400px;
-}
-
-.tilt-plane-3d {
-  transform: rotateY(var(--tilt-ry, 0deg)) rotateX(var(--tilt-rx, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tilt-plane-3d {
-    transform: none !important;
-    transition: none !important;
-  }
 }

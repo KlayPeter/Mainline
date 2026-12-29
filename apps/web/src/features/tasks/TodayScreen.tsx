@@ -5,7 +5,6 @@ import type { AvatarOutfit, Task, TaskLane } from "@mainline/contracts";
 
 import { FeedbackBanner } from "../../components/FeedbackBanner";
 import { GameIcon } from "../../components/GameIcon";
-import { useTilt3D } from "../../components/use-tilt-3d";
 import { InterruptionComposer } from "../ai-proposals/InterruptionComposer";
 import { Avatar, type AvatarPose } from "../avatar/Avatar";
 import { DailySection } from "../daily/DailySection";
@@ -24,6 +23,7 @@ import { TaskInterruptionComposer } from "./TaskInterruptionComposer";
 import "./today-design.css";
 
 interface TodayScreenProps {
+  avatarImage?: string | null;
   avatarOutfit: AvatarOutfit;
   isComposerOpen: boolean;
   onAvatarPoseChange(pose: AvatarPose): void;
@@ -31,13 +31,13 @@ interface TodayScreenProps {
 }
 
 export function TodayScreen({
+  avatarImage,
   avatarOutfit,
   isComposerOpen,
   onAvatarPoseChange,
   onComposerOpenChange,
 }: TodayScreenProps) {
   const today = useTodayScreen(onAvatarPoseChange);
-  const heroTilt = useTilt3D(2.2);
   const [isSleepOpen, setIsSleepOpen] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
@@ -80,39 +80,18 @@ export function TodayScreen({
 
   return (
     <section aria-labelledby="today-heading" className="today-view">
-      <div className="tilt-stage-3d">
-        <div
-          className="today-opening tilt-plane-3d"
-          onMouseLeave={heroTilt.onMouseLeave}
-          onMouseMove={heroTilt.onMouseMove}
-          style={heroTilt.style}
-        >
+      <div className="today-opening">
         <div className="today-log">
           <DateSwitcher onChange={today.setSelectedDate} selectedDate={today.selectedDate} />
-          <div className="today-log__copy">
-            <h1 aria-label={today.isArchiveDate ? undefined : "今天，只留一条主线。"} id="today-heading">
-              {today.isArchiveDate ? "行动记录" : <><span>今天，只留</span><span>一条主线。</span></>}
-            </h1>
-            {today.dailyTotal > 0 ? (
-              <div className="today-log__summary">
-                <p><span>日常进度</span><strong>{today.dailyCompleted} / {today.dailyTotal}</strong></p>
-                <div aria-hidden="true" className="today-log__meter">
-                  <span style={{ width: `${today.dailyPercent}%` }} />
-                </div>
-                {activeDayState && !activeDayState.closed && today.requiredPending > 0 ? (
-                  <small>还有 {today.requiredPending} 项必做</small>
-                ) : null}
-              </div>
-            ) : null}
-            {today.isArchiveDate && today.dayState ? (
-              <button className="today-log__return" onClick={() => today.setSelectedDate(today.dayState!.date)} type="button">
-                返回今天
-              </button>
-            ) : null}
-          </div>
+          <h1 className="cover-title" id="today-heading">{today.isArchiveDate ? "行动记录" : "今天，只留一条主线。"}</h1>
+          {today.isArchiveDate && today.dayState && (
+            <button className="today-log__return" onClick={() => today.setSelectedDate(today.dayState!.date)} type="button">
+              返回今天
+            </button>
+          )}
           <div className="today-log__stage">
             {today.isActiveDay ? (
-              <Avatar outfit={avatarOutfit} pose={today.avatarPose} />
+              <Avatar image={avatarImage} outfit={avatarOutfit} pose={today.avatarPose} />
             ) : today.isArchiveDate ? (
               <GameIcon name="calendar" size={44} tone="cyan" />
             ) : null}
@@ -121,7 +100,6 @@ export function TodayScreen({
 
         <section aria-labelledby="main-task-heading" className="today-mission">
           <h2 className="today-mission__heading" id="main-task-heading">
-            <GameIcon name="target-prize" size={20} tone="gold" />
             {today.isArchiveDate ? "当日主线" : "今日主线"}
           </h2>
           {today.loadingState === "loading" ? (
@@ -152,7 +130,6 @@ export function TodayScreen({
             </div>
           )}
         </section>
-        </div>
       </div>
 
       <FeedbackBanner message={today.message} />
@@ -170,20 +147,6 @@ export function TodayScreen({
           ) : null}
 
           <div className="today-board">
-            <div className="today-board__routine">
-              <DailySection
-                dayState={today.dayState}
-                isActiveDay={today.isActiveDay}
-                isBusy={today.actionTaskId !== null}
-                onComplete={(task) => void today.handleCompleteDaily(task)}
-                onOpenSleep={() => setIsSleepOpen(true)}
-                onOpenTemplates={() => setIsTemplatesOpen(true)}
-                onUndo={() => void today.handleUndoDay()}
-                tasks={today.dailyTasks}
-              />
-              {activeDayState && activeDayState.closed ? <ReviewPanel date={activeDayState.date} /> : null}
-            </div>
-
             <div className="today-board__side-stack">
               {activeDayState && !activeDayState.closed ? (
                 <TaskCarryoverPanel
@@ -198,10 +161,11 @@ export function TodayScreen({
               <section aria-labelledby="other-tasks-heading" className="task-section today-board__other">
                 <div className="section-heading">
                   <h2 id="other-tasks-heading">
-                    <GameIcon name="crossed-swords" size={18} tone="gold" />
-                    其他安排
+                    {today.otherTasks.some((task) => task.lane !== "side") ? "其他安排" : "支线任务"}
                   </h2>
-                  <span className="board-count-pill">{today.otherTasks.length} 件</span>
+                  <button type="button" className="text-button" onClick={() => openComposer("side")}>
+                    <Plus size={16} /> 添加支线
+                  </button>
                 </div>
                 {today.otherTasks.length ? (
                   <div className="task-list">
@@ -215,9 +179,22 @@ export function TodayScreen({
                     ))}
                   </div>
                 ) : (
-                  <p className="task-state">没有其他安排。</p>
+                  <p className="task-state">还没有支线任务。</p>
                 )}
               </section>
+            </div>
+            <div className="today-board__routine">
+              <DailySection
+                dayState={today.dayState}
+                isActiveDay={today.isActiveDay}
+                isBusy={today.actionTaskId !== null}
+                onComplete={(task) => void today.handleCompleteDaily(task)}
+                onOpenSleep={() => setIsSleepOpen(true)}
+                onOpenTemplates={() => setIsTemplatesOpen(true)}
+                onUndo={() => void today.handleUndoDay()}
+                tasks={today.dailyTasks}
+              />
+              {activeDayState && activeDayState.closed ? <ReviewPanel date={activeDayState.date} /> : null}
             </div>
           </div>
         </>

@@ -68,6 +68,34 @@ function importBackup(app: ReturnType<typeof createApp>, mode: "preview" | "rest
 }
 
 describe("local backup restore", () => {
+  it("round-trips a custom portrait, rejects damaged input and resets for older profiles", async () => {
+    const { app } = openStore();
+    // Solid black 512 x 512 JPEG.
+    const image = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRof"
+      + "Hh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAIAAgABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/"
+      + "xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJ/" + "A".repeat(1365) + "f//Z";
+    const save = (value: string | null) => app.inject({
+      method: "PATCH", url: "/onboarding/avatar-image", payload: { image: value },
+    });
+    expect((await save(image)).json()).toMatchObject({ avatarImage: image, completed: false });
+    const outfit = await app.inject({
+      method: "PATCH", url: "/onboarding/avatar-outfit", payload: { outfit: "orange" },
+    });
+    expect(outfit.json()).toMatchObject({ avatarImage: image, avatarOutfit: "orange" });
+    const backup = (await app.inject("/system/backup")).json();
+    expect(backup.data.onboardingProfile.avatar_image).toBe(image);
+    expect((await save(null)).json()).toMatchObject({ avatarImage: null, avatarOutfit: "orange" });
+    expect((await importBackup(app, "restore", JSON.stringify(backup))).statusCode).toBe(200);
+    expect((await app.inject("/onboarding/profile")).json().avatarImage).toBe(image);
+    backup.data.onboardingProfile.avatar_image = image.slice(0, -4);
+    expect((await importBackup(app, "preview", JSON.stringify(backup))).statusCode).toBe(422);
+    expect((await importBackup(app, "restore", JSON.stringify(backup))).statusCode).toBe(422);
+    expect((await app.inject("/onboarding/profile")).json().avatarImage).toBe(image);
+    delete backup.data.onboardingProfile.avatar_image;
+    expect((await importBackup(app, "restore", JSON.stringify(backup))).statusCode).toBe(200);
+    expect((await app.inject("/onboarding/profile")).json().avatarImage).toBeNull();
+  });
+
   it("previews without writes and restores tasks, images, and a downloadable pre-restore copy", async () => {
     const { app, directory, evidenceDirectory } = openStore();
     const first = await createTask(app, "备份里的任务");

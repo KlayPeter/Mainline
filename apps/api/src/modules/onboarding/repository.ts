@@ -18,6 +18,7 @@ interface OnboardingProfileRow {
   penalty_preferences: string;
   capability_focus: string;
   avatar_outfit: AvatarOutfit;
+  avatar_image: string | null;
   onboarding_completed_at: string | null;
   updated_at: string;
 }
@@ -36,6 +37,7 @@ function toProfile(row: OnboardingProfileRow): OnboardingProfile {
     penaltyPreferences: row.penalty_preferences,
     capabilityFocus: row.capability_focus,
     avatarOutfit: row.avatar_outfit,
+    avatarImage: row.avatar_image,
     completedAt: row.onboarding_completed_at,
     updatedAt: row.updated_at,
   };
@@ -50,6 +52,13 @@ export class OnboardingRepository {
       .get() as unknown as OnboardingProfileRow;
 
     return toProfile(row);
+  }
+
+  saveAvatarImage(image: string | null, updatedAt: string): OnboardingProfile {
+    this.database
+      .prepare("UPDATE onboarding_profile SET avatar_image = ?, updated_at = ? WHERE id = 1")
+      .run(image, updatedAt);
+    return this.get();
   }
 
   saveAvatarOutfit(outfit: AvatarOutfit, updatedAt: string): OnboardingProfile {

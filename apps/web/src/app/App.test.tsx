@@ -113,6 +113,6 @@ describe("App shell", () => {
     app.unmount();
     const restartedApp = render(<App />);
     await screen.findByText("待机");
-    expect(restartedApp.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/orange-idle.png");
+    expect(restartedApp.container.querySelector(".player-avatar img")).toHaveAttribute("src", "/avatar/orange-idle.webp");
   });
 });

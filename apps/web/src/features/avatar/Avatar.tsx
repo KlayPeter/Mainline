@@ -1,5 +1,5 @@
 import { Check } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 
 import type { AvatarOutfit, Task } from "@mainline/contracts";
 
@@ -7,6 +7,8 @@ import { GameIcon } from "../../components/GameIcon";
 import { OnboardingApiError } from "../onboarding/api";
 import { useOnboardingProfile } from "../onboarding/OnboardingContext";
 import "./avatar.css";
+
+const PortraitEditor = lazy(() => import("./PortraitEditor"));
 
 export type AvatarPose = "idle" | "focus" | "complete" | "rest";
 
@@ -32,17 +34,21 @@ export function getAvatarPose(tasks: Task[], closed: boolean): AvatarPose {
 
 interface AvatarProps {
   outfit: AvatarOutfit;
+  image?: string | null;
   pose: AvatarPose;
 }
 
-export function Avatar({ outfit, pose }: AvatarProps) {
+export function Avatar({ outfit, pose, image }: AvatarProps) {
+  const [failed, setFailed] = useState<string>();
+  const custom = image && image !== failed;
   return (
     <figure className="player-avatar" data-pose={pose}>
       <img
         alt=""
         decoding="async"
         height={256}
-        src={`${import.meta.env.BASE_URL}avatar/${outfit}-${pose}.png`}
+        src={custom ? image : `${import.meta.env.BASE_URL}avatar/${outfit}-${pose}.webp`}
+        onError={custom ? () => setFailed(image) : undefined}
         width={256}
       />
       <figcaption><span role="status">{poseLabels[pose]}</span></figcaption>
@@ -74,29 +80,32 @@ export function AvatarProfile({ pose, children }: { pose: AvatarPose; children: 
   return (
     <section aria-labelledby="avatar-heading" className="avatar-profile">
       <div className="avatar-profile__portrait">
-        <Avatar outfit={selectedOutfit} pose={pose} />
+        <Avatar image={profile?.avatarImage} outfit={selectedOutfit} pose={pose} />
       </div>
       <div className="avatar-profile__controls">
         <h2 id="avatar-heading">我的角色</h2>
         {profile?.lifeStateTitle ? <p className="avatar-profile__phase">{profile.lifeStateTitle}</p> : null}
+        <Suspense fallback={null}><PortraitEditor disabled={saving} /></Suspense>
+        {!profile?.avatarImage && (
+          <fieldset className="avatar-wardrobe">
+            <legend>换装</legend>
+            {outfits.map(({ id, label }) => (
+              <button
+                aria-disabled={saving}
+                aria-pressed={selectedOutfit === id}
+                data-outfit={id}
+                key={id}
+                onClick={() => void selectOutfit(id)}
+                type="button"
+              >
+                <GameIcon name="t-shirt" size={16} tone={id === "orange" ? "sunset" : "cyan"} />
+                {label}
+                {selectedOutfit === id ? <Check aria-hidden="true" className="avatar-wardrobe__picked" size={14} weight="bold" /> : null}
+              </button>
+            ))}
+          </fieldset>
+        )}
         {children}
-        <fieldset className="avatar-wardrobe">
-          <legend>换装</legend>
-          {outfits.map(({ id, label }) => (
-            <button
-              aria-disabled={saving}
-              aria-pressed={selectedOutfit === id}
-              data-outfit={id}
-              key={id}
-              onClick={() => void selectOutfit(id)}
-              type="button"
-            >
-              <GameIcon name="t-shirt" size={16} tone={id === "orange" ? "sunset" : "cyan"} />
-              {label}
-              {selectedOutfit === id ? <Check aria-hidden="true" className="avatar-wardrobe__picked" size={14} weight="bold" /> : null}
-            </button>
-          ))}
-        </fieldset>
         <p aria-live="polite" className="avatar-profile__feedback">{message}</p>
       </div>
     </section>

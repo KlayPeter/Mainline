@@ -2,7 +2,7 @@
 feature_id: shared-contracts
 name: 共享契约
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 # 共享契约
@@ -15,6 +15,7 @@ last_reviewed: 2026-12-27
 flowchart LR
     Contract["TypeBox Schema"] --> Api["Fastify 响应边界"]
     Contract --> Web["Web 类型消费"]
+    Web --> Image["AvatarImageUpdateInput · JPEG 或 null"] --> Api
 ```
 
 ## 能力边界
@@ -49,7 +50,7 @@ flowchart LR
 - `packages/contracts/src/goals.ts`：多领域章节、目标编辑/归档与进度契约。
 - `packages/contracts/src/stats.ts`：五维属性快照与周复盘契约。
 - `packages/contracts/src/reviews.ts`：每日复盘与长期记忆契约（含下一步安排时间）。
-- `packages/contracts/src/onboarding.ts`：首次问卷资料与角色换装契约。
+- `packages/contracts/src/onboarding.ts`：首次问卷资料、换装和自定义图片契约。`avatarImage` 可选，旧资料兼容；更新输入 `image` 可为 null，JPEG Data URL 最多 350000 字符。
 - `packages/contracts/src/reminders.ts`：本机每日提醒契约。
 - `packages/contracts/src/ai-proposals.ts`：DeepSeek 任务规划与现实中断提案契约。
 
@@ -79,3 +80,4 @@ flowchart LR
 | 2026-12-23 | 新增周复盘契约，v1 备份可携带目标进度事件 | `pnpm check` |
 | 2026-12-23 | 每日复盘响应支持下一步安排时间，兼容省略此字段的旧数据 | `pnpm check` |
 | 2026-12-27 | 将单体契约按领域拆分为 10 个子模块并补充契约单元测试 | `pnpm check` |
+| 2026-12-29 | 增加角色图片更新请求和可选响应字段 | `pnpm check`、本地浏览器回归 |

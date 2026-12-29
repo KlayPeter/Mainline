@@ -53,6 +53,18 @@ describe("onboarding routes", () => {
     });
   });
 
+  it("rejects URLs, oversized and malformed portraits without changing the profile", async () => {
+    const app = createApp({ databasePath: ":memory:" });
+    apps.push(app);
+    const save = (image: string) => app.inject({
+      method: "PATCH", url: "/onboarding/avatar-image", payload: { image },
+    });
+    expect((await save("https://example.org/image.jpg")).statusCode).toBe(400);
+    expect((await save("data:image/jpeg;base64,/9j/AAAA")).statusCode).toBe(422);
+    expect((await save("data:image/jpeg;base64,/9j/" + "A".repeat(350_000))).statusCode).toBe(400);
+    expect((await app.inject("/onboarding/profile")).json()).toMatchObject({ completed: false, avatarImage: null });
+  });
+
   it("persists a validated outfit without changing onboarding answers or completion", async () => {
     const app = createApp({ databasePath: ":memory:" });
     apps.push(app);

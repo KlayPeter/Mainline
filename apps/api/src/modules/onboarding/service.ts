@@ -4,6 +4,7 @@ import type {
   OnboardingProfileUpdateInput,
 } from "@mainline/contracts";
 
+import { isAvatarImage } from "../../platform/evidence/image-signature.js";
 import { OnboardingDomainError } from "./errors.js";
 import { OnboardingRepository } from "./repository.js";
 
@@ -28,6 +29,13 @@ export class OnboardingService {
 
   get(): OnboardingProfile {
     return this.repository.get();
+  }
+
+  saveAvatarImage(image: string | null): OnboardingProfile {
+    if (image !== null && !isAvatarImage(image)) {
+      throw new OnboardingDomainError("ONBOARDING_VALIDATION", "角色图片无效，请重新选择。");
+    }
+    return this.repository.saveAvatarImage(image, new Date().toISOString());
   }
 
   saveAvatarOutfit(outfit: AvatarOutfit): OnboardingProfile {

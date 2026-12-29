@@ -2,7 +2,7 @@ import { Plus } from "@phosphor-icons/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import { fetchLocalHealth } from "./api";
-import { GameIcon, type GameIconName } from "../components/GameIcon";
+import { GameIcon } from "../components/GameIcon";
 import { isSfxEnabled, playGameSfx, setSfxEnabled } from "../components/game-sfx";
 import { MissionToast, type MissionToastPayload } from "../components/MissionToast";
 import type { AvatarPose } from "../features/avatar/Avatar";
@@ -26,13 +26,12 @@ type Theme = "dark" | "light";
 interface NavigationItem {
   key: NavigationKey;
   label: string;
-  icon: GameIconName;
 }
 
 const navigationItems: NavigationItem[] = [
-  { key: "today", label: "今天", icon: "target-prize" },
-  { key: "goals", label: "目标", icon: "treasure-map" },
-  { key: "me", label: "我的", icon: "laurel-crown" },
+  { key: "today", label: "今天" },
+  { key: "goals", label: "目标" },
+  { key: "me", label: "我的" },
 ];
 
 function connectionLabel(state: ConnectionState): string {
@@ -99,42 +98,31 @@ function MainlineApp() {
 
   return (
     <div className="app-shell app-layout" data-theme={theme}>
-      <aside className="app-rail">
-        <div className="rail-brand">
-          <span aria-hidden="true" className="brand-mark"><GameIcon name="compass" size={22} /></span>
-          <span className="wordmark">Mainline</span>
-        </div>
-        <nav aria-label="主导航" className="app-navigation">
-          {navigationItems.map((item) => {
-            const isActive = activePage === item.key;
-
-            return (
-              <button
-                aria-current={isActive ? "page" : undefined}
-                className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
-                key={item.key}
-                onClick={() => {
-                  playGameSfx("click");
-                  setActivePage(item.key);
-                  setIsComposerOpen(false);
-                  setIsProfileEditorOpen(false);
-                }}
-                type="button"
-              >
-                <GameIcon name={item.icon} size={20} tone={isActive ? "sunset" : "current"} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
       <div className="app-workspace">
         <header className="workspace-bar">
-          <div className="workspace-context">
-            <p className="wordmark workspace-wordmark">Mainline</p>
-            <p className="workspace-page">{navigationItems.find(({ key }) => key === activePage)?.label}</p>
-            {profile?.lifeStateTitle ? <p className="chapter-label">{profile.lifeStateTitle}</p> : null}
-          </div>
+          <span className="wordmark">MAINLINE</span>
+          <nav aria-label="主导航" className="app-navigation">
+            {navigationItems.map((item) => {
+              const isActive = activePage === item.key;
+
+              return (
+                <button
+                  aria-current={isActive ? "page" : undefined}
+                  className={`navigation-item ${isActive ? "navigation-item--active" : ""}`}
+                  key={item.key}
+                  onClick={() => {
+                    playGameSfx("click");
+                    setActivePage(item.key);
+                    setIsComposerOpen(false);
+                    setIsProfileEditorOpen(false);
+                  }}
+                  type="button"
+                >
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
           <GameHudBar activePage={activePage} />
           <div className="workspace-actions">
             <button
@@ -186,10 +174,12 @@ function MainlineApp() {
         </header>
         <MissionToast onDismiss={() => setMissionToast(null)} toast={missionToast} />
         <main className="content" id="main-content">
+          {profile?.lifeStateTitle && <p className="chapter-label">{profile.lifeStateTitle}</p>}
           {isProfileEditorOpen ? (
             <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
           ) : activePage === "today" ? (
             <TodayScreen
+              avatarImage={profile?.avatarImage}
               avatarOutfit={profile?.avatarOutfit ?? "black"}
               isComposerOpen={isComposerOpen}
               onAvatarPoseChange={setAvatarPose}

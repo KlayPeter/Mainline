@@ -2,7 +2,7 @@
 feature_id: local-persistence
 name: 本地持久化
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 # 本地持久化
@@ -28,6 +28,9 @@ flowchart LR
     Review["确认安排复盘下一步"] --> Marker["复盘已安排标记"]
     Marker --> Export
     Replace --> Marker
+    Portrait["迁移 020 · 可空 avatar_image"] --> Export
+    Preview --> Image["校验头像，旧资料缺字段使用 null"]
+    Image --> Replace
 ```
 
 ## 能力边界
@@ -62,12 +65,14 @@ flowchart LR
 10. 目标归档时间随 `goals` 导出，进度事件随 `goalProgressEvents` 导出和恢复。旧 v1 文件省略事件时采用空历史，保留目标当前进度与默认未归档状态。
 11. 复盘已安排时间随 `dailyReviews` 导出和恢复。旧 v1 备份没有此字段时，迁移后默认为空。
 
+12. 自定义图以 JPEG Data URL 随 `onboardingProfile` 导出，恢复和预览都检查格式及尺寸。旧资料缺此列时默认为 null，独立的任务凭据图片存储方式不变。
+
 ## 代码地图
 
 ### 主要实现
 
 - `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`、`migrations/019-reward-shop.ts`：分阶段组织的迁移清单（19 项）与幂等执行器。
+- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`、`migrations/019-reward-shop.ts`：分阶段组织的迁移清单（20 项，含 `migrations/020-avatar-image.ts`）与幂等执行器。
 - `apps/api/src/container.ts`、`apps/api/src/app.ts`：依赖注入装配与应用生命周期管理。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
 - `apps/api/src/platform/backup/local-backup-service.ts`：将本机数据与凭据图片整理为可下载的版本化 JSON。
@@ -103,3 +108,4 @@ flowchart LR
 | 2026-12-23 | 增加复盘下一步安排时间，随 v1 备份导出和恢复 | `pnpm check` |
 | 2026-12-27 | 将数据库迁移按阶段拆分并抽离应用依赖装配 `container.ts` | `pnpm check` |
 | 2026-12-27 | 新增迁移 019（积分兑换架表）并纳入 v1 备份导出与向后兼容恢复 | `pnpm check` |
+| 2026-12-29 | 兼容存档中的可选漫画头像并拒绝损坏的图片头 | `pnpm check`、本地浏览器回归 |
