@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 
 import type { Task, TaskCarryoverResponse } from "@mainline/contracts";
 
-import { GameIcon } from "../../components/GameIcon";
 import { carryoverTasks, fetchCarryover, TaskApiError } from "./api";
 import { shiftDate } from "./components/DateSwitcher";
 import { getStatusLabel } from "./task-presentation";
@@ -97,9 +96,8 @@ export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMov
 
   return (
     <section aria-labelledby="carryover-title" className="task-carryover">
-      <div className="task-carryover__header">
+      <div className="section-heading">
         <h2 id="carryover-title">
-          <GameIcon name="scroll-unfurled" size={19} tone="sunset" />
           {hasOlderTasks ? "往日未完成" : "昨天未完成"}
         </h2>
         {tasks.length ? <span className="task-carryover__count">{tasks.length} 项</span> : null}
@@ -163,10 +161,12 @@ export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMov
               {hasTodayMain ? "今天已有主线，昨天的主线会接为支线。" : "多条未完成主线仅保留最近一条为主线，其余自动转为支线。"}
             </p>
           ) : null}
-          <button className="text-button task-carryover__action" disabled={saving} onClick={() => void moveAll()} type="button">
-            {saving ? "正在接续…" : "全部接到今天"}
-            <ArrowRight aria-hidden="true" size={16} />
-          </button>
+          {tasks.length > 1 ? (
+            <button className="text-button task-carryover__action" disabled={saving} onClick={() => void moveAll()} type="button">
+              {saving ? "正在接续…" : "全部接到今天"}
+              <ArrowRight aria-hidden="true" size={16} />
+            </button>
+          ) : null}
         </>
       ) : (
         <button

@@ -2,7 +2,7 @@
 feature_id: reviews-and-memory
 name: 本地复盘与长期记忆
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-29
 ---
 
 # 本地复盘与长期记忆
@@ -19,7 +19,7 @@ flowchart LR
     Exact --> Form["回填并编辑"]
     Form --> Save["保存当天记录"]
     Save --> Recent["读取最近复盘"]
-    Recent --> Suggestion["过去一天留下的下一步"]
+    Recent --> Suggestion["今天页展示最近一次历史复盘的下一步"]
     Suggestion --> Draft["打开可编辑任务草稿"]
     Draft -->|"确认保存"| Plan["POST /reviews/:date/next-step-task"]
     Plan --> Tx["同一事务内建任务并标记此复盘已安排"]
@@ -38,4 +38,4 @@ flowchart LR
 - `routes.ts`：`/reviews` 本地 API。
 - `routes.test.ts`：复盘创建、更新、查询、安排失败重试和并发建任务测试。
 - `apps/web/src/features/reviews/ReviewPanel.tsx`：按逻辑日期读取、回填和保存。
-- `apps/web/src/features/reviews/NextStepFromReview.tsx`：根据早于当前逻辑日的最新有效记录展示下一步。
+- `apps/web/src/features/reviews/NextStepFromReview.tsx`：在今天页的复盘横条展示早于当前逻辑日的最新有效下一步。

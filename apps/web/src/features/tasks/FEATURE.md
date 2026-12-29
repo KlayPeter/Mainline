@@ -28,8 +28,9 @@ flowchart LR
     Next -->|"手动确认安排"| Composer
     Composer -->|"有复盘来源且确认保存"| PlanReview["复盘下一步任务 API"]
     PlanReview --> Refresh
-    Today --> Carry["昨天未完成任务"]
-    Carry -->|"确认全部接到今天"| Api
+    Today --> Carry["昨天或往日未完成清单"]
+    Carry -->|"单条接续或改期"| Api
+    Carry -->|"多项时确认全部接到今天"| Api
     Progress --> Wardrobe["角色 · 美漫换装与自定义图片"]
     Progress --> Weekly["周复盘 · 本周与每日"]
     Progress --> Archive["存档 · 备份与凭据"]
@@ -44,7 +45,7 @@ flowchart LR
 5. 完成、领取奖励、确认未完成和兑现承诺都必须有显式操作；关闭面板不形成任何任务事实。
 6. 今日主线优先展示未结算的主线任务；同日已结算的主线在其他安排中保留。只有支线时标题为「支线任务」，混有其他类别时显示「其他安排」。添加支线打开草稿。
 7. 当前逻辑日结算后，用户可以直接从“今天”填写当天复盘。新的一天可把上次复盘的下一步带入可编辑表单，取消关闭草稿。确认保存后，同一来源只会创建一次任务，Today 隐藏已安排提醒。
-8. 当前逻辑日未结算时，主线场景下方展示全部早于今天的未结算普通任务（跨多日不再漏掉）。每条任务标注原日期与状态，支持单条「接到今天 / 改到明天 / 未完成结算（走承诺规则）」，也保留底部「全部接到今天」快捷入口，并在主线冲突时提示降为支线。
+8. 当前逻辑日未结算时，主线场景下方展示全部早于今天的未结算普通任务（跨多日不再漏掉）。每条任务标注原日期与状态，支持单条「接到今天 / 改到明天 / 未完成结算（走承诺规则）」，仅在有多项时显示底部「全部接到今天」快捷入口，并在主线冲突时提示降为支线。
 9. 创建任务时无法选择已归档目标。编辑已经关联该目标的任务时，原选项保留并标注已归档。
 
 ## 代码地图
@@ -53,8 +54,8 @@ flowchart LR
 - `TodayScreen.tsx`、`hooks/use-today-screen.ts`、`components/TaskCard.tsx`、`components/FocusDuration.tsx`、`components/DateSwitcher.tsx`：Today 页面壳、状态与动作 Hook、任务卡片、实时专注计时与日期切换。
 - `TaskComposer.tsx`、`components/TaskCommitmentFields.tsx`：任务创建/编辑弹窗与奖惩承诺字段子组件。
 - `api.ts`、`api/tasks-api.ts`、`api/progress-api.ts`、`api/evidence-api.ts`、`api/http.ts`：按领域拆分的任务、进度与凭据 API 客户端。
-- `TaskCarryoverPanel.tsx`、`task-carryover.css`：昨日未完成任务预览、接续和操作反馈。
-- `today-design.css`：配合 `art/*.webp` 显示街景、按笔、信封与球鞋分镜，宽屏将主线操作排在人物右边，窄屏先展示当前角色和日期，再展示任务操作。日常和其他安排在下方按清单展示。
+- `TaskCarryoverPanel.tsx`、`task-carryover.css`：往日任务预览、逐条操作与批量接续。宽屏多项分两列，单项和窄屏用单列。
+- `today-design.css`：配合 `art/*.webp` 显示街景、按笔、信封与球鞋分镜，宽屏将主线操作排在人物右边，窄屏先展示当前角色和日期，再展示任务操作。接续、日常、支线、复盘及今天页弹窗共用漫画纸面样式。
 - `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案布局、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
 - `TaskComposer.tsx`：创建和编辑面板；有来源复盘日期的草稿用复盘下一步任务 API 保存。
 - 创建和编辑面板支持 Esc 关闭，并将焦点还给打开面板的按钮。
@@ -88,3 +89,4 @@ flowchart LR
 | 2026-12-27 | 解耦 TodayScreen、TaskComposer 与任务 API 客户端，抽离公共 ModalDialog / FeedbackBanner 原语 | `pnpm check` |
 | 2026-12-27 | 升级往日未完成结转面板：支持跨多日展示原日期、单条接续/改到明天/未完成结算 | `pnpm check` |
 | 2026-12-29 | 按屏宽编排漫画任务页并折叠次要任务操作 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 接续区与其他分镜统一，单项隐藏重复的批量按钮 | `pnpm check`、本地浏览器回归 |

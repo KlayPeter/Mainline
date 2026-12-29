@@ -25,7 +25,7 @@ flowchart LR
     EvidenceStore --> EvidenceFiles[("data/evidence")]
     SQLite --> Today["按日期返回 Today"]
     Today --> Panels["漫画主线分镜与其他安排"]
-    User --> Carry["预览并确认接续"]
+    User --> Carry["预览往日任务，逐条或批量确认接续"]
     Carry --> Rollover["GET / POST /tasks/carryover"]
     Rollover --> Day["DailyService 当前逻辑日"]
     Day --> Service
@@ -80,7 +80,7 @@ flowchart LR
 - `apps/api/src/platform/evidence/local-evidence-store.ts`：本机图片目录、固定扩展名读写和路径边界。
 - `apps/api/src/platform/evidence/image-signature.ts`：上传与备份恢复共用 JPEG、PNG、WebP 文件识别。
 - `apps/api/src/platform/database/migrations.ts`：任务表、唯一主线约束与结果/承诺字段迁移。
-- `apps/web/src/features/tasks/TodayScreen.tsx`、`TaskCarryoverPanel.tsx`：Today 页面（`today-design.css`、`art/*.webp`）、`components/TaskCard.tsx` 次要操作折叠、`hooks/use-today-screen.ts` 任务分组、任务接续、结果确认、奖励与惩罚操作。
+- `apps/web/src/features/tasks/TodayScreen.tsx`、`TaskCarryoverPanel.tsx`：Today 页面（`today-design.css`、`task-carryover.css`、`art/*.webp`）、`components/TaskCard.tsx` 次要操作折叠、`hooks/use-today-screen.ts` 任务分组、任务接续、结果确认、奖励与惩罚操作。
 - `apps/web/src/features/tasks/TaskInterruptionComposer.tsx`：不依赖 AI 的用户中断记录面板。
 - `apps/web/src/features/tasks/TaskComposer.tsx`：任务录入、完成方式与承诺快照表单。
 - `apps/web/src/features/goals/api.ts`：任务录入时读取可选的进行中目标。
@@ -114,3 +114,4 @@ flowchart LR
 | 2026-12-27 | 将任务后端按 domain / services / repositories / routes 分层拆分，保持契约与行为不变 | `pnpm check` |
 | 2026-12-27 | 升级跨多日任务结转，支持扫描全部历史未完成普通任务、单条接续与改期到未来日期 | `pnpm check` |
 | 2026-12-29 | 主线漫画布局与支线录入复用原任务接口 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 今天页有多项时显示批量接续，单项沿用指定任务 ID 的接口 | `pnpm check`、本地浏览器回归 |
