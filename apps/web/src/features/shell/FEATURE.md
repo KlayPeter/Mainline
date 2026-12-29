@@ -15,7 +15,8 @@ last_reviewed: 2026-12-29
 flowchart LR
     Browser["浏览器"] --> App["AppShell"]
     App --> Theme["油墨黑、纸白、朱红与明黄"]
-    Theme --> Board["今天页清单、复盘提醒与弹窗共用纸色分镜"]
+    Theme --> Board["今天、目标、我的及资料问卷共用纸色分镜"]
+    Board --> Dialog["弹窗覆盖导航，长表单内部滚动"]
     App --> Nav["桌面顶栏 / 手机底部操作坞"]
     App --> Workspace["独立工作区"]
     Workspace --> Toolbar["GameHudBar（等级/经验/积分）· 音效 · 主题 · 记录"]
@@ -54,7 +55,7 @@ flowchart LR
 6. 应用壳可以挂载跨页的浏览器能力；每日提醒只在用户显式授权后、网页保持打开时运行。
 7. 首次运行读取本机人生资料后进入主导航，问卷可在“我的”打开或继续填写。
 8. 应用壳保留 Today 最近读取到的当前逻辑日角色姿态，供“我的”展示。服装和自定义图片来自本机资料。
-9. 任务表单和睡前面板打开时覆盖固定底栏，避免移动端底栏拦截表单操作。
+9. 任务、目标、奖励、复盘、备份、睡前和角色编辑弹窗均覆盖固定底栏。父面板不使用会使固定定位相对卡片生效的滤镜。弹窗按视口限高，长表单内部滚动。
 
 ## 代码地图
 
@@ -64,7 +65,7 @@ flowchart LR
 - `apps/web/src/app/api.ts`：浏览器 API 响应读取与契约验证。
 - `apps/web/src/features/shell/GameHudBar.tsx`、`hud-events.ts`：实时角色 HUD（等级、EXP 进度条、状态星级、可用积分），仅在服务端状态确认变化后同步刷新。
 - `apps/web/src/components/GameIcon.tsx`、`MissionToast.tsx`、`game-sfx.ts`：Game-Icons 矢量纹章组件（零 Emoji）、任务完成庆祝横幅、可选静音 Web Audio 轻音效。
-- `apps/web/src/styles/waterfront-tokens.css`、`comic-shell.css`、`waterfront-screens.css`、`waterfront-panels.css`、`waterfront-progress.css`：全局主题变量、漫画页头与响应式导航、角色与目标展示、复盘提醒、接续、日常及进度面板。
+- `apps/web/src/styles/waterfront-tokens.css`、`comic-shell.css`、`waterfront-screens.css`、`waterfront-panels.css`、`waterfront-progress.css`：依次维护配色与分镜间距、漫画页头和导航、共用纸面与弹窗、接续和日常、人生地图和页签。成长档案的具体布局在 `apps/web/src/features/tasks/progress-design.css`。
 - `apps/web/src/styles/global.css`、`apps/web/src/styles/quiet.css`：基础布局与响应式兼容样式。
 - `apps/web/src/styles/fonts/smiley-sans-oblique.woff2`、`barlow-condensed-700-latin.woff2`：得意黑（SIL OFL 1.1）与 Barlow Condensed 本地字体。
 - `apps/web/public/game-assets/`：Kenney CC0 9-slice 玻璃面板、Game-Icons（CC BY 3.0）33 枚矢量图标与 `LICENSES.md` 许可说明。
@@ -96,3 +97,4 @@ flowchart LR
 | 2026-12-27 | 完成 v0.1.0 发版终检：修复手机 390px 顶栏横向溢出、隔离 3D `perspective` 包含块以防弹窗截断、修正浅色 HUD 星级对比度与 PWA 主题色 | `pnpm check`，桌面浅/深色 + 390px 手机端实机验收 |
 | 2026-12-29 | 桌面顶栏与手机底栏共享导航，移除指针视差 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 移除接续和复盘的旧玻璃底色，统一今天页两种主题的纸面样式 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 统一页面与弹窗样式，修复窄屏新增奖励面板被挡住的问题 | `pnpm check`、浏览器桌面及窄屏回归 |

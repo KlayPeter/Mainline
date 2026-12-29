@@ -1,6 +1,3 @@
-/* Refined Task Cards, Stats Attributes Grid, Goal Milestones & Glass Inputs */
-
-/* === 1. Task Card Metadata & Clean Action Buttons === */
 .app-shell .task-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -10,7 +7,7 @@
 
 .app-shell .task-card__meta span:first-child {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-inset);
   border: 1px solid var(--line-subtle);
   color: var(--muted);
@@ -24,194 +21,103 @@
   color: var(--muted);
 }
 
-.app-shell .small-action {
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 500;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
+.app-layout { --meter-fill: repeating-linear-gradient(115deg, var(--scarlet) 0 9px, var(--ink) 9px 11px); }
 
-.app-shell .small-action:hover:not(:disabled) {
-  background: var(--surface-inset-hover);
-  border-color: rgba(255, 255, 255, 0.22);
+/* Goal map */
+.app-layout .goals-view,
+.app-layout .progress-view {
+  gap: var(--seam);
+  padding: var(--seam);
+  min-width: 0;
 }
-
-.app-shell .small-action--signal {
-  background: linear-gradient(135deg, #f3c478 0%, #de8e43 100%);
-  color: #1a1209;
-  border-color: rgba(250, 224, 165, 0.48);
+.app-layout .goal-map-banner {
+  border: 3px solid var(--ink);
+  outline: 2px solid var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+}
+.app-layout .goals-view .goal-map-banner h1,
+.app-layout .progress-page-heading h1 {
+  font: 800 clamp(2.2rem, 4.8vw, 4.5rem)/1.1 var(--cover-font);
+  color: var(--paper);
+  text-shadow: 2px 3px var(--scarlet);
+  -webkit-text-stroke: .02em;
+}
+.app-layout .goal-map-banner__totals dt { color: var(--paper); font-size: 14px; }
+.app-layout .goal-map-banner__totals dd { color: var(--yellow); font: 24px var(--game-num-font); }
+.app-layout .goal-map-banner__art {
+  width: 78%;
+  mask-image: linear-gradient(90deg, transparent, black 42%);
+}
+.app-layout .goal-map-banner .primary-button { box-shadow: 3px 3px var(--ink); }
+.app-layout .goal-map-banner__copy { text-shadow: 1px 1px 3px var(--ink); }
+.app-layout :is(.goal-map-workspace, .goal-map-rail) { gap: var(--seam); }
+.app-layout .goal-map-chapter__header { align-items: center; }
+.app-layout .goal-map-chapter__header > div { min-width: 0; }
+.app-layout .goal-map-empty { min-height: 150px; }
+.app-layout .goal-map-empty p { margin-top: 12px; }
+.app-layout .goal-map-empty .game-icon { color: var(--scarlet); }
+.app-layout .goal-map-chapter-link[aria-pressed="true"] {
+  background: var(--yellow);
+  border-left-color: var(--ink);
+}
+.app-layout .goal-map-chapter-link strong { font-size: 16px; }
+.app-layout .goal-map-milestone {
+  border-top: 1px dashed var(--ink);
+  padding-block: 18px;
+}
+.app-layout .goal-map-milestone h3 { font-size: 18px; }
+.app-layout .goal-map-milestone__title span {
+  padding: 3px 9px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 2px solid var(--ink);
+  transform: rotate(2deg);
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(222, 142, 67, 0.24);
 }
-
-.app-shell .small-action--signal:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-.app-shell .small-icon-action {
-  border-radius: 8px;
-  border: 1px solid var(--line-subtle);
-  background: var(--surface-inset);
-}
-
-/* === 2. Stats Panel: Clean Architectural Attribute Cards === */
-.app-shell .progress-view .stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-  border: 0;
-}
-
-.app-shell .progress-view .stats-grid .stat-card {
-  padding: 13px 15px;
-  border-radius: var(--radius-item);
-  border: 1px solid var(--line-subtle);
-  background: var(--surface-inset);
-}
-
-.app-shell .stat-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid var(--line-subtle);
-}
-
-.app-shell .stat-card__value {
-  font-family: var(--game-num-font);
-  font-size: 1.6rem;
-  letter-spacing: 0.02em;
-}
-
-.app-shell .stat-meter,
-.app-shell .technique-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.app-shell[data-theme="light"] .stat-meter,
-.app-shell[data-theme="light"] .technique-bar {
-  background: rgba(24, 32, 46, 0.09);
-}
-
-.app-shell .stat-meter > span,
-.app-shell .technique-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
-}
-
-.app-shell .stats-hero__level-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--signal-soft);
-  border: 1px solid rgba(235, 176, 96, 0.34);
-  color: var(--signal-gold);
-  font-family: var(--game-num-font);
-  font-size: 0.92rem;
-}
-
-/* === 3. Goals Milestones: Calm Elevated Rows & Champagne Progress === */
-.app-shell .goal-map-milestone {
-  margin: 10px 18px;
-  padding: 15px 18px;
-  border-radius: var(--radius-item);
-  border: 1px solid var(--line-subtle);
-  background: var(--surface-inset);
-}
-
-.app-shell .goal-map-milestone:last-child {
-  margin-bottom: 18px;
-}
-
-.app-shell .goal-map-milestone progress {
+.app-layout .goal-map-milestone__title span[data-status="active"] { background: var(--yellow); }
+.app-layout .goal-map-milestone__title span[data-status="achieved"] { background: var(--ok); color: var(--paper); }
+.app-layout .goal-map-milestone progress {
   appearance: none;
-  height: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.09);
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
 }
+.app-layout .goal-map-milestone progress::-webkit-progress-bar { background: transparent; }
+.app-layout .goal-map-milestone progress::-webkit-progress-value { background: var(--meter-fill); }
+.app-layout .goal-map-milestone progress::-moz-progress-bar { background: var(--meter-fill); }
+.app-layout .goal-map-milestone input { width: 96px; max-width: 40%; font-weight: 700; text-align: center; }
+.app-layout .goal-map-milestone__actions .text-button { color: var(--ink); }
 
-.app-shell .goal-map-milestone progress::-webkit-progress-bar {
-  background: rgba(255, 255, 255, 0.09);
-}
-
-.app-shell .goal-map-milestone progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: linear-gradient(90deg, #d8853c 0%, #f5cd85 100%);
-}
-
-.app-shell .goal-map-milestone input {
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.24);
-  color: var(--text);
-  font-family: var(--mono-font);
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.app-shell[data-theme="light"] .goal-map-milestone input {
-  background: #ffffff;
-}
-
-/* === 4. Forms, Composers & Sleep Sheet Solid Opaque Glass Polish === */
-.app-shell .content:has(.composer-backdrop, .sleep-backdrop) {
-  z-index: 80;
-}
-
-.app-shell .composer-backdrop,
-.app-shell .sleep-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
+/* Dossier and map navigation */
+.app-layout :is(.dossier-tabs, .goal-map-filters) {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-  background: rgba(6, 8, 13, 0.76);
-  backdrop-filter: blur(8px);
-  animation: none;
+  flex-wrap: nowrap;
+  padding: 4px;
+  gap: 0;
+  border: none;
+  background: var(--ink);
+  outline: 2px solid var(--paper);
 }
-
-.app-shell .task-composer,
-.app-shell .sleep-sheet {
-  width: min(100%, 560px);
-  max-height: min(88dvh, 780px);
-  overflow-y: auto;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #151924;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  animation: none;
+.app-layout :is(.dossier-tabs, .goal-map-filters) button {
+  flex: 1;
+  min-width: 0;
+  color: var(--paper);
+  background: none;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  font: 700 clamp(18px, 1.9vw, 26px) var(--cover-font);
 }
-
-.app-shell[data-theme="light"] .task-composer,
-.app-shell[data-theme="light"] .sleep-sheet {
-  border-color: rgba(24, 32, 46, 0.12);
-  background: #fcfaf6;
-  box-shadow: 0 24px 60px rgba(24, 32, 46, 0.22);
+.app-layout :is(.dossier-tabs, .goal-map-filters) button:is([aria-selected="true"], [aria-pressed="true"], :hover) {
+  background: var(--scarlet);
+  color: var(--paper);
+  clip-path: polygon(4% 6%, 100% 0, 96% 94%, 0 100%);
 }
-
-.app-shell .task-form input,
-.app-shell .task-form textarea,
-.app-shell .task-form select {
-  border-radius: 9px;
-  background: var(--surface-inset);
-  border: 1px solid var(--line);
+.app-layout :is(.dossier-tabs, .goal-map-filters) button:focus-visible { outline: 2px solid var(--paper); outline-offset: -6px; }
+@media (max-width: 480px) {
+  .app-layout .goal-map-banner { padding: 14px 10px; gap: 6px; }
+  .app-layout .goal-map-banner__art { mask-image: linear-gradient(90deg, transparent, black 80%); }
+  .app-layout .goal-map-banner__totals { gap: 2px 12px; }
+  .app-layout .goal-map-banner .primary-button { padding-inline: 8px; }
 }

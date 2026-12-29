@@ -12,7 +12,9 @@
   padding: 14px 20px;
   background: var(--ink);
   border: 3px solid var(--paper);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 5px 5px var(--scarlet);
+  max-width: min(92vw, 520px);
+  overflow-wrap: anywhere;
   transform: translateX(-50%);
   animation: mission-toast-pop 2.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -22,11 +24,13 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
-  background: rgba(235, 176, 96, 0.12);
-  border: 1px solid rgba(235, 176, 96, 0.28);
+  flex: none;
+  color: var(--ink);
+  background: var(--yellow);
+  transform: rotate(-5deg);
 }
 
+.mission-toast__icon .game-icon { background: currentColor; }
 .mission-toast__copy {
   display: grid;
   gap: 2px;
@@ -36,7 +40,7 @@
   font-family: var(--game-num-font);
   font-size: 0.9rem;
   letter-spacing: 0.1em;
-  color: var(--signal-gold);
+  color: var(--yellow);
 }
 
 .mission-toast__title {
@@ -46,7 +50,7 @@
 }
 
 .mission-toast__sub {
-  color: #9ba3b4;
+  color: var(--paper);
   font-size: 0.76rem;
 }
 
@@ -82,7 +86,7 @@
   margin: 0;
   padding: 0 0 40px;
 }
-.app-layout .content:not(:has(.today-view)) { padding: 24px 3% 92px; }
+
 .app-layout .chapter-label { padding: 4px 10px; margin: 0; overflow-wrap: anywhere; }
 
 .app-layout .workspace-bar {
@@ -182,6 +186,7 @@
 @media (max-width: 859px) {
   .app-layout .app-workspace { padding: 0; }
   .app-layout .content { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .app-layout .content :is(button, input, textarea, select, summary) { scroll-margin-block: 75px; }
   .app-layout .workspace-bar { gap: 0; padding-inline: 2%; }
   .app-layout .app-navigation {
     position: fixed;

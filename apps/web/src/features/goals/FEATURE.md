@@ -8,7 +8,7 @@ last_reviewed: 2026-12-29
 # 多领域章节与目标（Web）
 
 - `GoalsScreen.tsx`、`components/GoalEditorDialog.tsx`、`components/ChapterRail.tsx`、`components/GoalMilestoneCard.tsx`、`components/domains.ts`：人生地图页面壳、章节筛选栏、目标进度卡片与新建/编辑/归档弹窗。
-- `goals-design.css`：城市地图页头、宽屏章节导航与响应式任务清单。
+- `goals-design.css`：城市地图页头、宽屏章节导航与响应式目标清单。`apps/web/src/styles/waterfront-progress.css` 提供目标页签与进度条，`waterfront-screens.css` 提供纸面与弹窗样式。
 - `api.ts`：本地章节目标 API 边界。
 - `apps/web/src/features/avatar/assets/skyline.webp`：人生地图横幅使用的原创漫画列车街景，以本地 WebP 加载。
 
@@ -24,9 +24,9 @@ last_reviewed: 2026-12-29
 ```mermaid
 flowchart LR
     Banner["漫画街景与章节汇总"] --> Scope
-    Scope["当前目标或归档"] --> Chapter["选择章节"]
+    Scope["当前目标或归档页签"] --> Chapter["选择章节"]
     Chapter --> Current["当前章节的目标清单"]
-    Current --> Editor["编辑资料或确认归档"]
+    Current --> Editor["纸面弹窗编辑资料或确认归档"]
     Editor --> API["目标 PATCH API"]
     API --> Current
     API --> Archive["归档"]
@@ -47,3 +47,4 @@ flowchart LR
 | 2026-12-23 | 改为章节导航与目标清单并排，触屏使用原生章节选择 | `pnpm check` |
 | 2026-12-27 | 将人生地图拆分为章节栏、目标卡片与编辑弹窗子组件 | `pnpm check` |
 | 2026-12-29 | 共用漫画街景，取消鼠标视差 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 统一章节选择、目标进度、空状态和编辑确认弹窗 | `pnpm check`、浏览器桌面及窄屏回归 |

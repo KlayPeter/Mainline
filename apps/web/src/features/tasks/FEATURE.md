@@ -16,7 +16,7 @@ flowchart LR
     Today["TodayScreen"] --> Client["任务 API Client"]
     Composer["TaskComposer"] --> Client
     Result["成果 / 未完成结算"] --> Client
-    Progress["我的进度"] --> Client
+    Progress["成长档案 · 漫画页签"] --> Client
     Client --> Api["本地 /api/tasks"]
     Api --> Refresh["刷新 Today 事实列表"]
     Refresh --> Avatar["当前逻辑日角色姿态"]
@@ -55,8 +55,8 @@ flowchart LR
 - `TaskComposer.tsx`、`components/TaskCommitmentFields.tsx`：任务创建/编辑弹窗与奖惩承诺字段子组件。
 - `api.ts`、`api/tasks-api.ts`、`api/progress-api.ts`、`api/evidence-api.ts`、`api/http.ts`：按领域拆分的任务、进度与凭据 API 客户端。
 - `TaskCarryoverPanel.tsx`、`task-carryover.css`：往日任务预览、逐条操作与批量接续。宽屏多项分两列，单项和窄屏用单列。
-- `today-design.css`：配合 `art/*.webp` 显示街景、按笔、信封与球鞋分镜，宽屏将主线操作排在人物右边，窄屏先展示当前角色和日期，再展示任务操作。接续、日常、支线、复盘及今天页弹窗共用漫画纸面样式。
-- `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案布局、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
+- `today-design.css`：配合 `art/*.webp` 显示街景、按笔、信封与球鞋分镜，宽屏将主线操作排在人物右边，窄屏先展示当前角色和日期，再展示任务操作。接续、日常、支线和复盘与成长档案及各页弹窗共用 `styles/waterfront-screens.css` 的纸面样式。
+- `ProgressScreen.tsx`、`progress-design.css`：角色与成长档案分镜、待领取奖励、待兑现承诺与 `stats-ledger` 的属性状态卡；属性事实仍归该功能。
 - `TaskComposer.tsx`：创建和编辑面板；有来源复盘日期的草稿用复盘下一步任务 API 保存。
 - 创建和编辑面板支持 Esc 关闭，并将焦点还给打开面板的按钮。
 - `ResultComposer.tsx`、`IncompleteComposer.tsx`：成果提交和主动未完成结算面板。
@@ -90,3 +90,4 @@ flowchart LR
 | 2026-12-27 | 升级往日未完成结转面板：支持跨多日展示原日期、单条接续/改到明天/未完成结算 | `pnpm check` |
 | 2026-12-29 | 按屏宽编排漫画任务页并折叠次要任务操作 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 接续区与其他分镜统一，单项隐藏重复的批量按钮 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 统一今天和成长档案的清单与表单，宽屏并排展示奖励与资料 | `pnpm check`、浏览器桌面及窄屏回归 |

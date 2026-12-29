@@ -25,6 +25,7 @@ flowchart LR
     EvidenceStore --> EvidenceFiles[("data/evidence")]
     SQLite --> Today["按日期返回 Today"]
     Today --> Panels["漫画主线分镜与其他安排"]
+    Panels -->|查看奖励与承诺| Dossier["我的 · 成长档案"]
     User --> Carry["预览往日任务，逐条或批量确认接续"]
     Carry --> Rollover["GET / POST /tasks/carryover"]
     Rollover --> Day["DailyService 当前逻辑日"]
@@ -85,7 +86,7 @@ flowchart LR
 - `apps/web/src/features/tasks/TaskComposer.tsx`：任务录入、完成方式与承诺快照表单。
 - `apps/web/src/features/goals/api.ts`：任务录入时读取可选的进行中目标。
 - `apps/web/src/features/tasks/ResultComposer.tsx`、`IncompleteComposer.tsx`：成果提交与主动未完成结算。
-- `apps/web/src/features/tasks/ProgressScreen.tsx`：经验、待领取奖励和待兑现承诺。
+- `apps/web/src/features/tasks/ProgressScreen.tsx`、`progress-design.css`：成长档案中的经验、待领取奖励和待兑现承诺。
 - `apps/web/src/features/tasks/ProgressScreen.tsx`：经验、待领取奖励、待兑现承诺与本机备份入口。
 - `apps/web/src/features/tasks/PenaltyEvidenceComposer.tsx`：可选的本机凭据选择与兑现面板。
 - `apps/web/src/features/tasks/api.ts`：浏览器任务 API 客户端。
@@ -115,3 +116,4 @@ flowchart LR
 | 2026-12-27 | 升级跨多日任务结转，支持扫描全部历史未完成普通任务、单条接续与改期到未来日期 | `pnpm check` |
 | 2026-12-29 | 主线漫画布局与支线录入复用原任务接口 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 今天页有多项时显示批量接续，单项沿用指定任务 ID 的接口 | `pnpm check`、本地浏览器回归 |
+| 2026-12-29 | 成长档案与任务弹窗统一使用漫画版式，任务接口不变 | `pnpm check`、浏览器桌面及窄屏回归 |

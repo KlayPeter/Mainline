@@ -1,82 +1,178 @@
-.app-shell .goal-map-banner {
-  border: 4px solid var(--paper);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.app-shell .goals-view .goal-map-banner h1 {
-  font: 800 clamp(2.2rem, 4.8vw, 4.5rem)/1.05 var(--cover-font);
-  text-shadow: 2px 3px var(--scarlet);
-}
-
-.app-shell .goal-map-banner__totals dt { color: var(--paper); }
-.app-shell .goal-map-banner__totals dd {
-  color: var(--yellow);
-  font: 1.35rem var(--game-num-font);
-}
-.app-shell .goal-map-banner__art {
-  width: 78%;
-  mask-image: linear-gradient(90deg, transparent, black 38%);
-}
-.app-shell .goal-map-banner .primary-button { box-shadow: 3px 3px var(--ink); }
-.app-shell .goal-map-banner__copy { text-shadow: 1px 1px 3px var(--ink); }
-
-.app-shell .goal-map-chapter,
-.app-shell .goal-map-chapter-list,
-.app-shell .goal-map-filters,
-.app-shell .goal-map-empty {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--line);
-  background: var(--surface-glass);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-soft), var(--rim-highlight);
-}
-
-.app-shell .dossier-panel > :is(.profile-panel, .review-panel, .shop-panel, .ai-status-card, .backup-panel, .reminder-panel, .weekly-review-panel),
-.app-shell .dossier-operations > .task-section {
-  padding: 20px 22px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--line);
-  background: var(--surface-glass);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-soft), var(--rim-highlight);
-}
-
-.app-shell .shop-panel .section-heading {
-  margin-bottom: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line-subtle);
-}
-
-.app-shell .shop-panel .task-state {
+/* Panels share one palette even when opened from a different page or a portal. */
+:is(.app-layout, .onboarding-shell) :is(
+  .daily-section, .task-carryover, .review-next-step,
+  .task-section, .weekly-review, .avatar-profile, .goal-map-chapter, .goal-map-empty,
+  .goal-map-chapter-picker, .goal-map-chapter-list, .task-composer, .sleep-sheet, .onboarding-inner
+) {
+  color-scheme: light;
+  --surface: var(--paper);
+  --surface-raised: #f4dbac;
+  --surface-inset: #28190609;
+  --surface-inset-hover: #2819061a;
+  --text: var(--ink);
+  --muted: #534632;
+  --faint: #624931;
+  --signal: #aa2114;
+  --signal-gold: #8d2c14;
+  --amber: var(--signal-gold);
+  --signal-emerald: #1d644c;
+  --signal-soft: #c7241710;
+  --on-signal: var(--paper);
+  --offline: #a32118;
+  --ok: var(--signal-emerald);
+  --line: #39271055;
+  --line-subtle: #39271033;
+  --line-strong: var(--ink);
+  --radius-item: 0;
+  --radius-card: 0;
+  min-width: 0;
   margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  outline: 2px solid var(--paper);
+  border-radius: 0;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  accent-color: var(--scarlet);
 }
 
-.app-shell .shop-item-card {
-  border-radius: var(--radius-item);
-  background: var(--surface-inset);
-  border: 1px solid var(--line-subtle);
-  transition: background-color 150ms ease, border-color 150ms ease;
+.app-layout :is(.dossier-panel, .today-board, .goal-map-workspace, .goal-map-empty, .task-composer, .sleep-sheet) .game-icon {
+  background: currentColor;
 }
 
-.app-shell .shop-item-card:hover {
-  background: var(--surface-inset-hover);
-  border-color: var(--line);
+.app-layout :is(.today-board, .progress-view) .section-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 10px;
+  border: 0;
 }
 
-.app-shell .shop-points-badge {
-  font-size: 0.82rem;
-  font-weight: 600;
-  background: rgba(235, 176, 96, 0.12);
-  color: var(--signal-gold);
-  border: 1px solid rgba(235, 176, 96, 0.28);
+.app-layout :is(.section-heading, .review-next-step, .goal-map-chapter__header,
+  .goal-map-empty, .weekly-review__header, .ai-status-card__header, .backup-header,
+  .composer-header, .sleep-sheet__header, .portrait-editor, .task-form) h2,
+.app-layout .avatar-profile__controls > h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font: 800 clamp(26px, 2.6vw, 40px)/1.25 var(--cover-font);
+  -webkit-text-stroke: .02em;
+  border-bottom: 4px solid var(--scarlet);
+  transform: rotate(-2deg);
+  overflow-wrap: anywhere;
 }
-
-/* Modal Dialogs */
-.modal-dialog__panel {
-  border-radius: 18px;
+.app-layout :is(.task-composer, .sleep-sheet) h2 {
+  font-size: clamp(24px, 4vw, 30px);
+  transform: none;
+}
+.app-layout :is(.composer-header, .sleep-sheet__header) > div { min-width: 0; }
+.app-layout :is(.composer-header, .sleep-sheet__header) .icon-button { flex: none; }
+.app-layout :is(.section-heading, .composer-actions) .text-button { margin: 0; }
+.app-layout :is(.text-button, .small-action, .danger-button, .icon-button, .small-icon-action) {
+  border-radius: 0;
+  min-height: 44px;
+}
+.app-layout :is(.icon-button, .small-icon-action) { min-width: 44px; }
+.app-layout .small-action {
+  padding: 6px 12px;
   border: 1px solid var(--line);
-  background: var(--surface-raised);
-  backdrop-filter: blur(24px);
-  box-shadow: var(--shadow-elevated), var(--rim-highlight);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
 }
+.app-layout .small-action--signal {
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: none;
+}
+.app-layout .small-action:hover:not(:disabled, .small-action--signal) {
+  border-color: var(--text);
+  background: var(--surface-inset-hover);
+}
+.app-layout .small-action--signal:hover:not(:disabled) { background: var(--scarlet); }
+.app-layout :is(.today-view, .progress-view, .goals-view) > .task-feedback {
+  background: var(--ink);
+  border-left: 5px solid var(--yellow);
+  color: var(--paper);
+  margin: 0;
+  padding: 8px 14px;
+}
+.app-layout :is(.daily-template-row, .commitment-settings, .memory-list article) { border-radius: 0; }
+.app-layout .memory-list article { overflow-wrap: anywhere; }
+.app-layout .small-icon-action { background: var(--surface-inset); border: 1px solid var(--line); }
+.app-layout :is(.progress-view, .goals-view, .onboarding-inner) :focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Keep fixed dialogs clear of container filters and the phone navigation. */
+.app-shell .content:has(.composer-backdrop, .sleep-backdrop) { z-index: 80; }
+.app-shell :is(.composer-backdrop, .sleep-backdrop) {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  background: #100f10c9;
+  backdrop-filter: blur(5px);
+  animation: none;
+}
+.app-layout[data-theme] :is(.task-composer, .sleep-sheet) {
+  width: min(100%, 560px);
+  max-height: min(100%, 88dvh, 780px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 6px 6px var(--ink);
+  animation: none;
+}
+:is(.app-layout, .onboarding-shell) .form-field :is(input, textarea, select),
+.app-layout :is(.goal-map-chapter-picker select, .goal-map-milestone input) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff7e7;
+  color: var(--ink);
+  font-size: 16px;
+}
+:is(.app-layout, .onboarding-shell) .form-field :is(input, textarea, select):focus {
+  border-color: var(--signal);
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+.app-layout .task-composer > .task-form:first-child { margin-top: 0; }
+.app-layout .composer-actions { flex-wrap: wrap; gap: 8px; }
+.app-layout :is(.sleep-summary, .sleep-cost, .sleep-missed, .ai-suggestion, .interruption-apply) { border-radius: 0; }
+.app-layout .portrait-editor canvas { margin-top: 14px; outline: 2px solid var(--ink); }
+
+.app-layout .profile-editor {
+  margin: 22px auto;
+  max-width: 660px;
+}
+:is(.app-layout, .onboarding-shell) .onboarding-inner {
+  width: 100%;
+  max-width: 660px;
+  padding: clamp(16px, 4vw, 40px);
+}
+.onboarding-inner .onboarding-label {
+  width: fit-content;
+  padding: 4px 12px;
+  margin-top: 0;
+  font: 19px var(--cover-font);
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  transform: rotate(-2deg);
+}
+.onboarding-inner h1 {
+  margin: 20px 0 12px;
+  font: 800 clamp(32px, 5vw, 50px)/1.15 var(--cover-font);
+}
+.onboarding-inner .onboarding-actions { flex-wrap: wrap; }

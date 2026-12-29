@@ -1,6 +1,5 @@
 .content .today-view {
   max-width: none;
-  --seam: clamp(4px, .55vw, 9px);
 }
 
 .today-opening {
@@ -218,55 +217,15 @@
   flex-direction: column;
   gap: var(--seam);
 }
-.app-layout[data-theme] .today-view :is(.daily-section, .today-board__other, .task-carryover, .review-panel, .review-next-step, .task-composer, .sleep-sheet) {
-  --surface: var(--paper);
-  --surface-raised: #f4dbac;
-  --faint: #624931;
-  --offline: #a32118;
-  --on-signal: var(--paper);
-  --ok: #1d644c;
-  --text: var(--ink);
-  --muted: #534632;
-  --signal: #aa2114;
-  --signal-gold: #8d2c14;
-  --signal-emerald: #1d644c;
-  --surface-inset: #28190609;
-  --surface-inset-hover: #2819061a;
-  --line: #39271055;
-  --line-subtle: #39271033;
-  color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  outline: 2px solid var(--paper);
-  padding: 14px 4%;
+.today-view :is(.daily-section, .today-board__other, .task-carryover, .review-panel, .review-next-step) {
   position: relative;
-  min-width: 0;
-  margin: 0;
-  border-radius: 0;
-  box-shadow: none;
-  backdrop-filter: none;
+  padding: 14px 4%;
 }
 .today-board :is(.daily-section, .today-board__other) {
   min-height: 188px;
   flex: 1;
   isolation: isolate;
 }
-.app-layout[data-theme] .today-view :is(.task-composer, .sleep-sheet) {
-  padding: clamp(16px, 3vw, 28px);
-  box-shadow: 6px 6px var(--ink);
-}
-.app-layout .today-view .task-form :is(input, textarea, select) {
-  border-radius: 0;
-  color: var(--ink);
-  background: #fff7e7;
-}
-.today-view :is(.composer-header, .sleep-sheet__header) h2 {
-  font: 800 28px var(--cover-font);
-  border-bottom: 4px solid var(--scarlet);
-}
-.today-view :is(.danger-button, .icon-button, .day-closed-banner .small-action) { border-radius: 0; }
-.today-view .day-closed-banner .small-action { min-height: 44px; }
-.today-view .memory-list article { overflow-wrap: anywhere; }
 .today-board__other::after, .today-board .daily-section::after {
   content: "";
   pointer-events: none;
@@ -281,26 +240,11 @@
   z-index: -1;
 }
 .today-board .daily-section::after { background-image: url("./art/shoe.webp"); }
-.app-layout .today-board .section-heading { margin: 0 0 10px; align-items: center; border: 0; padding: 0; }
-.app-layout .today-view :is(.today-board .section-heading, .review-next-step) h2 {
-  margin: 0;
-  color: var(--ink);
-  font: 800 clamp(26px, 2.6vw, 40px) var(--cover-font);
-  -webkit-text-stroke: .02em;
-  border-bottom: 4px solid var(--scarlet);
-  transform: rotate(-2deg);
-  white-space: nowrap;
-}
 .today-board .section-heading h2 .game-icon, .today-board .daily-empty__icon { display: none; }
 .today-board .section-heading button { margin: 0; min-height: 44px; }
 .today-board :is(.daily-list, .daily-empty, .today-board__other .task-state, .daily-progress-row, .task-list) { max-width: 65%; }
 .today-board .daily-section :is(.daily-empty, .daily-row, .daily-hint, .sleep-trigger) { color: var(--muted); }
 .today-board .daily-section .daily-empty { text-align: left; padding: 4px 0; background: none; border: 0; }
-.today-board .daily-section .daily-progress { background: var(--line); }
-.today-board .daily-section .daily-progress > span { background: var(--scarlet); }
-.today-board .daily-section .daily-check { border: 2px solid var(--ink); border-radius: 0; background-color: transparent; }
-.today-board .daily-section .daily-check:checked { background-color: var(--scarlet); }
-.today-board .daily-section .game-icon { background: currentColor; }
 .today-board .daily-section .daily-row { padding: 4px 0; gap: 3px; }
 .today-board .daily-section .daily-row__bounty { color: var(--muted); }
 .today-board .daily-section .sleep-trigger { margin-top: 10px; }
@@ -311,8 +255,6 @@
 }
 .today-board .today-board__other .task-card { padding: 10px 0; }
 .today-board .task-card__content { min-width: 0; overflow-wrap: anywhere; }
-.today-board .today-board__other .small-action--signal { color: var(--paper); background: var(--ink); box-shadow: none; }
-.today-board .today-board__other .small-action--signal:hover:not(:disabled) { background: var(--scarlet); }
 .today-board .today-board__other .task-card__actions { gap: 4px; }
 .today-board .today-board__other .task-card .small-action { padding-inline: 8px; }
 .today-board .today-board__other .task-card--main .task-card__meta span:first-child { color: var(--muted); }

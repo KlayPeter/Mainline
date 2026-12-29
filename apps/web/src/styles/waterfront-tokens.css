@@ -12,18 +12,17 @@
   --ink: #100f10;
   --scarlet: #c72417;
   --yellow: #ffcf26;
+  --seam: clamp(4px, .55vw, 9px);
   --cover-font: "SmileySans", var(--ui-font);
   --canvas: #0b0d0f;
   --surface: #13161f;
   --surface-raised: #1a1e2a;
-  --surface-glass: linear-gradient(165deg, rgba(24, 28, 39, 0.84) 0%, rgba(16, 19, 27, 0.92) 100%);
   --surface-inset: rgba(255, 255, 255, 0.032);
   --surface-inset-hover: rgba(255, 255, 255, 0.062);
 
   --line: rgba(255, 255, 255, 0.085);
   --line-subtle: rgba(255, 255, 255, 0.055);
   --line-strong: rgba(240, 184, 108, 0.38);
-  --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
   --text: #f2f4f8;
   --muted: #98a0b2;
@@ -53,9 +52,6 @@
   --game-num-font: "Barlow Condensed", system-ui, sans-serif;
   --mono-font: "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 
-  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.24);
-  --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.30);
-
   font-family: var(--ui-font);
   background: var(--canvas);
 }
@@ -65,14 +61,12 @@
   --canvas: #f4f1eb;
   --surface: #fcfaf6;
   --surface-raised: #ffffff;
-  --surface-glass: linear-gradient(165deg, rgba(255, 254, 251, 0.94) 0%, rgba(248, 244, 237, 0.96) 100%);
   --surface-inset: rgba(20, 26, 38, 0.032);
   --surface-inset-hover: rgba(20, 26, 38, 0.06);
 
   --line: rgba(24, 32, 46, 0.10);
   --line-subtle: rgba(24, 32, 46, 0.06);
   --line-strong: rgba(196, 114, 36, 0.42);
-  --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
   --text: #181c24;
   --muted: #586173;
@@ -92,9 +86,6 @@
   --blue: #2b6f96;
   --violet: #7653a3;
   --amber: #993a19;
-
-  --shadow-elevated: 0 16px 38px rgba(24, 32, 46, 0.09), 0 2px 8px rgba(24, 32, 46, 0.05);
-  --shadow-soft: 0 6px 18px rgba(24, 32, 46, 0.06);
 
   background: var(--canvas);
 }

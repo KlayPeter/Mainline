@@ -1,69 +1,23 @@
 .content .progress-view {
   display: grid;
   max-width: none;
-  gap: 14px;
+  gap: var(--seam);
 }
 
-.progress-view .progress-page-heading h1 {
-  margin: 0;
-  font-family: var(--display-font, var(--font-display));
-  font-size: clamp(1.85rem, 4.6vw, 3rem);
-  line-height: 1.12;
-}
-
-.dossier-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  border-bottom: 1px solid var(--line);
-}
-
+.progress-page-heading h1 { margin: 0; }
 .dossier-tabs button {
-  position: relative;
   display: inline-flex;
-  flex: 0 1 auto;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  color: var(--muted);
-  background: transparent;
-  font: inherit;
-  font-size: 0.87rem;
-  font-weight: 650;
   cursor: pointer;
-}
-
-.dossier-tabs button:is(:hover, :focus-visible) {
-  color: var(--text);
-}
-
-.dossier-tabs button[aria-selected="true"] {
-  color: var(--signal);
-}
-
-.dossier-tabs button[aria-selected="true"]::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: currentColor;
-  content: "";
-}
-
-.dossier-tabs button:focus-visible,
-.dossier-panel:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
 }
 
 .dossier-panel:not([hidden]) {
   display: grid;
   min-width: 0;
-  gap: 14px;
+  gap: var(--seam);
 }
 
 .progress-view .stats-section {
@@ -71,7 +25,7 @@
   margin: 14px 0 0;
   padding: 10px 0 0;
   border: 0;
-  border-block-start: 1px solid var(--line);
+  border-block-start: 1px solid var(--ink);
   background: transparent;
 }
 
@@ -80,13 +34,6 @@
   gap: 12px;
   padding: 0 0 8px;
   border: 0;
-}
-
-.progress-view .stats-hero__copy h2 {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.83rem;
-  font-weight: 600;
 }
 
 .progress-view .stats-hero__xp {
@@ -115,48 +62,9 @@
   font-size: 0.72rem;
 }
 
-.progress-view .stats-grid {
-  gap: 0;
-  border-block: 1px solid var(--line);
-}
-
-.progress-view .stats-grid .stat-card {
-  min-width: 0;
-  padding: 8px 10px;
-  border-color: var(--line);
-  border-radius: 0;
-  background: transparent;
-}
-
-.progress-view .stat-card__head {
-  font-size: 0.77rem;
-}
-
-.progress-view .stat-card__icon {
-  display: inline-flex;
-  flex: none;
-  width: auto;
-  height: auto;
-  color: var(--signal);
-  background: transparent;
-}
-
-.progress-view .stat-card__value {
-  margin-top: 3px;
-  font-family: var(--mono-font, monospace);
-  font-size: clamp(1.12rem, 2.4vw, 1.43rem);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
 .progress-view .stat-card__caption,
 .progress-view .technique-row {
   color: var(--muted);
-}
-
-.progress-view .stat-meter,
-.progress-view .technique-bar {
-  background: var(--line);
 }
 
 .progress-view .stat-card--technique {
@@ -167,25 +75,109 @@
 
 .dossier-operations {
   display: grid;
-  gap: 14px;
-}
-
-.dossier-panel > .task-section,
-.dossier-operations > .task-section {
-  min-width: 0;
-  margin: 0;
-}
-
-.dossier-panel > :is(.profile-panel, .review-panel),
-.dossier-operations > .task-section {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
+  gap: var(--seam);
 }
 
 @media (min-width: 900px) {
-  .dossier-operations {
+  .dossier-operations, #dossier-panel-character, #dossier-panel-archive {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #dossier-panel-character > :not(.shop-panel, .profile-panel),
+  #dossier-panel-archive > :not(.ai-status-card, .local-backup) {
+    grid-column: 1 / -1;
+  }
+}
+
+.app-layout .progress-page-heading {
+  display: flex;
+  align-items: center;
+  padding: clamp(12px, 2.5vw, 30px);
+  background: linear-gradient(95deg, var(--ink) 23%, transparent 76%),
+    url("../avatar/assets/skyline.webp") right 42% / cover no-repeat, var(--ink);
+  outline: 2px solid var(--paper);
+}
+.app-layout .dossier-tabs .game-icon { background: currentColor; }
+.app-layout .progress-view .task-section { padding: clamp(16px, 2.4vw, 30px); }
+.app-layout .dossier-panel :is(.ai-status-card__header, .backup-header) h2 { margin-bottom: 10px; }
+.app-layout .weekly-review__dates { margin-top: 8px; }
+.app-layout .weekly-review__lane-heading h3 { font: 22px var(--cover-font); }
+.app-layout .weekly-review__lane + .weekly-review__lane { border-color: var(--ink); }
+.app-layout .weekly-review__row { border-top: 1px dashed var(--line); }
+.app-layout .weekly-review__delta[data-gain] { color: var(--ok); }
+.app-layout :is(.shop-panel__meta, .shop-item-card, .shop-item-card__actions, .reminder-controls, .progress-card) { flex-wrap: wrap; }
+.app-layout .progress-card { border-radius: 0; }
+.app-layout .shop-item-card { border: 1px dashed var(--ink); }
+.app-layout .shop-item-card__body { flex: 1 1 210px; }
+.app-layout .shop-panel { align-content: start; }
+.app-layout .shop-panel .task-state { margin: 0; }
+.app-layout :is(.shop-points-badge, .stats-hero__level-badge, .ai-status-pill) {
+  padding: 3px 9px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-weight: 700;
+}
+.app-layout .ai-status-pill--missing { background: var(--surface-inset); }
+.app-layout .ai-status-card__meta > div { min-width: 0; }
+.app-layout .reminder-controls .form-field { min-width: 125px; }
+
+/* Character sheet */
+.app-layout .avatar-profile__portrait {
+  border: 0;
+  align-self: stretch;
+  min-height: 100%;
+  background: var(--ink);
+}
+.app-layout .avatar-wardrobe button {
+  border-radius: 0;
+  border: 2px solid var(--ink);
+  background: transparent;
+  font-weight: 600;
+}
+.app-layout .avatar-wardrobe button[aria-pressed="true"] { background: var(--yellow); }
+.app-layout .stats-hero__copy h2 { margin: 0; font: 22px var(--cover-font); color: var(--ink); }
+.app-layout .stats-hero__level-row { flex-wrap: wrap; }
+.app-layout .stats-grid {
+  gap: 7px;
+  margin-top: 10px;
+  border: 0;
+}
+.app-layout .progress-view .stats-grid .stat-card {
+  border: 2px solid var(--ink);
+  padding: 10px;
+  background: var(--surface-inset);
+}
+.app-layout .stat-card__icon {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  color: var(--signal);
+  background: none;
+}
+.app-layout .stat-card__head { font-size: 14px; color: var(--ink); }
+.app-layout .stat-card__value { font: 28px var(--game-num-font); }
+.app-layout :is(.stat-meter, .technique-bar) {
+  height: 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  overflow: hidden;
+}
+.app-layout :is(.stat-meter, .technique-bar) > span {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  background: var(--meter-fill);
+}
+@media (min-width: 760px) {
+  .app-layout .avatar-profile__portrait { border-right: 3px solid var(--ink); }
+}
+@media (max-width: 759px) {
+  .app-layout .avatar-profile__portrait { min-height: 0; aspect-ratio: 1.32; border-bottom: 3px solid var(--ink); }
+}
+
+@media (max-width: 480px) {
+  .app-layout .dossier-tabs button { gap: 4px; }
+  .app-layout .avatar-wardrobe button { padding-inline: 4px; gap: 4px; }
 }
