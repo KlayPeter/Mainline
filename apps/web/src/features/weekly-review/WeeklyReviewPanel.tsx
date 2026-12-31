@@ -14,7 +14,7 @@ type ReviewState =
 
 const signedValue = new Intl.NumberFormat("zh-CN", { signDisplay: "exceptZero" });
 
-export function WeeklyReviewPanel() {
+export function WeeklyReviewPanel({ refreshTrigger = 0 }: { refreshTrigger?: number } = {}) {
   const [state, setState] = useState<ReviewState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -25,10 +25,10 @@ export function WeeklyReviewPanel() {
         if (!controller.signal.aborted) setState({ status: "ready", review });
       })
       .catch(() => {
-        if (!controller.signal.aborted) setState({ status: "error" });
+        if (!controller.signal.aborted) setState((current) => (current.status === "ready" ? current : { status: "error" }));
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, refreshTrigger]);
 
   const review = state.status === "ready" ? state.review : null;
 

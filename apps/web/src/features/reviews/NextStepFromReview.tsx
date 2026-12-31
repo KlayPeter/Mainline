@@ -4,9 +4,10 @@ import type { DailyReview } from "@mainline/contracts";
 
 import { fetchReviews } from "./api";
 
-export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
+export function NextStepFromReview({ date, plannedReviewDate, refreshTrigger = 0, onPlan }: {
   date: string;
   plannedReviewDate?: string;
+  refreshTrigger?: number;
   onPlan(title: string, reviewDate: string): void;
 }) {
   const [review, setReview] = useState<DailyReview>();
@@ -27,7 +28,7 @@ export function NextStepFromReview({ date, plannedReviewDate, onPlan }: {
       });
 
     return () => controller.abort();
-  }, [date]);
+  }, [date, refreshTrigger]);
 
   if (!review || review.date >= date || review.nextStepPlannedAt || review.date === plannedReviewDate) return null;
 

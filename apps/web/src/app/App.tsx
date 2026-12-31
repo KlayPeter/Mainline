@@ -17,7 +17,8 @@ import { GameHudBar } from "../features/shell/GameHudBar";
 import { subscribeMissionToast } from "../features/shell/hud-events";
 import { TodayScreen } from "../features/tasks/TodayScreen";
 
-const ProgressScreen = lazy(async () => ({ default: (await import("../features/tasks/ProgressScreen")).ProgressScreen }));
+const loadProgressScreen = () => import("../features/tasks/ProgressScreen");
+const ProgressScreen = lazy(async () => ({ default: (await loadProgressScreen()).ProgressScreen }));
 
 type NavigationKey = "today" | "goals" | "me";
 type ConnectionState = "checking" | "ready" | "offline";
@@ -49,6 +50,16 @@ function connectionLabel(state: ConnectionState): string {
 function MainlineApp() {
   const { loadState: onboardingLoadState, profile } = useOnboardingProfile();
   const [activePage, setActivePage] = useState<NavigationKey>("today");
+  const [visitedPages, setVisitedPages] = useState<Record<NavigationKey, boolean>>({
+    today: true,
+    goals: false,
+    me: false,
+  });
+  const [visitCounts, setVisitCounts] = useState<Record<NavigationKey, number>>({
+    today: 0,
+    goals: 0,
+    me: 0,
+  });
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
   const [theme, setTheme] = useState<Theme>("dark");
   const [sfxEnabled, setSfxState] = useState<boolean>(isSfxEnabled);
@@ -56,6 +67,17 @@ function MainlineApp() {
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
+
+  function selectPage(next: NavigationKey, options?: { openComposer?: boolean }) {
+    const switching = activePage !== next || isProfileEditorOpen;
+    setActivePage(next);
+    setVisitedPages((current) => (current[next] ? current : { ...current, [next]: true }));
+    if (switching && visitedPages[next]) {
+      setVisitCounts((current) => ({ ...current, [next]: current[next] + 1 }));
+    }
+    setIsComposerOpen(Boolean(options?.openComposer));
+    setIsProfileEditorOpen(false);
+  }
 
   useEffect(() => {
     return subscribeMissionToast((payload) => {
@@ -112,10 +134,10 @@ function MainlineApp() {
                   key={item.key}
                   onClick={() => {
                     playGameSfx("click");
-                    setActivePage(item.key);
-                    setIsComposerOpen(false);
-                    setIsProfileEditorOpen(false);
+                    selectPage(item.key);
                   }}
+                  onFocus={item.key === "me" ? () => void loadProgressScreen() : undefined}
+                  onPointerEnter={item.key === "me" ? () => void loadProgressScreen() : undefined}
                   type="button"
                 >
                   <span>{item.label}</span>
@@ -157,9 +179,7 @@ function MainlineApp() {
               className="record-button"
               onClick={() => {
                 playGameSfx("click");
-                setActivePage("today");
-                setIsProfileEditorOpen(false);
-                setIsComposerOpen(true);
+                selectPage("today", { openComposer: true });
               }}
               type="button"
             >
@@ -177,21 +197,35 @@ function MainlineApp() {
           {profile?.lifeStateTitle && <p className="chapter-label">{profile.lifeStateTitle}</p>}
           {isProfileEditorOpen ? (
             <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
-          ) : activePage === "today" ? (
-            <TodayScreen
-              avatarImage={profile?.avatarImage}
-              avatarOutfit={profile?.avatarOutfit ?? "black"}
-              isComposerOpen={isComposerOpen}
-              onAvatarPoseChange={setAvatarPose}
-              onComposerOpenChange={setIsComposerOpen}
-            />
-          ) : activePage === "me" ? (
-            <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
-              <ProgressScreen avatarPose={avatarPose} onProfileEdit={() => setIsProfileEditorOpen(true)} />
-            </Suspense>
-          ) : (
-            <GoalsScreen />
-          )}
+          ) : null}
+          {visitedPages.today ? (
+            <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "today"}>
+              <TodayScreen
+                activeVisit={visitCounts.today}
+                avatarImage={profile?.avatarImage}
+                avatarOutfit={profile?.avatarOutfit ?? "black"}
+                isComposerOpen={isComposerOpen}
+                onAvatarPoseChange={setAvatarPose}
+                onComposerOpenChange={setIsComposerOpen}
+              />
+            </div>
+          ) : null}
+          {visitedPages.goals ? (
+            <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "goals"}>
+              <GoalsScreen activeVisit={visitCounts.goals} />
+            </div>
+          ) : null}
+          {visitedPages.me ? (
+            <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "me"}>
+              <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
+                <ProgressScreen
+                  activeVisit={visitCounts.me}
+                  avatarPose={avatarPose}
+                  onProfileEdit={() => setIsProfileEditorOpen(true)}
+                />
+              </Suspense>
+            </div>
+          ) : null}
         </main>
       </div>
     </div>

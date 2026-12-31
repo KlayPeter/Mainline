@@ -13,7 +13,7 @@ import { GoalEditorDialog, type GoalEditorState } from "./components/GoalEditorD
 import { GoalMilestoneCard } from "./components/GoalMilestoneCard";
 import "./goals-design.css";
 
-export function GoalsScreen() {
+export function GoalsScreen({ activeVisit = 0 }: { activeVisit?: number } = {}) {
   const [data, setData] = useState<GoalMapResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -34,7 +34,7 @@ export function GoalsScreen() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, activeVisit]);
 
   async function saveProgress(goal: Goal, input: HTMLInputElement) {
     const value = input.valueAsNumber;

@@ -30,13 +30,20 @@ const dossierTabs: readonly { id: "character" | "review" | "archive"; label: str
 type DossierTab = (typeof dossierTabs)[number]["id"];
 
 export function ProgressScreen({
+  activeVisit = 0,
   avatarPose,
   onProfileEdit,
 }: {
+  activeVisit?: number;
   avatarPose: AvatarPose;
   onProfileEdit?: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<DossierTab>("character");
+  const [visitedTabs, setVisitedTabs] = useState<Record<DossierTab, boolean>>({
+    character: true,
+    review: false,
+    archive: false,
+  });
   const [progress, setProgress] = useState<ProgressSnapshot | null>(null);
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
   const [message, setMessage] = useState<string | null>(null);
@@ -45,8 +52,15 @@ export function ProgressScreen({
   const [penaltyForEvidence, setPenaltyForEvidence] = useState<ProgressPenalty | null>(null);
   const [statsRefresh, setStatsRefresh] = useState(0);
 
-  const loadProgress = useCallback(async (signal?: AbortSignal) => {
-    setLoadingState("loading");
+  function selectTab(next: DossierTab) {
+    setActiveTab(next);
+    setVisitedTabs((current) => (current[next] ? current : { ...current, [next]: true }));
+  }
+
+  const loadProgress = useCallback(async (signal?: AbortSignal, options?: { silent?: boolean }) => {
+    if (!options?.silent) {
+      setLoadingState("loading");
+    }
 
     try {
       const [nextProgress, evidenceResponse] = await Promise.all([fetchProgress(signal), fetchTaskEvidence(signal)]);
@@ -58,17 +72,22 @@ export function ProgressScreen({
         return;
       }
 
-      setLoadingState("error");
-      setMessage(error instanceof TaskApiError ? error.message : "你的进度存档暂时无法读取。");
+      if (!options?.silent) {
+        setLoadingState("error");
+        setMessage(error instanceof TaskApiError ? error.message : "你的进度存档暂时无法读取。");
+      }
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadProgress(controller.signal);
+    void loadProgress(controller.signal, { silent: activeVisit > 0 });
+    if (activeVisit > 0) {
+      setStatsRefresh((count) => count + 1);
+    }
 
     return () => controller.abort();
-  }, [loadProgress]);
+  }, [activeVisit, loadProgress]);
 
   async function runAction(taskId: string, action: () => Promise<unknown>, successMessage: string): Promise<boolean> {
     setActionTaskId(taskId);
@@ -111,7 +130,7 @@ export function ProgressScreen({
     }
 
     event.preventDefault();
-    setActiveTab(dossierTabs[destination].id);
+    selectTab(dossierTabs[destination].id);
     event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[destination]?.focus();
   }
 
@@ -127,7 +146,7 @@ export function ProgressScreen({
             aria-selected={id === activeTab}
             id={`dossier-tab-${id}`}
             key={id}
-            onClick={() => setActiveTab(id)}
+            onClick={() => selectTab(id)}
             role="tab"
             tabIndex={id === activeTab ? 0 : -1}
             type="button"
@@ -140,16 +159,16 @@ export function ProgressScreen({
 
       {message ? <p className="task-feedback" role="status">{message}</p> : null}
       <div aria-labelledby="dossier-tab-character" className="dossier-panel" hidden={activeTab !== "character"} id="dossier-panel-character" role="tabpanel" tabIndex={0}>
-        {activeTab === "character" ? (
+        {visitedTabs.character ? (
           <>
             <AvatarProfile pose={avatarPose}><StatsPanel refreshTrigger={statsRefresh} /></AvatarProfile>
-            <ShopPanel onPointsChanged={() => setStatsRefresh((count) => count + 1)} />
+            <ShopPanel onPointsChanged={() => setStatsRefresh((count) => count + 1)} refreshTrigger={statsRefresh} />
             {onProfileEdit ? <ProfilePanel onEdit={onProfileEdit} /> : null}
             {loadingState === "loading" ? <p className="task-state" role="status">正在读取奖励和承诺…</p> : null}
             {loadingState === "error" ? <button className="text-button" onClick={() => { setMessage(null); void loadProgress(); }} type="button">重新读取</button> : null}
           </>
         ) : null}
-        {activeTab === "character" && loadingState === "ready" && progress ? (
+        {visitedTabs.character && loadingState === "ready" && progress ? (
           <div className="dossier-operations">
             <section aria-labelledby="rewards-heading" className="task-section">
               <div className="section-heading">
@@ -189,16 +208,16 @@ export function ProgressScreen({
       </div>
 
       <div aria-labelledby="dossier-tab-review" className="dossier-panel" hidden={activeTab !== "review"} id="dossier-panel-review" role="tabpanel" tabIndex={0}>
-        {activeTab === "review" ? (
+        {visitedTabs.review ? (
           <>
-            <WeeklyReviewPanel />
+            <WeeklyReviewPanel refreshTrigger={statsRefresh} />
             <ReviewPanel />
           </>
         ) : null}
       </div>
 
       <div aria-labelledby="dossier-tab-archive" className="dossier-panel" hidden={activeTab !== "archive"} id="dossier-panel-archive" role="tabpanel" tabIndex={0}>
-        {activeTab === "archive" ? (
+        {visitedTabs.archive ? (
           <>
             <AiStatusCard />
             <BackupPanel />

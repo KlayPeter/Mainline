@@ -48,6 +48,31 @@ describe("GameHudBar", () => {
     });
   });
 
+  it("does not redundantly refetch /api/stats when only activePage changes", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          mood: 70,
+          health: 5,
+          technique: { total: 2, knowledge: 1, sport: 1, other: 0 },
+          knowledge: 4,
+          experience: 30,
+          points: 12,
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { rerender } = render(<GameHudBar activePage="today" />);
+    expect(await screen.findByText("12 积分")).toBeVisible();
+    const initialCalls = fetchMock.mock.calls.length;
+
+    rerender(<GameHudBar activePage="goals" />);
+    rerender(<GameHudBar activePage="me" />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetchMock.mock.calls.length).toBe(initialCalls);
+  });
+
   it("stays unobtrusive when /api/stats is offline", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     const { container } = render(<GameHudBar activePage="today" />);

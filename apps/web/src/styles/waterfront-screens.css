@@ -59,7 +59,6 @@
   margin: 0;
   color: var(--ink);
   font: 800 clamp(26px, 2.6vw, 40px)/1.25 var(--cover-font);
-  -webkit-text-stroke: .02em;
   border-bottom: 4px solid var(--scarlet);
   transform: rotate(-2deg);
   overflow-wrap: anywhere;
@@ -119,8 +118,8 @@
   align-items: center;
   justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-  background: #100f10c9;
-  backdrop-filter: blur(5px);
+  background: rgba(16, 15, 16, 0.84);
+  backdrop-filter: none;
   animation: none;
 }
 .app-layout[data-theme] :is(.task-composer, .sleep-sheet) {

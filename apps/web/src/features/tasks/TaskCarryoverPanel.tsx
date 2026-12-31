@@ -13,6 +13,7 @@ interface TaskCarryoverPanelProps {
   hasTodayMain: boolean;
   onMarkIncomplete?(task: Task): void;
   onMoved(message: string): Promise<void>;
+  refreshTrigger?: number;
 }
 
 function formatOriginDate(taskDate: string, todayDate: string): string {
@@ -23,7 +24,7 @@ function formatOriginDate(taskDate: string, todayDate: string): string {
   return taskDate.slice(5);
 }
 
-export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMoved }: TaskCarryoverPanelProps) {
+export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMoved, refreshTrigger = 0 }: TaskCarryoverPanelProps) {
   const [preview, setPreview] = useState<TaskCarryoverResponse | null>(null);
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -43,7 +44,7 @@ export function TaskCarryoverPanel({ date, hasTodayMain, onMarkIncomplete, onMov
       });
 
     return () => controller.abort();
-  }, [date, retry]);
+  }, [date, retry, refreshTrigger]);
 
   async function moveAll() {
     setSaving(true);

@@ -8,6 +8,7 @@
   border: var(--seam) solid var(--paper);
   border-top: 0;
   background: var(--ink);
+  contain: layout style;
 }
 .today-log {
   position: relative;
@@ -66,6 +67,7 @@
   border-radius: 0;
   box-shadow: 3px 3px var(--ink);
   background: var(--paper);
+  backdrop-filter: none;
   transform: rotate(-3deg);
   gap: 0;
 }
@@ -105,7 +107,6 @@
   margin: 0 0 14px;
   transform: skew(-9deg) rotate(-3deg);
   box-shadow: 4px 4px var(--scarlet);
-  -webkit-text-stroke: .025em;
 }
 .today-mission .task-card, .today-mission .empty-main-task {
   padding: 0;
@@ -124,7 +125,6 @@
   margin: 5px 0;
   letter-spacing: .01em;
   color: var(--paper);
-  -webkit-text-stroke: .028em;
   overflow-wrap: anywhere;
 }
 .today-mission .task-card h3[data-long] { font-size: clamp(25px, 2.45vw, 40px); }

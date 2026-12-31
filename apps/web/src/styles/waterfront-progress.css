@@ -35,13 +35,17 @@
   outline: 2px solid var(--paper);
   background: var(--ink);
   color: var(--paper);
+  contain: layout style;
 }
 .app-layout .goals-view .goal-map-banner h1,
 .app-layout .progress-page-heading h1 {
   font: 800 clamp(2.2rem, 4.8vw, 4.5rem)/1.1 var(--cover-font);
   color: var(--paper);
   text-shadow: 2px 3px var(--scarlet);
-  -webkit-text-stroke: .02em;
+}
+.app-layout .weekly-review,
+.app-layout .stats-section {
+  contain: layout style;
 }
 .app-layout .goal-map-banner__totals dt { color: var(--paper); font-size: 14px; }
 .app-layout .goal-map-banner__totals dd { color: var(--yellow); font: 24px var(--game-num-font); }

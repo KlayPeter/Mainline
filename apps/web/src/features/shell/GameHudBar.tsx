@@ -37,7 +37,7 @@ function moodToStars(mood: number): number {
   return 1;
 }
 
-export function GameHudBar({ activePage }: { activePage: string }) {
+export function GameHudBar(_props: { activePage?: string } = {}) {
   const [stats, setStats] = useState<StatsSnapshot | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -55,7 +55,7 @@ export function GameHudBar({ activePage }: { activePage: string }) {
         // Offline or initial check failure: keep HUD unobtrusive.
       });
     return () => controller.abort();
-  }, [activePage, refreshTick]);
+  }, [refreshTick]);
 
   if (!stats) {
     return null;

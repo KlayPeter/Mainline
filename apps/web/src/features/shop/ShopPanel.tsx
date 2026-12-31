@@ -19,9 +19,10 @@ import "./shop.css";
 
 interface ShopPanelProps {
   onPointsChanged?(): void;
+  refreshTrigger?: number;
 }
 
-export function ShopPanel({ onPointsChanged }: ShopPanelProps) {
+export function ShopPanel({ onPointsChanged, refreshTrigger = 0 }: ShopPanelProps) {
   const [snapshot, setSnapshot] = useState<ShopSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export function ShopPanel({ onPointsChanged }: ShopPanelProps) {
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
-  }, [load]);
+  }, [load, refreshTrigger]);
 
   async function handleRedeem(item: ShopItem) {
     setBusyId(item.id);

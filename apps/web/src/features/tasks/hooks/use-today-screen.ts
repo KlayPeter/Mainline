@@ -22,7 +22,10 @@ import { getTodayDate } from "../task-presentation";
 
 export type LoadingState = "loading" | "ready" | "error";
 
-export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
+export function useTodayScreen(
+  onAvatarPoseChange: (pose: AvatarPose) => void,
+  activeVisit = 0,
+) {
   const [selectedDate, setSelectedDate] = useState(getTodayDate);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [dayState, setDayState] = useState<DayState | null>(null);
@@ -31,6 +34,7 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
   const [message, setMessage] = useState<string | null>(null);
   const [actionTaskId, setActionTaskId] = useState<string | null>(null);
   const didInitDate = useRef(false);
+  const lastVisit = useRef(activeVisit);
 
   const loadTasks = useCallback(async (
     date: string,
@@ -121,6 +125,31 @@ export function useTodayScreen(onAvatarPoseChange: (pose: AvatarPose) => void) {
 
     return () => window.clearTimeout(timer);
   }, [dayState, isDayReady, loadTasks, selectedDate]);
+
+  useEffect(() => {
+    if (activeVisit === lastVisit.current || !isDayReady) {
+      return;
+    }
+    lastVisit.current = activeVisit;
+
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const next = await fetchDayState();
+        if (controller.signal.aborted) return;
+        setDayState(next);
+        if (next.date !== selectedDate && didInitDate.current && dayState?.date === selectedDate) {
+          setSelectedDate(next.date);
+        } else {
+          await loadTasks(selectedDate, controller.signal, { silent: true });
+        }
+      } catch {
+        // Keep current rendered data visible on silent revalidation failure.
+      }
+    })();
+
+    return () => controller.abort();
+  }, [activeVisit, dayState?.date, isDayReady, loadTasks, selectedDate]);
 
   const dayTasks = tasks.filter((task) => task.scheduledDate === selectedDate);
   const dailyTasks = dayTasks.filter((task) => task.kind === "daily");

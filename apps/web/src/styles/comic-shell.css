@@ -74,7 +74,28 @@
   }
 }
 
-.app-shell.app-layout { display: block; }
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
+:root {
+  text-rendering: auto;
+}
+
+.app-shell.app-layout {
+  display: block;
+  transition: none;
+}
+
+.screen-pane[hidden] {
+  display: none;
+}
 .app-layout .app-workspace {
   width: min(100%, 1440px);
   margin: auto;
@@ -93,6 +114,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   width: 100%;
   color: var(--paper);
   background: var(--ink);
@@ -109,7 +131,6 @@
   transform: skew(-11deg) rotate(-2deg) scaleX(.94);
   transform-origin: left;
   text-shadow: 2px 3px var(--scarlet);
-  -webkit-text-stroke: .025em;
 }
 .app-layout .app-navigation {
   position: static;
@@ -133,7 +154,6 @@
 .app-layout .navigation-item span, .workspace-actions .record-button {
   font: 700 clamp(20px, 2vw, 30px)/1 var(--cover-font);
   letter-spacing: .04em;
-  -webkit-text-stroke: .02em;
 }
 .app-layout .app-navigation button:is([aria-current], :hover) {
   background: var(--scarlet);
@@ -158,7 +178,23 @@
   align-items: center;
   gap: 7px;
 }
-.hud-telemetry { gap: 1.5vw; font: italic 700 19px var(--game-num-font); }
+.hud-telemetry {
+  gap: 1.5vw;
+  font: italic 700 19px var(--game-num-font);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 860px) {
+  .app-layout .workspace-bar {
+    justify-content: flex-start;
+    column-gap: clamp(14px, 2.2vw, 32px);
+  }
+  .app-layout .workspace-bar .hud-telemetry {
+    margin-inline-start: auto;
+  }
+  .app-layout .workspace-bar:not(:has(.hud-telemetry)) .workspace-actions {
+    margin-inline-start: auto;
+  }
+}
 .hud-xp-stack { width: clamp(65px, 8vw, 124px); }
 .hud-xp-labels { display: flex; justify-content: space-between; font-size: 13px; }
 .hud-xp-track { height: 10px; border: 2px solid var(--paper); transform: skew(-12deg); }

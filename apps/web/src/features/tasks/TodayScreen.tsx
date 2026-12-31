@@ -23,6 +23,7 @@ import { TaskInterruptionComposer } from "./TaskInterruptionComposer";
 import "./today-design.css";
 
 interface TodayScreenProps {
+  activeVisit?: number;
   avatarImage?: string | null;
   avatarOutfit: AvatarOutfit;
   isComposerOpen: boolean;
@@ -31,13 +32,14 @@ interface TodayScreenProps {
 }
 
 export function TodayScreen({
+  activeVisit = 0,
   avatarImage,
   avatarOutfit,
   isComposerOpen,
   onAvatarPoseChange,
   onComposerOpenChange,
 }: TodayScreenProps) {
-  const today = useTodayScreen(onAvatarPoseChange);
+  const today = useTodayScreen(onAvatarPoseChange, activeVisit);
   const [isSleepOpen, setIsSleepOpen] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
@@ -142,6 +144,7 @@ export function TodayScreen({
                 date={today.selectedDate}
                 onPlan={(title, reviewDate) => openComposer(today.openMainTask ? "side" : "main", title, reviewDate)}
                 plannedReviewDate={plannedReviewDate}
+                refreshTrigger={activeVisit}
               />
             </div>
           ) : null}
@@ -155,6 +158,7 @@ export function TodayScreen({
                   key={`${today.selectedDate}-${carryoverKey}`}
                   onMarkIncomplete={setIncompleteTask}
                   onMoved={today.refreshWithMessage}
+                  refreshTrigger={activeVisit}
                 />
               ) : null}
 
