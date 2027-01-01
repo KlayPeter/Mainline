@@ -49,6 +49,7 @@ describe("ProgressScreen", () => {
     expect(screen.getByRole("button", { name: "黑色夹克" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "周复盘" })).not.toBeInTheDocument();
     expect(fetchDossier.mock.calls.some(([url]) => url === "/api/stats/weekly-review")).toBe(false);
+    expect(fetchDossier.mock.calls.some(([url]) => url === "/api/evidence")).toBe(false);
 
     character.focus();
     fireEvent.keyDown(character, { key: "ArrowRight" });

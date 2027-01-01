@@ -101,4 +101,4 @@ flowchart LR
 | 2026-12-29 | 移除接续和复盘的旧玻璃底色，统一今天页两种主题的纸面样式 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 统一页面与弹窗样式，修复窄屏新增奖励面板被挡住的问题 | `pnpm check`、浏览器桌面及窄屏回归 |
 | 2026-12-31 | 修复桌面顶栏点击横向抖动（`scrollbar-gutter: stable` + 固定主导航锚点）、已访问页签保活静默刷新并移除全屏模糊与文本描边重绘开销 | `pnpm check`、本地浏览器回归 |
-| 2027-01-01 | 隔离 `MissionToastHost` 与 `memo` 页面容器消除全树重渲染、缓存音效开关读取，并将 PWA 缓存升级至 `v2` 覆盖 `/avatar/` 与 `/game-assets/` 静态媒体 | `pnpm check` |
+| 2027-01-01 | 隔离 `MissionToastHost` 与 `memo` 页面容器消除全树重渲染、缓存音效开关读取、将 PWA 缓存升级至 `v2` 覆盖 `/avatar/` 与 `/game-assets/` 静态媒体，并在 Vite 8 生产构建拆分 `vendor-react`/`vendor-contracts`/`vendor-icons` 长效缓存分包 | `pnpm check` |

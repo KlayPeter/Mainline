@@ -24,6 +24,19 @@ export default defineConfig({
     port: 5173,
     proxy: apiProxy,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "vendor-react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: "vendor-contracts", test: /node_modules[\\/]typebox[\\/]|packages[\\/]contracts[\\/]/, priority: 20 },
+            { name: "vendor-icons", test: /node_modules[\\/]@phosphor-icons[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",

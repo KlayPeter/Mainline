@@ -63,9 +63,8 @@ export function ProgressScreen({
     }
 
     try {
-      const [nextProgress, evidenceResponse] = await Promise.all([fetchProgress(signal), fetchTaskEvidence(signal)]);
+      const nextProgress = await fetchProgress(signal);
       setProgress(nextProgress);
-      setEvidence(evidenceResponse.evidence);
       setLoadingState("ready");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -75,6 +74,17 @@ export function ProgressScreen({
       if (!options?.silent) {
         setLoadingState("error");
         setMessage(error instanceof TaskApiError ? error.message : "你的进度存档暂时无法读取。");
+      }
+    }
+  }, []);
+
+  const loadEvidence = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const evidenceResponse = await fetchTaskEvidence(signal);
+      setEvidence(evidenceResponse.evidence);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
       }
     }
   }, []);
@@ -89,6 +99,16 @@ export function ProgressScreen({
     return () => controller.abort();
   }, [activeVisit, loadProgress]);
 
+  useEffect(() => {
+    if (!visitedTabs.archive) {
+      return;
+    }
+
+    const controller = new AbortController();
+    void loadEvidence(controller.signal);
+    return () => controller.abort();
+  }, [activeVisit, loadEvidence, visitedTabs.archive]);
+
   async function runAction(taskId: string, action: () => Promise<unknown>, successMessage: string): Promise<boolean> {
     setActionTaskId(taskId);
     setMessage(null);
@@ -96,6 +116,9 @@ export function ProgressScreen({
     try {
       await action();
       await loadProgress();
+      if (visitedTabs.archive) {
+        void loadEvidence();
+      }
       emitStatsChanged();
       playGameSfx("complete");
       setMessage(successMessage);

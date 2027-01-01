@@ -26,8 +26,37 @@ export function FocusDuration({ task }: { task: Task }) {
       return;
     }
 
-    const intervalId = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(intervalId);
+    let intervalId: number | null = null;
+
+    function startTicker() {
+      if (intervalId !== null || document.hidden) {
+        return;
+      }
+      intervalId = window.setInterval(() => setNow(Date.now()), 1_000);
+    }
+
+    function stopTicker() {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        stopTicker();
+      } else {
+        setNow(Date.now());
+        startTicker();
+      }
+    }
+
+    startTicker();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      stopTicker();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [task.activeStartedAt, task.status]);
 
   const activeStartedAt = task.activeStartedAt ? new Date(task.activeStartedAt).getTime() : Number.NaN;

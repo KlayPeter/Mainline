@@ -133,8 +133,8 @@ export class DayRepository {
 
   countLeaveDays(month: string): number {
     const result = this.database
-      .prepare("SELECT COUNT(*) AS count FROM days WHERE mode = 'leave' AND date LIKE ?")
-      .get(`${month}-%`) as { count: number };
+      .prepare("SELECT COUNT(*) AS count FROM days WHERE mode = 'leave' AND date >= ? AND date <= ?")
+      .get(`${month}-01`, `${month}-31`) as { count: number };
 
     return result.count;
   }
