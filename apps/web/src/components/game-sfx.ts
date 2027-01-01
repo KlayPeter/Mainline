@@ -3,17 +3,23 @@ export type GameSfxKind = "click" | "complete" | "main-passed" | "redeem";
 const STORAGE_KEY = "mainline:sfx-enabled";
 
 let sharedCtx: AudioContext | null = null;
+let cachedSfxEnabled: boolean | null = null;
 
 export function isSfxEnabled(): boolean {
+  if (cachedSfxEnabled !== null) {
+    return cachedSfxEnabled;
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw === null ? true : raw === "1";
+    cachedSfxEnabled = raw === null ? true : raw === "1";
+    return cachedSfxEnabled;
   } catch {
     return true;
   }
 }
 
 export function setSfxEnabled(enabled: boolean): void {
+  cachedSfxEnabled = enabled;
   try {
     window.localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
   } catch {

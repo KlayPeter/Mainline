@@ -197,6 +197,10 @@ export class TaskRepository {
     return this.daily.findDailyInstance(templateId, scheduledDate);
   }
 
+  listDailyTemplateIdsForDate(scheduledDate: string): Set<string> {
+    return this.daily.listDailyTemplateIdsForDate(scheduledDate);
+  }
+
   createDaily(task: NewDailyTask): Task {
     return this.daily.createDaily(task);
   }

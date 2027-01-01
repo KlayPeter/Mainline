@@ -2,7 +2,7 @@
 feature_id: local-persistence
 name: 本地持久化
 status: active
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # 本地持久化
@@ -71,8 +71,8 @@ flowchart LR
 
 ### 主要实现
 
-- `apps/api/src/platform/database/local-database.ts`：SQLite 连接、路径解析和状态读取。
-- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`、`migrations/019-reward-shop.ts`：分阶段组织的迁移清单（20 项，含 `migrations/020-avatar-image.ts`）与幂等执行器。
+- `apps/api/src/platform/database/local-database.ts`：SQLite 连接、WAL/`synchronous=NORMAL`/`busy_timeout=5000`/`temp_store=MEMORY` 参数调优、路径解析和状态读取。
+- `apps/api/src/platform/database/migrations.ts`、`migrations/types.ts`、`migrations/001-011-core.ts`、`migrations/012-018-daily-and-growth.ts`、`migrations/019-reward-shop.ts`、`migrations/020-avatar-image.ts`、`migrations/021-performance-indexes.ts`：分阶段组织的迁移清单（21 项，含任务经验/跨日结转/周主线部分索引）与幂等执行器。
 - `apps/api/src/container.ts`、`apps/api/src/app.ts`：依赖注入装配与应用生命周期管理。
 - `apps/api/src/modules/system/routes.ts`：只读存储状态接口。
 - `apps/api/src/platform/backup/local-backup-service.ts`：将本机数据与凭据图片整理为可下载的版本化 JSON。
@@ -109,3 +109,4 @@ flowchart LR
 | 2026-12-27 | 将数据库迁移按阶段拆分并抽离应用依赖装配 `container.ts` | `pnpm check` |
 | 2026-12-27 | 新增迁移 019（积分兑换架表）并纳入 v1 备份导出与向后兼容恢复 | `pnpm check` |
 | 2026-12-29 | 兼容存档中的可选漫画头像并拒绝损坏的图片头 | `pnpm check`、本地浏览器回归 |
+| 2027-01-01 | 优化 SQLite WAL 并发与提交参数（`busy_timeout`/`synchronous=NORMAL`/`temp_store=MEMORY`），并新增迁移 021 为完成经验、跨日未完成和周主线查询建立部分索引 | `pnpm check`、`EXPLAIN QUERY PLAN` 实测 |

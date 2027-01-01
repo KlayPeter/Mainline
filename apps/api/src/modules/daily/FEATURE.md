@@ -2,7 +2,7 @@
 feature_id: daily-loop
 name: 日常任务与睡前结算
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2027-01-01
 ---
 
 # 日常任务与睡前结算
@@ -87,3 +87,4 @@ flowchart LR
 | 2026-12-06 | 建立日常模板、逻辑日、睡前结算、属性账本与 Today/我的界面 | `pnpm check` |
 | 2026-12-23 | 修复午夜勾选竞态与撤销窗口，结算时暂停当天仍进行的专注 | `pnpm check` |
 | 2026-12-27 | 将日常后端拆分为 domain / services / repositories 子模块并补充纯规则单测 | `pnpm check` |
+| 2027-01-01 | 优化 `ensureInstances` 为批量查当日已生成模板 ID 并在有缺失时单事务写入，消除 `GET /days/state` 的 N+1 查询 | `pnpm check` |

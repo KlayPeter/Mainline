@@ -300,29 +300,38 @@ export class DailyService {
       .listTemplates()
       .filter((template) => template.active && template.startsOn <= date);
 
-    for (const template of templates) {
-      if (this.taskRepository.findDailyInstance(template.id, date)) {
-        continue;
-      }
+    if (templates.length === 0) {
+      return;
+    }
 
+    const existingTemplateIds = this.taskRepository.listDailyTemplateIdsForDate(date);
+    const missing = templates.filter((template) => !existingTemplateIds.has(template.id));
+
+    if (missing.length === 0) {
+      return;
+    }
+
+    this.repository.transaction(() => {
       const nowIso = this.now().toISOString();
 
-      this.taskRepository.createDaily({
-        id: randomUUID(),
-        title: template.title,
-        details: template.details,
-        templateId: template.id,
-        scheduledDate: date,
-        timeBlock: timeBlockFor(template.windowStart),
-        required: template.required,
-        attribute: template.attribute,
-        attributeAmount: template.attributeAmount,
-        instantReward: template.instantReward,
-        experienceReward: DAILY_EXPERIENCE,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-      });
-    }
+      for (const template of missing) {
+        this.taskRepository.createDaily({
+          id: randomUUID(),
+          title: template.title,
+          details: template.details,
+          templateId: template.id,
+          scheduledDate: date,
+          timeBlock: timeBlockFor(template.windowStart),
+          required: template.required,
+          attribute: template.attribute,
+          attributeAmount: template.attributeAmount,
+          instantReward: template.instantReward,
+          experienceReward: DAILY_EXPERIENCE,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        });
+      }
+    });
   }
 
   private buildState(day: DayRecord): DayState {

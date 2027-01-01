@@ -45,7 +45,10 @@ export async function registerEvidenceRoutes(
     async (request, reply) => {
       try {
         const evidence = options.evidenceService.read((request.params as { id: string }).id);
-        return reply.type(evidence.mimeType).send(evidence.content);
+        return reply
+          .header("Cache-Control", "private, max-age=31536000, immutable")
+          .type(evidence.mimeType)
+          .send(evidence.content);
       } catch (error) {
         return sendTaskError(error, reply);
       }

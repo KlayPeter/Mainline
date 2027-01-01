@@ -4,6 +4,7 @@ import { coreMigrations } from "./migrations/001-011-core.js";
 import { dailyAndGrowthMigrations } from "./migrations/012-018-daily-and-growth.js";
 import { rewardShopMigrations } from "./migrations/019-reward-shop.js";
 import { avatarImageMigration } from "./migrations/020-avatar-image.js";
+import { performanceIndexesMigration } from "./migrations/021-performance-indexes.js";
 import type { Migration } from "./migrations/types.js";
 
 export const migrations: readonly Migration[] = [
@@ -11,6 +12,7 @@ export const migrations: readonly Migration[] = [
   ...dailyAndGrowthMigrations,
   ...rewardShopMigrations,
   avatarImageMigration,
+  performanceIndexesMigration,
 ];
 
 export function applyMigrations(database: DatabaseSync): number {

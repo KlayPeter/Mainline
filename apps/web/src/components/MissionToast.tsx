@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { subscribeMissionToast } from "../features/shell/hud-events";
 import { GameIcon, type GameIconName } from "./GameIcon";
 
 export interface MissionToastPayload {
@@ -37,4 +38,13 @@ export function MissionToast({ toast, onDismiss }: MissionToastProps) {
       </div>
     </div>
   );
+}
+
+export function MissionToastHost() {
+  const [toast, setToast] = useState<MissionToastPayload | null>(null);
+  const dismiss = useCallback(() => setToast(null), []);
+
+  useEffect(() => subscribeMissionToast(setToast), []);
+
+  return <MissionToast onDismiss={dismiss} toast={toast} />;
 }

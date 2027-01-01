@@ -1,10 +1,10 @@
 import { Plus } from "@phosphor-icons/react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useState } from "react";
 
 import { fetchLocalHealth } from "./api";
 import { GameIcon } from "../components/GameIcon";
 import { isSfxEnabled, playGameSfx, setSfxEnabled } from "../components/game-sfx";
-import { MissionToast, type MissionToastPayload } from "../components/MissionToast";
+import { MissionToastHost } from "../components/MissionToast";
 import type { AvatarPose } from "../features/avatar/Avatar";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import {
@@ -14,11 +14,14 @@ import {
 import { OnboardingScreen } from "../features/onboarding/OnboardingScreen";
 import { ReminderProvider } from "../features/reminders/ReminderContext";
 import { GameHudBar } from "../features/shell/GameHudBar";
-import { subscribeMissionToast } from "../features/shell/hud-events";
 import { TodayScreen } from "../features/tasks/TodayScreen";
 
 const loadProgressScreen = () => import("../features/tasks/ProgressScreen");
 const ProgressScreen = lazy(async () => ({ default: (await loadProgressScreen()).ProgressScreen }));
+const MemoGameHudBar = memo(GameHudBar);
+const MemoTodayScreen = memo(TodayScreen);
+const MemoGoalsScreen = memo(GoalsScreen);
+const MemoProgressScreen = memo(ProgressScreen);
 
 type NavigationKey = "today" | "goals" | "me";
 type ConnectionState = "checking" | "ready" | "offline";
@@ -63,10 +66,11 @@ function MainlineApp() {
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
   const [theme, setTheme] = useState<Theme>("dark");
   const [sfxEnabled, setSfxState] = useState<boolean>(isSfxEnabled);
-  const [missionToast, setMissionToast] = useState<MissionToastPayload | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const [avatarPose, setAvatarPose] = useState<AvatarPose>("idle");
+  const openProfileEditor = useCallback(() => setIsProfileEditorOpen(true), []);
+  const closeProfileEditor = useCallback(() => setIsProfileEditorOpen(false), []);
 
   function selectPage(next: NavigationKey, options?: { openComposer?: boolean }) {
     const switching = activePage !== next || isProfileEditorOpen;
@@ -78,12 +82,6 @@ function MainlineApp() {
     setIsComposerOpen(Boolean(options?.openComposer));
     setIsProfileEditorOpen(false);
   }
-
-  useEffect(() => {
-    return subscribeMissionToast((payload) => {
-      setMissionToast(payload);
-    });
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,7 +143,7 @@ function MainlineApp() {
               );
             })}
           </nav>
-          <GameHudBar activePage={activePage} />
+          <MemoGameHudBar />
           <div className="workspace-actions">
             <button
               aria-label={sfxEnabled ? "关闭界面音效" : "开启界面音效"}
@@ -192,15 +190,15 @@ function MainlineApp() {
             {connectionLabel(connectionState)}
           </div>
         </header>
-        <MissionToast onDismiss={() => setMissionToast(null)} toast={missionToast} />
+        <MissionToastHost />
         <main className="content" id="main-content">
           {profile?.lifeStateTitle && <p className="chapter-label">{profile.lifeStateTitle}</p>}
           {isProfileEditorOpen ? (
-            <OnboardingScreen mode="edit" onDone={() => setIsProfileEditorOpen(false)} />
+            <OnboardingScreen mode="edit" onDone={closeProfileEditor} />
           ) : null}
           {visitedPages.today ? (
             <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "today"}>
-              <TodayScreen
+              <MemoTodayScreen
                 activeVisit={visitCounts.today}
                 avatarImage={profile?.avatarImage}
                 avatarOutfit={profile?.avatarOutfit ?? "black"}
@@ -212,16 +210,16 @@ function MainlineApp() {
           ) : null}
           {visitedPages.goals ? (
             <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "goals"}>
-              <GoalsScreen activeVisit={visitCounts.goals} />
+              <MemoGoalsScreen activeVisit={visitCounts.goals} />
             </div>
           ) : null}
           {visitedPages.me ? (
             <div className="screen-pane" hidden={isProfileEditorOpen || activePage !== "me"}>
               <Suspense fallback={<p className="task-state" role="status">正在打开成长档案…</p>}>
-                <ProgressScreen
+                <MemoProgressScreen
                   activeVisit={visitCounts.me}
                   avatarPose={avatarPose}
-                  onProfileEdit={() => setIsProfileEditorOpen(true)}
+                  onProfileEdit={openProfileEditor}
                 />
               </Suspense>
             </div>

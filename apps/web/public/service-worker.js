@@ -1,4 +1,4 @@
-const shellCache = "mainline-shell-v1";
+const shellCache = "mainline-shell-v2";
 const shellAssets = ["/", "/manifest.webmanifest", "/icons/mainline-192.png", "/icons/mainline-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -47,6 +47,25 @@ self.addEventListener("fetch", (event) => {
 
         return response;
       })),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/avatar/") || url.pathname.startsWith("/game-assets/")) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const network = fetch(event.request)
+          .then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              void caches.open(shellCache).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || network;
+      }),
     );
   }
 });

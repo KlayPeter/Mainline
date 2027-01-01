@@ -28,9 +28,12 @@ export class LocalDatabase {
 
     this.#connection = new DatabaseSync(path);
     this.#connection.exec("PRAGMA foreign_keys = ON");
+    this.#connection.exec("PRAGMA busy_timeout = 5000");
+    this.#connection.exec("PRAGMA temp_store = MEMORY");
 
     if (path !== IN_MEMORY_DATABASE) {
       this.#connection.exec("PRAGMA journal_mode = WAL");
+      this.#connection.exec("PRAGMA synchronous = NORMAL");
     }
 
     applyMigrations(this.#connection);

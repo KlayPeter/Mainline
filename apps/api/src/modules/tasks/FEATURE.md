@@ -2,7 +2,7 @@
 feature_id: task-management
 name: Today 与任务管理
 status: active
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Today 与任务管理
@@ -117,3 +117,4 @@ flowchart LR
 | 2026-12-29 | 主线漫画布局与支线录入复用原任务接口 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 今天页有多项时显示批量接续，单项沿用指定任务 ID 的接口 | `pnpm check`、本地浏览器回归 |
 | 2026-12-29 | 成长档案与任务弹窗统一使用漫画版式，任务接口不变 | `pnpm check`、浏览器桌面及窄屏回归 |
+| 2027-01-01 | 为不可变本机凭据文件接口增加 `Cache-Control: private, max-age=31536000, immutable`，并补充按日批量读取已生成日常模板 ID 方法 | `pnpm check` |

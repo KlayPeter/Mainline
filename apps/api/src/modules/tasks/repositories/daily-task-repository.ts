@@ -39,6 +39,14 @@ export class DailyTaskRepository {
     return row ? toTask(row) : undefined;
   }
 
+  listDailyTemplateIdsForDate(scheduledDate: string): Set<string> {
+    const rows = this.database
+      .prepare("SELECT template_id FROM tasks WHERE scheduled_date = ? AND template_id IS NOT NULL")
+      .all(scheduledDate) as Array<{ template_id: string }>;
+
+    return new Set(rows.map((row) => row.template_id));
+  }
+
   createDaily(task: NewDailyTask): Task {
     this.database
       .prepare(
